@@ -148,6 +148,16 @@ export const createTopeError = (mensaje: string): Error => {
 
 export const isTopeError = (error: unknown): error is Error => error instanceof Error && error.name === TOPE_ERROR_NAME;
 
+const INVERSION_ERROR_NAME = 'TareaInversionError';
+
+export const createInversionError = (mensaje: string): Error => {
+	const error = new Error(mensaje);
+	error.name = INVERSION_ERROR_NAME;
+	return error;
+};
+
+export const isInversionError = (error: unknown): error is Error => error instanceof Error && error.name === INVERSION_ERROR_NAME;
+
 export const matchesTareaSearch = (tarea: Tarea, search: string): boolean =>
 	formatTareaId(tarea.Id).toLowerCase().indexOf(search) >= 0 ||
 	(tarea.Nombre ?? '').toLowerCase().indexOf(search) >= 0;

@@ -1,6 +1,8 @@
 import { BaseEntity } from './';
 import { IPersonValue, toPersonValue, toDateValue } from '../utils/Mappers';
-import { ILookupValue, toLookupValue, toLookupValueArray } from '../utils/Mappers';
+import { ILookupValue, toLookupValue } from '../utils/Mappers';
+
+export const CAMPO_APORTE = 'PresupuestoAprobado';
 
 export default class PresupuestoTarea extends BaseEntity {
 	constructor(item?: any) {
@@ -10,9 +12,8 @@ export default class PresupuestoTarea extends BaseEntity {
 	protected mapItem(item: any): void {
 		this.Tarea = toLookupValue(item.Tarea);
 		this.CECO = item.CECO ?? undefined;
+		this.Aporte = item[CAMPO_APORTE] ?? undefined;
 		this.PresupuestoEjecutado = item.PresupuestoEjecutado ?? undefined;
-		this.PresupuestoAprobado = item.PresupuestoAprobado ?? undefined;
-		this.Saldo = item.Saldo ?? undefined;
 		this.Created = toDateValue(item.Created);
 		this.Modified = toDateValue(item.Modified);
 		this.Author = toPersonValue(item.Author);
@@ -24,17 +25,15 @@ export default class PresupuestoTarea extends BaseEntity {
 			...super.toListItem(),
 			TareaId: this.Tarea?.Id,
 			CECO: this.CECO,
+			[CAMPO_APORTE]: this.Aporte,
 			PresupuestoEjecutado: this.PresupuestoEjecutado,
-			PresupuestoAprobado: this.PresupuestoAprobado,
-			Saldo: this.Saldo,
 		};
 	}
 
 	public Tarea?: ILookupValue | undefined;
 	public CECO?: string | undefined;
+	public Aporte?: number | undefined;
 	public PresupuestoEjecutado?: number | undefined;
-	public PresupuestoAprobado?: number | undefined;
-	public Saldo?: number | undefined;
 
 	public Created?: Date | null;
 	public Modified?: Date | null;

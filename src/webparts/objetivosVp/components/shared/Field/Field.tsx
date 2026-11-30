@@ -7,6 +7,7 @@ import styles from './Field.module.scss';
 export interface IFieldProps {
 	label: string;
 	value: string;
+	valueColor?: string;
 }
 
 const LABEL_STYLE: React.CSSProperties = {
@@ -24,10 +25,10 @@ const VALUE_STYLE: React.CSSProperties = {
 	color: getColorStep('Neutral', '600').value
 };
 
-const Field: React.FC<IFieldProps> = ({ label, value }) => (
+const Field: React.FC<IFieldProps> = ({ label, value, valueColor }) => (
 	<div className={styles.field} style={{ gap: spacing.xs }}>
 		<span style={LABEL_STYLE}>{label}</span>
-		<p className={styles.value} style={VALUE_STYLE}>{value}</p>
+		<p className={styles.value} style={valueColor ? { ...VALUE_STYLE, color: valueColor } : VALUE_STYLE}>{value}</p>
 	</div>
 );
 

@@ -44,7 +44,7 @@ const ObjetivosVpRoutes: React.FC = () => {
 			<Route path={INICIATIVAS_PATH} element={<IniciativasBandeja canCreate={permisos.canCreateIniciativa} canLoadResultadosClave={permisos.canLoadResultadosClave} canViewPesos={permisos.canViewPesos} state={bandejaState} onStateChange={setBandejaState} />} />
 			<Route path={INICIATIVA_DETAIL_PATH} element={<IniciativaDetalle canEdit={permisos.canEditIniciativa} canChangeEstado={permisos.canEditIniciativa} canLoadResultadosClave={permisos.canLoadResultadosClave} canTrackResultadoClave={permisos.canTrackResultadoClave} canCreateTarea={permisos.canCreateTarea} canViewPesos={permisos.canViewPesos} />} />
 			<Route path={TAREAS_PATH} element={<TareasBandeja canCreate={permisos.canCreateTarea} state={tareasBandejaState} onStateChange={setTareasBandejaState} />} />
-			<Route path={TAREA_DETAIL_PATH} element={<TareaDetalle canEdit={permisos.canUpdateTarea} canRegisterProgress={permisos.canUpdateTarea} canCreateRiesgo={CAN_CREATE_RIESGO} canEditRiesgo={CAN_EDIT_RIESGO} />} />
+			<Route path={TAREA_DETAIL_PATH} element={<TareaDetalle canEdit={permisos.canUpdateTarea} canRegisterProgress={permisos.canUpdateTarea} canManagePresupuesto={permisos.canManagePresupuesto} canCreateRiesgo={CAN_CREATE_RIESGO} canEditRiesgo={CAN_EDIT_RIESGO} />} />
 			<Route path={OBJETIVO_DETAIL_PATH} element={<ObjetivoDetalle canEditObjetivo={permisos.canEditObjetivo} canCreateIniciativa={permisos.canCreateIniciativa} canLoadResultadosClave={permisos.canLoadResultadosClave} canViewPesos={permisos.canViewPesos} />} />
 		</Routes>
 	);
