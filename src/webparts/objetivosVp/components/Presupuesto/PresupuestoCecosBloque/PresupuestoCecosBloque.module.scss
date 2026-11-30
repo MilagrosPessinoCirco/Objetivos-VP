@@ -1,0 +1,30 @@
+.bloques {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.bloque {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.bloqueHeader {
+	display: flex;
+	justify-content: flex-end;
+}
+
+.gridPair {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bloques > *,
+.bloque > *,
+.gridPair > * {
+	width: 100%;
+	box-sizing: border-box;
+}

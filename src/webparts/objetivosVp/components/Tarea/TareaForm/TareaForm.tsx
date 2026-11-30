@@ -4,17 +4,25 @@ import { Button, Dropdown, Input, Multiline } from '../../../../../core/ui/compo
 import { MessageBar, Panel, Picker } from '../../../../../core/ui/patterns';
 import type { IPersonOption } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
+import { PresupuestoGuardadoError, PresupuestoValidationError } from '../../../../../core/api/PresupuestoTarea/IPresupuestoService';
+import { getAprobadoIssue, getFilasIssues, recortarCeco } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
+import type { ICecoInput, IPresupuestoTarea } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
 import { Area, Iniciativa, Objetivo, Tarea, Usuario } from '../../../../../core/entities';
 import { EstadoIniciativa, EstadoTarea, Prioridad } from '../../../../../core/utils/Constants';
 import { ILookupValue, IPersonValue } from '../../../../../core/utils/Mappers';
 import { Utils } from '../../../../../core/utils';
+import { isPermisoDenegadoError } from '../../../../../core/utils/Permisos';
 import * as strings from 'ObjetivosVpWebPartStrings';
+import { usePermisos } from '../../shared/PermisosProvider';
 import { buildPanelTitle } from '../../shared/panelTitle';
 import { getColorStep } from '../../shared/getColorStep';
 import { fromDateInput, toDateInput } from '../../Objetivo/objetivoUtils';
 import ConfirmacionModal from '../../Iniciativa/ConfirmacionModal/ConfirmacionModal';
 import { formatIdNombre, formatIniciativaId, formatObjetivoLabel } from '../../Iniciativa/iniciativaUtils';
-import { TAREA_MAX_LENGTH, formatTareaId, getFechasIssues, getLengthIssue, isTopeError } from '../tareaUtils';
+import PresupuestoCecosBloque, { createEmptyCecoDraft } from '../../Presupuesto/PresupuestoCecosBloque/PresupuestoCecosBloque';
+import type { ICecoDraft } from '../../Presupuesto/PresupuestoCecosBloque/PresupuestoCecosBloque';
+import { getPresupuestoRuleMessage } from '../../Presupuesto/presupuestoUtils';
+import { TAREA_MAX_LENGTH, formatTareaId, getFechasIssues, getLengthIssue, isInversionError, isTopeError } from '../tareaUtils';
 import styles from './TareaForm.module.scss';
 
 export interface ITareaFormBodyProps {
@@ -25,12 +33,15 @@ export interface ITareaFormBodyProps {
 	currentUser?: IPersonValue;
 	iniciativaFijaId?: number;
 	tarea?: Tarea;
-	onSave: (tarea: Tarea) => Promise<void>;
+	presupuesto?: IPresupuestoTarea;
+	onSave: (tarea: Tarea, cecos: ICecoInput[]) => Promise<void>;
 	onCancel: () => void;
 }
 
 const PEOPLE_LOCALE = 'es';
 const NO_PRIORITY_KEY = '';
+const INVERSION_SI_KEY = 'true';
+const INVERSION_NO_KEY = 'false';
 
 const ERROR_COLOR = getColorStep('Red', '600').value;
 
@@ -61,9 +72,11 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 	currentUser,
 	iniciativaFijaId,
 	tarea,
+	presupuesto,
 	onSave,
 	onCancel
 }) => {
+	const { permisos } = usePermisos();
 	const iniciativaInicialId = iniciativaFijaId ?? tarea?.Iniciativa?.Id;
 	const [iniciativaId, setIniciativaId] = React.useState<string>(iniciativaInicialId === undefined ? '' : String(iniciativaInicialId));
 	const [nombre, setNombre] = React.useState<string>(tarea?.Nombre ?? '');
@@ -74,13 +87,19 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 	const [queHabilita, setQueHabilita] = React.useState<string>(tarea?.QueHabilita ?? '');
 	const [areaIds, setAreaIds] = React.useState<string[]>((tarea?.Area ?? []).map((area) => String(area.Id)));
 	const [prioridad, setPrioridad] = React.useState<string>(tarea?.Prioridad ?? NO_PRIORITY_KEY);
+	const [requiereInversion, setRequiereInversion] = React.useState<string>(tarea?.RequiereInversion === true ? INVERSION_SI_KEY : INVERSION_NO_KEY);
+	const [cecoDrafts, setCecoDrafts] = React.useState<ICecoDraft[]>([]);
+	const [aprobado, setAprobado] = React.useState<string>('');
 	const [fechaInicio, setFechaInicio] = React.useState<string>(toDateInput(tarea?.FechaInicio));
 	const [fechaCompromiso, setFechaCompromiso] = React.useState<string>(toDateInput(tarea?.FechaCompromiso));
 	const [submitted, setSubmitted] = React.useState<boolean>(false);
 	const [isConfirmOpen, setIsConfirmOpen] = React.useState<boolean>(false);
 	const [isSaving, setIsSaving] = React.useState<boolean>(false);
 	const [saveFailed, setSaveFailed] = React.useState<boolean>(false);
+	const [permisoDenegado, setPermisoDenegado] = React.useState<boolean>(false);
 	const [topeIssue, setTopeIssue] = React.useState<string | undefined>(undefined);
+	const [inversionIssue, setInversionIssue] = React.useState<string | undefined>(undefined);
+	const [cecosFailed, setCecosFailed] = React.useState<boolean>(false);
 
 	const personas = uniquePeople([
 		...usuarios.filter((usuario) => usuario.Activo === true && usuario.Usuario).map((usuario) => usuario.Usuario as IPersonValue),
@@ -105,10 +124,26 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		{ key: NO_PRIORITY_KEY, text: strings.TareaNoPriority },
 		...Object.values(Prioridad).map((value) => ({ key: value as string, text: value as string }))
 	];
+	const inversionOptions = [
+		{ key: INVERSION_NO_KEY, text: strings.No },
+		{ key: INVERSION_SI_KEY, text: strings.Yes }
+	];
 
 	const iniciativa = iniciativas.filter((item) => String(item.Id) === iniciativaId)[0];
 	const objetivo = objetivos.filter((item) => item.Id === iniciativa?.Objetivo?.Id)[0];
 	const fechasIssues = getFechasIssues(fechaInicio, fechaCompromiso, iniciativa);
+
+	const guardados = presupuesto?.cecos ?? [];
+	const responsablePersona = tarea ? tarea.Responsable : personas.filter((persona) => String(persona.Id) === responsable[0]?.key)[0];
+	const canPresupuesto = permisos.canManagePresupuesto(responsablePersona, iniciativa?.Accountable);
+	const inversionEfectiva = canPresupuesto ? requiereInversion : (tarea?.RequiereInversion === true ? INVERSION_SI_KEY : INVERSION_NO_KEY);
+	const muestraCecos = inversionEfectiva === INVERSION_SI_KEY;
+	const editaPresupuesto = muestraCecos && canPresupuesto;
+	const filasIssues = editaPresupuesto
+		? getFilasIssues(cecoDrafts.map((draft) => ({ ceco: draft.ceco, aporte: draft.aporte })), guardados.map((guardado) => guardado.item.CECO ?? ''))
+		: [];
+	const aprobadoGuardado = presupuesto?.aprobadoCargado ? presupuesto.aprobado : undefined;
+	const aprobadoIssue = editaPresupuesto && aprobadoGuardado === undefined ? getAprobadoIssue(aprobado) : undefined;
 
 	const issues = {
 		iniciativa: iniciativaId === '' ? strings.RequiredField : undefined,
@@ -120,12 +155,19 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		queHabilita: queHabilita.trim() === '' ? strings.RequiredField : undefined,
 		areas: areaIds.length === 0 ? strings.RequiredField : undefined,
 		fechaInicio: fechasIssues.inicio,
-		fechaCompromiso: fechasIssues.compromiso
+		fechaCompromiso: fechasIssues.compromiso,
+		aprobado: aprobadoIssue === undefined ? undefined : strings.RequiredField,
+		cecos: filasIssues.some((fila) => fila.ceco !== undefined || fila.aporte !== undefined) ? strings.RequiredField : undefined
 	};
 	const hasIssues = Object.values(issues).some((issue) => issue !== undefined);
 	const shown = (issue: string | undefined): string | undefined => (submitted ? issue : undefined);
 	const invalid = (issue: string | undefined, extra?: string): string | undefined =>
 		[shown(issue) ? styles.invalid : undefined, extra].filter(Boolean).join(' ') || undefined;
+
+	const cecosIssues = filasIssues.map((fila) => ({
+		ceco: submitted && fila.ceco ? getPresupuestoRuleMessage(fila.ceco) : undefined,
+		aporte: submitted && fila.aporte ? getPresupuestoRuleMessage(fila.aporte) : undefined
+	}));
 
 	const iniciativaError = shown(issues.iniciativa) ?? topeIssue;
 
@@ -147,6 +189,8 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 			.map((id) => areaLookups.filter((area) => String(area.Id) === id)[0])
 			.filter((area): area is ILookupValue => area !== undefined);
 		toSave.Prioridad = prioridad === NO_PRIORITY_KEY ? undefined : prioridad as Prioridad;
+		toSave.RequiereInversion = muestraCecos;
+		toSave.PresupuestoAprobado = editaPresupuesto && aprobadoGuardado === undefined && aprobado.trim() !== '' ? Number(aprobado.trim()) : undefined;
 		toSave.FechaInicio = fromDateInput(fechaInicio);
 		toSave.FechaCompromiso = fromDateInput(fechaCompromiso);
 		if (!tarea) {
@@ -158,12 +202,18 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		return toSave;
 	};
 
+	const buildCecos = (): ICecoInput[] =>
+		editaPresupuesto ? cecoDrafts.map((draft) => ({ ceco: recortarCeco(draft.ceco), aporte: Number(draft.aporte.trim()) })) : [];
+
 	const save = async (): Promise<void> => {
 		setIsSaving(true);
 		setSaveFailed(false);
+		setPermisoDenegado(false);
 		setTopeIssue(undefined);
+		setInversionIssue(undefined);
+		setCecosFailed(false);
 		try {
-			await onSave(buildTarea());
+			await onSave(buildTarea(), buildCecos());
 		}
 		catch (saveError) {
 			setIsSaving(false);
@@ -171,7 +221,15 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 			if (isTopeError(saveError)) {
 				setTopeIssue(saveError.message);
 			}
+			else if (isInversionError(saveError)) {
+				setInversionIssue(saveError.message);
+			}
+			else if (saveError instanceof PresupuestoGuardadoError || saveError instanceof PresupuestoValidationError) {
+				setCecosFailed(true);
+				setSaveFailed(true);
+			}
 			else {
+				setPermisoDenegado(isPermisoDenegadoError(saveError));
 				setSaveFailed(true);
 			}
 		}
@@ -279,7 +337,34 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 						{renderFieldError(issues.fechaCompromiso)}
 					</div>
 				</div>
-				{saveFailed && <MessageBar type="error" message={strings.TareaSaveError} />}
+				<PresupuestoCecosBloque
+					requiereInversion={muestraCecos}
+					soloLectura={!canPresupuesto}
+					campoInversion={
+						<Dropdown
+							label={strings.PresupuestoFieldInvestment}
+							required
+							options={inversionOptions}
+							value={inversionEfectiva}
+							disabled={!canPresupuesto}
+							className={inversionIssue ? styles.invalid : undefined}
+							errorMessage={inversionIssue}
+							onChange={(value) => {
+								setRequiereInversion(toKey(value));
+								setInversionIssue(undefined);
+							}}
+						/>
+					}
+					drafts={cecoDrafts}
+					issues={cecosIssues}
+					guardados={guardados}
+					aprobado={aprobado}
+					aprobadoGuardado={aprobadoGuardado}
+					aprobadoIssue={submitted && aprobadoIssue ? getPresupuestoRuleMessage(aprobadoIssue) : undefined}
+					onAprobadoChange={setAprobado}
+					onChange={setCecoDrafts}
+				/>
+				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : cecosFailed ? strings.PresupuestoCecosSaveError : strings.TareaSaveError} />}
 			</div>
 			{isConfirmOpen && (
 				<ConfirmacionModal

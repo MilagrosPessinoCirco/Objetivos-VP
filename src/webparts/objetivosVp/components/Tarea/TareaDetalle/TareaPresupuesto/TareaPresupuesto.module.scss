@@ -1,0 +1,15 @@
+.content {
+	display: flex;
+	flex-direction: column;
+}
+
+.grid4 {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}

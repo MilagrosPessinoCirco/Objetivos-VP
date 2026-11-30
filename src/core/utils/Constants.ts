@@ -22,6 +22,7 @@ export enum Lista {
 	AvanceTarea = "Avance tarea",
 	Riesgo = "Riesgo",
 	PresupuestoTarea = "Presupuesto tarea",
+	HistorialPresupuesto = "Historial presupuesto",
 	Decision = "Decision",
 	ComentarioResultadoClave = "Comentario resultado clave"
 }
@@ -41,7 +42,7 @@ export enum Estado {
 
 export enum Rol {
 	Administrador = "Administrador",
-	CargadorObjetivo = "Cargador objetivo",
+	CargadorObjetivo = "CargadorObjetivo",
 	Usuario = "Usuario",
 	Visualizador = "Visualizador"
 }
