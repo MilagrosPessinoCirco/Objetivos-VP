@@ -25,8 +25,6 @@ export interface IObjetivosVpProps {
 	description: string;
 }
 
-const CAN_CREATE_RIESGO = true;
-const CAN_EDIT_RIESGO = true;
 const DEFAULT_FILTRO: ObjetivosFiltro = 'todos';
 const DEFAULT_BANDEJA_STATE: IIniciativasBandejaState = { searchText: '', filtros: EMPTY_FILTROS, page: 1 };
 const DEFAULT_TAREAS_BANDEJA_STATE: ITareasBandejaState = { searchText: '', filtros: EMPTY_TAREAS_FILTROS, estado: EstadoTarea.EnCurso, page: 1 };
@@ -48,7 +46,7 @@ const ObjetivosVpRoutes: React.FC = () => {
 				<Route path={INICIATIVAS_PATH} element={<IniciativasBandeja canCreate={permisos.canCreateIniciativa} canLoadResultadosClave={permisos.canLoadResultadosClave} canViewPesos={permisos.canViewPesos} state={bandejaState} onStateChange={setBandejaState} />} />
 				<Route path={INICIATIVA_DETAIL_PATH} element={<IniciativaDetalle canEdit={permisos.canEditIniciativa} canChangeEstado={permisos.canEditIniciativa} canLoadResultadosClave={permisos.canLoadResultadosClave} canTrackResultadoClave={permisos.canTrackResultadoClave} canCreateTarea={permisos.canCreateTarea} canViewPesos={permisos.canViewPesos} />} />
 				<Route path={TAREAS_PATH} element={<TareasBandeja canCreate={permisos.canCreateTarea} state={tareasBandejaState} onStateChange={setTareasBandejaState} />} />
-				<Route path={TAREA_DETAIL_PATH} element={<TareaDetalle canEdit={permisos.canUpdateTarea} canRegisterProgress={permisos.canUpdateTarea} canCreateRiesgo={permisos.canUpdateTarea} canEditRiesgo={permisos.canUpdateTarea} />} />
+				<Route path={TAREA_DETAIL_PATH} element={<TareaDetalle canEdit={permisos.canUpdateTarea} canRegisterProgress={permisos.canUpdateTarea} canManagePresupuesto={permisos.canManagePresupuesto} canCreateRiesgo={permisos.canUpdateTarea} canEditRiesgo={permisos.canUpdateTarea} />} />
 				<Route path={OBJETIVO_DETAIL_PATH} element={<ObjetivoDetalle canEditObjetivo={permisos.canEditObjetivo} canCreateIniciativa={permisos.canCreateIniciativa} canLoadResultadosClave={permisos.canLoadResultadosClave} canViewPesos={permisos.canViewPesos} />} />
 			</Routes>
 		</>

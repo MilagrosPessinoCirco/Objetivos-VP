@@ -47,8 +47,8 @@ export interface ITareaDetalleProps {
 	canEdit: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
 	canRegisterProgress: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
 	canManagePresupuesto: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
-	canCreateRiesgo: boolean;
-	canEditRiesgo: boolean;
+	canCreateRiesgo: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
+	canEditRiesgo: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
 }
 
 type LoadError = 'notFound' | 'error';
@@ -133,7 +133,8 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 	const canRegister = canRegisterProgress(tarea?.Responsable, iniciativa?.Accountable) && tarea !== undefined && canRegistrarAvance(tarea);
 	const canEditar = canEdit(tarea?.Responsable, iniciativa?.Accountable) && tarea !== undefined && canEditTarea(tarea);
 	const canGestionarPresupuesto = canManagePresupuesto(tarea?.Responsable, iniciativa?.Accountable);
-	const canCargar = canCreateRiesgo && tarea !== undefined && iniciativa !== undefined && canCargarRiesgo(tarea, iniciativa);
+	const canEditarRiesgo = canEditRiesgo(tarea?.Responsable, iniciativa?.Accountable);
+	const canCargar = canCreateRiesgo(tarea?.Responsable, iniciativa?.Accountable) && tarea !== undefined && iniciativa !== undefined && canCargarRiesgo(tarea, iniciativa);
 
 	const onEdited = (saved: Tarea): void => {
 		setIsFormOpen(false);
@@ -222,7 +223,7 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 					error={riesgos.error}
 					onRetry={() => { riesgos.reload(); }}
 					tarea={tarea}
-					canEdit={canEditRiesgo}
+					canEdit={canEditarRiesgo}
 					onEdit={setRiesgoEnEdicion}
 				/>
 			</>
