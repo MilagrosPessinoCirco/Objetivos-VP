@@ -8,6 +8,7 @@ import { spacing, typography } from '../../../../../core/ui/foundations';
 import useAreaDataSource from '../../../../../core/api/Area/useAreaDataSource';
 import useIniciativaDataSource from '../../../../../core/api/Iniciativa/useIniciativaDataSource';
 import useObjetivoDataSource from '../../../../../core/api/Objetivo/useObjetivoDataSource';
+import usePresupuestoTarea from '../../../../../core/api/PresupuestoTarea/usePresupuestoTarea';
 import { canCargarRiesgo } from '../../../../../core/api/Riesgo/riesgoReglas';
 import type { IRiesgoConDecision } from '../../../../../core/api/Riesgo/IRiesgoService';
 import useRiesgosTarea from '../../../../../core/api/Riesgo/useRiesgosTarea';
@@ -28,6 +29,9 @@ import PalancaBreadcrumb from '../../Palanca/PalancaBreadcrumb/PalancaBreadcrumb
 import { isNotFoundError, isVpRrii } from '../../Objetivo/objetivoUtils';
 import useObjetivoNames from '../../Objetivo/useObjetivoNames';
 import { formatIdNombre, formatIniciativaId, formatObjetivoLabel } from '../../Iniciativa/iniciativaUtils';
+import PresupuestoEjecucionPanel from '../../Presupuesto/PresupuestoEjecucionPanel/PresupuestoEjecucionPanel';
+import PresupuestoHistorialPanel from '../../Presupuesto/PresupuestoHistorialPanel/PresupuestoHistorialPanel';
+import { formatMonto } from '../../Presupuesto/presupuestoUtils';
 import RiesgoFormPanel from '../../Riesgo/RiesgoForm/RiesgoFormPanel';
 import TareaFormPanel from '../TareaForm/TareaFormPanel';
 import TareaAvancePanel from '../TareaAvancePanel/TareaAvancePanel';
@@ -35,14 +39,16 @@ import TareaHistorialPanel from '../TareaHistorialPanel/TareaHistorialPanel';
 import { canEditTarea, canRegistrarAvance, formatTareaId, getEstadoTareaChipColor } from '../tareaUtils';
 import TareaComentario from './TareaComentario/TareaComentario';
 import TareaInfo from './TareaInfo/TareaInfo';
+import TareaPresupuesto from './TareaPresupuesto/TareaPresupuesto';
 import TareaRiesgos from './TareaRiesgos/TareaRiesgos';
 import styles from './TareaDetalle.module.scss';
 
 export interface ITareaDetalleProps {
 	canEdit: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
 	canRegisterProgress: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
-	canCreateRiesgo: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
-	canEditRiesgo: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
+	canManagePresupuesto: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
+	canCreateRiesgo: boolean;
+	canEditRiesgo: boolean;
 }
 
 type LoadError = 'notFound' | 'error';
@@ -61,7 +67,7 @@ const getFrom = (state: unknown): string | undefined => {
 	return typeof from === 'string' ? from : undefined;
 };
 
-const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgress, canCreateRiesgo, canEditRiesgo }) => {
+const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgress, canManagePresupuesto, canCreateRiesgo, canEditRiesgo }) => {
 	const { id } = useParams<{ id: string }>();
 	const tareaId = Number(id);
 	const isValidId = Number.isInteger(tareaId) && tareaId > 0;
@@ -73,6 +79,7 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 	const [areaState, getAreas] = useAreaDataSource();
 	const names = useObjetivoNames();
 	const riesgos = useRiesgosTarea(isValidId ? tareaId : undefined);
+	const presupuesto = usePresupuestoTarea(isValidId ? tareaId : undefined);
 	const [loadError, setLoadError] = React.useState<LoadError | undefined>(undefined);
 	const [attempt, setAttempt] = React.useState<number>(0);
 	const [isHistoryOpen, setIsHistoryOpen] = React.useState<boolean>(false);
@@ -80,6 +87,8 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 	const [isFormOpen, setIsFormOpen] = React.useState<boolean>(false);
 	const [isRiesgoOpen, setIsRiesgoOpen] = React.useState<boolean>(false);
 	const [riesgoEnEdicion, setRiesgoEnEdicion] = React.useState<IRiesgoConDecision | undefined>(undefined);
+	const [isEjecucionOpen, setIsEjecucionOpen] = React.useState<boolean>(false);
+	const [isPresupuestoHistoryOpen, setIsPresupuestoHistoryOpen] = React.useState<boolean>(false);
 	const [noticeMessage, setNoticeMessage] = React.useState<string | undefined>(undefined);
 	const closeNotice = React.useCallback((): void => setNoticeMessage(undefined), []);
 
@@ -123,12 +132,13 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 
 	const canRegister = canRegisterProgress(tarea?.Responsable, iniciativa?.Accountable) && tarea !== undefined && canRegistrarAvance(tarea);
 	const canEditar = canEdit(tarea?.Responsable, iniciativa?.Accountable) && tarea !== undefined && canEditTarea(tarea);
-	const canCargar = canCreateRiesgo(tarea?.Responsable, iniciativa?.Accountable) && tarea !== undefined && iniciativa !== undefined && canCargarRiesgo(tarea, iniciativa);
-	const canEditarRiesgo = canEditRiesgo(tarea?.Responsable, iniciativa?.Accountable);
+	const canGestionarPresupuesto = canManagePresupuesto(tarea?.Responsable, iniciativa?.Accountable);
+	const canCargar = canCreateRiesgo && tarea !== undefined && iniciativa !== undefined && canCargarRiesgo(tarea, iniciativa);
 
 	const onEdited = (saved: Tarea): void => {
 		setIsFormOpen(false);
 		getTarea(tareaId).catch(() => setLoadError('error'));
+		presupuesto.reload();
 		setNoticeMessage(Utils.replaceAll(strings.TareaUpdated, '{0}', saved.Nombre ?? ''));
 	};
 
@@ -148,6 +158,12 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 		closeRiesgoPanel();
 		riesgos.reload();
 		setNoticeMessage(Utils.replaceAll(message, '{0}', descripcion));
+	};
+
+	const onEjecucionSaved = (monto: number): void => {
+		setIsEjecucionOpen(false);
+		presupuesto.reload();
+		setNoticeMessage(Utils.replaceAll(strings.PresupuestoEjecucionCreated, '{0}', formatMonto(monto)));
 	};
 
 	const goBack = (): void => {
@@ -189,13 +205,24 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 					onEdit={canEditar ? () => setIsFormOpen(true) : undefined}
 				/>
 				<TareaComentario tarea={tarea} onEdit={canRegister ? () => setIsAvanceOpen(true) : undefined} />
+				<TareaPresupuesto
+					tarea={tarea}
+					presupuesto={presupuesto.presupuesto}
+					isLoading={presupuesto.isLoading}
+					error={presupuesto.error}
+					onRetry={() => { presupuesto.reload(); }}
+					canManage={canGestionarPresupuesto}
+					onEdit={() => setIsFormOpen(true)}
+					onRegisterEjecucion={() => setIsEjecucionOpen(true)}
+					onOpenHistory={() => setIsPresupuestoHistoryOpen(true)}
+				/>
 				<TareaRiesgos
 					items={riesgos.items}
 					isLoading={riesgos.isLoading}
 					error={riesgos.error}
 					onRetry={() => { riesgos.reload(); }}
 					tarea={tarea}
-					canEdit={canEditarRiesgo}
+					canEdit={canEditRiesgo}
 					onEdit={setRiesgoEnEdicion}
 				/>
 			</>
@@ -260,6 +287,12 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 				{isAvanceOpen && tarea && <TareaAvancePanel tarea={tarea} accountable={iniciativa?.Accountable} onSaved={onAvanceSaved} onCancel={() => setIsAvanceOpen(false)} />}
 				{(isRiesgoOpen || riesgoEnEdicion !== undefined) && tarea && (
 					<RiesgoFormPanel tarea={tarea} item={riesgoEnEdicion} onSaved={onRiesgoSaved} onCancel={closeRiesgoPanel} />
+				)}
+				{isEjecucionOpen && tarea && (
+					<PresupuestoEjecucionPanel tarea={tarea} accountable={iniciativa?.Accountable} presupuesto={presupuesto.presupuesto} onSaved={onEjecucionSaved} onCancel={() => setIsEjecucionOpen(false)} />
+				)}
+				{isPresupuestoHistoryOpen && tarea && (
+					<PresupuestoHistorialPanel tarea={tarea} ejecuciones={presupuesto.presupuesto.ejecuciones} onClose={() => setIsPresupuestoHistoryOpen(false)} />
 				)}
 				{isHistoryOpen && tarea && <TareaHistorialPanel tarea={tarea} onClose={() => setIsHistoryOpen(false)} />}
 			</div>

@@ -2,6 +2,9 @@ import * as React from 'react';
 
 import { Button } from '../../../../../core/ui/components';
 import { MessageBar, Panel, Spinner } from '../../../../../core/ui/patterns';
+import { getPresupuestoService } from '../../../../../core/api/PresupuestoTarea/getPresupuestoService';
+import type { ICecoInput } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
+import usePresupuestoTarea from '../../../../../core/api/PresupuestoTarea/usePresupuestoTarea';
 import useAvanceTareaDataSource from '../../../../../core/api/AvanceTarea/useAvanceTareaDataSource';
 import useTareaDataSource from '../../../../../core/api/Tarea/useTareaDataSource';
 import useTareasIniciativa from '../../../../../core/api/Tarea/useTareasIniciativa';
@@ -12,7 +15,7 @@ import type { IPersonValue } from '../../../../../core/utils/Mappers';
 import { assertPermiso } from '../../../../../core/utils/Permisos';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import { usePermisos } from '../../shared/PermisosProvider';
-import { createTopeError, formatTareaId, getTopeIssue } from '../tareaUtils';
+import { createInversionError, createTopeError, formatTareaId, getTopeIssue } from '../tareaUtils';
 import { TareaFormBody } from './TareaForm';
 import useTareaFormMasters from './useTareaFormMasters';
 import styles from './TareaForm.module.scss';
@@ -37,18 +40,35 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 	const { verificar } = usePermisos();
 	const masters = useTareaFormMasters();
 	const tareas = useTareasIniciativa(undefined);
+	const presupuesto = usePresupuestoTarea(tarea?.Id);
 	const [, , addTarea, editTarea, deleteTarea] = useTareaDataSource();
-	const [, , addEntrada] = useAvanceTareaDataSource();
+	const [, , addEntrada, , deleteEntrada] = useAvanceTareaDataSource();
 	const tareaCreada = React.useRef<Tarea | undefined>(undefined);
 	const entradaCreada = React.useRef<AvanceTarea | undefined>(undefined);
+	const cecosIntentados = React.useRef<boolean>(false);
 
 	const deshacerAlta = async (): Promise<void> => {
+		if (cecosIntentados.current) {
+			await getPresupuestoService().eliminarCecos(tareaCreada.current?.Id as number);
+			cecosIntentados.current = false;
+		}
+		if (entradaCreada.current) {
+			await deleteEntrada(entradaCreada.current.Id as number);
+			entradaCreada.current = undefined;
+		}
 		await deleteTarea(tareaCreada.current?.Id as number);
 		tareaCreada.current = undefined;
 	};
 
-	const saveEdicion = async (toSave: Tarea): Promise<void> => {
-		assertPermiso((await verificar()).canUpdateTarea(tarea?.Responsable, accountable));
+	const saveEdicion = async (toSave: Tarea, cecos: ICecoInput[]): Promise<void> => {
+		const permisos = await verificar();
+		assertPermiso(permisos.canUpdateTarea(tarea?.Responsable, accountable));
+		if (toSave.RequiereInversion !== (tarea?.RequiereInversion === true) || toSave.PresupuestoAprobado !== undefined || cecos.length > 0) {
+			assertPermiso(permisos.canManagePresupuesto(tarea?.Responsable, accountable));
+		}
+		if (tarea?.RequiereInversion === true && toSave.RequiereInversion === false && await getPresupuestoService().tienePresupuesto(tarea.Id as number)) {
+			throw createInversionError(strings.PresupuestoInvestmentHasLines);
+		}
 		const cambios = {
 			Id: tarea?.Id,
 			Nombre: toSave.Nombre,
@@ -58,14 +78,26 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 			Area: toSave.Area,
 			Prioridad: toSave.Prioridad ?? null,
 			FechaInicio: toSave.FechaInicio,
-			FechaCompromiso: toSave.FechaCompromiso
+			FechaCompromiso: toSave.FechaCompromiso,
+			RequiereInversion: toSave.RequiereInversion
 		};
 		await editTarea(Object.assign(new Tarea(), cambios));
+		if (toSave.PresupuestoAprobado !== undefined && tarea?.PresupuestoAprobado === undefined) {
+			await getPresupuestoService().cargarAprobado(tarea?.Id as number, toSave.PresupuestoAprobado);
+		}
+		if (cecos.length > 0) {
+			await getPresupuestoService().crearCecos(tarea?.Id as number, cecos);
+		}
 		onSaved(Object.assign(new Tarea(), cambios));
 	};
 
-	const save = async (toSave: Tarea): Promise<void> => {
-		assertPermiso((await verificar()).canCreateTarea);
+	const save = async (toSave: Tarea, cecos: ICecoInput[]): Promise<void> => {
+		const permisos = await verificar();
+		assertPermiso(permisos.canCreateTarea);
+		if (toSave.RequiereInversion === true) {
+			const accountableIniciativa = masters.iniciativas.filter((item) => item.Id === toSave.Iniciativa?.Id)[0]?.Accountable;
+			assertPermiso(permisos.canManagePresupuesto(toSave.Responsable, accountableIniciativa));
+		}
 		if (!tareaCreada.current) {
 			const frescas = await tareas.reload(toSave.Iniciativa?.Id);
 			const topeIssue = getTopeIssue(frescas);
@@ -79,6 +111,13 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 			if (!entradaCreada.current) {
 				entradaCreada.current = await addEntrada(buildPrimeraEntrada(tareaCreada.current));
 			}
+			if (cecos.length > 0) {
+				if (cecosIntentados.current) {
+					await getPresupuestoService().eliminarCecos(tareaCreada.current.Id as number);
+				}
+				cecosIntentados.current = true;
+				await getPresupuestoService().crearCecos(tareaCreada.current.Id as number, cecos);
+			}
 		}
 		catch (saveError) {
 			const rethrow = (): never => {
@@ -89,7 +128,7 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 		onSaved(tareaCreada.current);
 	};
 
-	if (masters.error || !masters.ready) {
+	if (masters.error || presupuesto.error || !masters.ready || presupuesto.isLoading) {
 		return (
 			<Panel
 				open
@@ -99,7 +138,7 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 				primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 				secondaryAction={<Button variant="primary" disabled>{tarea ? strings.SaveChanges : strings.TareaNew}</Button>}
 			>
-				{masters.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <Spinner />}
+				{masters.error || presupuesto.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <Spinner />}
 			</Panel>
 		);
 	}
@@ -112,6 +151,7 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 			usuarios={masters.usuarios}
 			currentUser={masters.currentUser}
 			tarea={tarea}
+			presupuesto={tarea ? presupuesto.presupuesto : undefined}
 			iniciativaFijaId={iniciativaFijaId}
 			onSave={tarea ? saveEdicion : save}
 			onCancel={onCancel}

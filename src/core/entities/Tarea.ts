@@ -3,6 +3,8 @@ import { IPersonValue, toPersonValue, toDateValue } from '../utils/Mappers';
 import { ILookupValue, toLookupValue, toLookupValueArray, toLookupIds, toChoiceValue, toChoiceValueArray, assertChoiceValue } from '../utils/Mappers';
 import { Prioridad, EstadoTarea } from '../utils/Constants';
 
+export const CAMPO_APROBADO_TAREA = 'PresupuestoAprobado';
+
 export default class Tarea extends BaseEntity {
 	constructor(item?: any) {
 		super(item);
@@ -22,6 +24,7 @@ export default class Tarea extends BaseEntity {
 		this.Estado = toChoiceValue(EstadoTarea, item.Estado, 'Estado');
 		this.FechaFinalizacion = toDateValue(item.FechaFinalizacion);
 		this.RequiereInversion = item.RequiereInversion ?? undefined;
+		this.PresupuestoAprobado = item[CAMPO_APROBADO_TAREA] ?? undefined;
 		this.Area = toLookupValueArray(item.Area);
 		this.FechaUltimaActualizacion = toDateValue(item.FechaUltimaActualizacion);
 		this.ComentarioEjecutivo = item.ComentarioEjecutivo ?? undefined;
@@ -53,6 +56,8 @@ export default class Tarea extends BaseEntity {
 			ComentarioEjecutivo: this.ComentarioEjecutivo,
 			ComentarioEjecutivoFecha: this.ComentarioEjecutivoFecha,
 			ComentarioEjecutivoAutorId: this.ComentarioEjecutivoAutor?.Id,
+			RequiereInversion: this.RequiereInversion,
+			[CAMPO_APROBADO_TAREA]: this.PresupuestoAprobado,
 			AreaId: toLookupIds(this.Area),
 		};
 	}
@@ -70,6 +75,7 @@ export default class Tarea extends BaseEntity {
 	public Estado?: EstadoTarea | undefined;
 	public FechaFinalizacion?: Date | null | undefined;
 	public RequiereInversion?: boolean | undefined;
+	public PresupuestoAprobado?: number | undefined;
 	public Area?: ILookupValue[] | undefined;
 	public FechaUltimaActualizacion?: Date | null | undefined;
 	public ComentarioEjecutivo?: string | undefined;

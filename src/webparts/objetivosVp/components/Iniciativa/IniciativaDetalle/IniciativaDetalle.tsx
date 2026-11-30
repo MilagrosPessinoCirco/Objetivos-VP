@@ -9,6 +9,7 @@ import useAreaDataSource from '../../../../../core/api/Area/useAreaDataSource';
 import useComentariosIniciativa from '../../../../../core/api/ComentarioIniciativa/useComentariosIniciativa';
 import useIniciativaDataSource from '../../../../../core/api/Iniciativa/useIniciativaDataSource';
 import useObjetivoDataSource from '../../../../../core/api/Objetivo/useObjetivoDataSource';
+import usePresupuestoIniciativa from '../../../../../core/api/PresupuestoTarea/usePresupuestoIniciativa';
 import useRiesgosIniciativa from '../../../../../core/api/Riesgo/useRiesgosIniciativa';
 import useResultadoClaveDataSource from '../../../../../core/api/ResultadoClave/useResultadoClaveDataSource';
 import useTareasIniciativa from '../../../../../core/api/Tarea/useTareasIniciativa';
@@ -38,6 +39,7 @@ import { getAvanceIniciativa } from '../resultadoClaveUtils';
 import IniciativaComentario from './IniciativaComentario/IniciativaComentario';
 import IniciativaInfo from './IniciativaInfo/IniciativaInfo';
 import IniciativaResultadosClave from './IniciativaResultadosClave/IniciativaResultadosClave';
+import IniciativaPresupuesto from './IniciativaPresupuesto/IniciativaPresupuesto';
 import IniciativaRiesgos from './IniciativaRiesgos/IniciativaRiesgos';
 import IniciativaTareas from './IniciativaTareas/IniciativaTareas';
 import IniciativaTareasIndicadores from './IniciativaTareasIndicadores/IniciativaTareasIndicadores';
@@ -84,6 +86,7 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 	const comentarios = useComentariosIniciativa(isValidId ? iniciativaId : undefined);
 	const tareas = useTareasIniciativa(isValidId ? iniciativaId : undefined);
 	const riesgos = useRiesgosIniciativa(tareas.items, !tareas.isLoading && !tareas.error);
+	const presupuesto = usePresupuestoIniciativa(tareas.items, !tareas.isLoading && !tareas.error);
 	const [ready, setReady] = React.useState<boolean>(false);
 	const [isFormOpen, setIsFormOpen] = React.useState<boolean>(false);
 	const [isEstadoOpen, setIsEstadoOpen] = React.useState<boolean>(false);
@@ -183,6 +186,14 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 					: (
 						<>
 							<IniciativaTareasIndicadores tareas={tareas.items} riesgos={riesgos.isLoading || riesgos.error ? undefined : riesgos.indicadores} />
+							<IniciativaPresupuesto
+								items={presupuesto.items}
+								totales={presupuesto.totales}
+								desglose={presupuesto.desglose}
+								isLoading={presupuesto.isLoading}
+								error={presupuesto.error}
+								onRetry={() => { presupuesto.reload(); }}
+							/>
 							<IniciativaTareas tareas={tareas.items} onView={openTarea} />
 							{riesgos.isLoading && <Spinner />}
 							{!riesgos.isLoading && riesgos.error && (

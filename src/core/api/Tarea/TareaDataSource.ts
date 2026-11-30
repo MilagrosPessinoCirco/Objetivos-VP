@@ -2,6 +2,7 @@ import { SPFI } from "@pnp/sp";
 import { getSP } from '../../pnp/sp/pnpjs-presets';
 import { Lista } from '../../utils/Constants';
 import { Tarea } from "../../entities";
+import { CAMPO_APROBADO_TAREA } from '../../entities/Tarea';
 import ITareaDataSource from './ITareaDataSource';
 import { buildLookupFilters } from '../lookupFilters';
 
@@ -25,6 +26,7 @@ export default class TareaDataSource implements ITareaDataSource {
 		'Estado',
 		'FechaFinalizacion',
 		'RequiereInversion',
+		CAMPO_APROBADO_TAREA,
 		'Area/Id',
 		'FechaUltimaActualizacion',
 		'ComentarioEjecutivo',

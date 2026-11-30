@@ -25,6 +25,8 @@ export interface IObjetivosVpProps {
 	description: string;
 }
 
+const CAN_CREATE_RIESGO = true;
+const CAN_EDIT_RIESGO = true;
 const DEFAULT_FILTRO: ObjetivosFiltro = 'todos';
 const DEFAULT_BANDEJA_STATE: IIniciativasBandejaState = { searchText: '', filtros: EMPTY_FILTROS, page: 1 };
 const DEFAULT_TAREAS_BANDEJA_STATE: ITareasBandejaState = { searchText: '', filtros: EMPTY_TAREAS_FILTROS, estado: EstadoTarea.EnCurso, page: 1 };

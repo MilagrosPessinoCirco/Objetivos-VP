@@ -13,9 +13,7 @@ import ObjetivoMock from '../Objetivo/ObjetivoMock';
 import IIniciativaDataSource from '../Iniciativa/IIniciativaDataSource';
 import IniciativaDataSource from '../Iniciativa/IniciativaDataSource';
 import IniciativaMock from '../Iniciativa/IniciativaMock';
-import ITareaDataSource from '../Tarea/ITareaDataSource';
 import TareaDataSource from '../Tarea/TareaDataSource';
-import TareaMock from '../Tarea/TareaMock';
 
 export type TipoEntidad = 'palanca' | 'objetivo' | 'iniciativa' | 'tarea';
 
@@ -66,7 +64,7 @@ const buildData = (data: IUbicacionEstrategiaData): IUbicacionEstrategiaData => 
 });
 
 const loadTarea = async (id: number, omitirPalanca: boolean | undefined): Promise<IUbicacionEstrategiaData> => {
-	const tarea = await selectDatasource<ITareaDataSource>(new TareaDataSource(), new TareaMock()).getById(id);
+	const tarea = await new TareaDataSource().getById(id);
 	const iniciativa = tarea.Iniciativa
 		? await selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getById(tarea.Iniciativa.Id)
 		: undefined;
@@ -84,7 +82,7 @@ const loadTarea = async (id: number, omitirPalanca: boolean | undefined): Promis
 const loadIniciativa = async (id: number, omitirPalanca: boolean | undefined): Promise<IUbicacionEstrategiaData> => {
 	const [iniciativa, tareas] = await Promise.all([
 		selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getById(id),
-		selectDatasource<ITareaDataSource>(new TareaDataSource(), new TareaMock()).getFilteredItems(id)
+		new TareaDataSource().getFilteredItems(id)
 	]);
 	const objetivo = iniciativa.Objetivo
 		? await selectDatasource<IObjetivoDataSource>(new ObjetivoDataSource(), new ObjetivoMock()).getById(iniciativa.Objetivo.Id)
@@ -102,7 +100,7 @@ const loadObjetivo = async (id: number, omitirPalanca: boolean | undefined): Pro
 		selectDatasource<IObjetivoDataSource>(new ObjetivoDataSource(), new ObjetivoMock()).getById(id),
 		selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getFilteredItems(id)
 	]);
-	const tareas = await selectDatasource<ITareaDataSource>(new TareaDataSource(), new TareaMock()).getItemsByIniciativaIds(idsOf(iniciativas));
+	const tareas = await new TareaDataSource().getItemsByIniciativaIds(idsOf(iniciativas));
 	return buildData({
 		palancas: palancasOf(objetivo, omitirPalanca),
 		objetivos: [objetivo],
@@ -121,7 +119,7 @@ const loadPalanca = async (
 	]);
 	const objetivos = filtrarObjetivos ? filtrarObjetivos(objetivosDePalanca) : objetivosDePalanca;
 	const iniciativas = await selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getItemsByObjetivoIds(idsOf(objetivos));
-	const tareas = await selectDatasource<ITareaDataSource>(new TareaDataSource(), new TareaMock()).getItemsByIniciativaIds(idsOf(iniciativas));
+	const tareas = await new TareaDataSource().getItemsByIniciativaIds(idsOf(iniciativas));
 	return buildData({
 		palancas: palanca.Id !== undefined ? [{ Id: palanca.Id, Title: palanca.Nombre ?? '' }] : [],
 		objetivos,
