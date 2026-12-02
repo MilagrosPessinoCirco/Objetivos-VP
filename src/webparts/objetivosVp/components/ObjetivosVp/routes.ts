@@ -15,6 +15,12 @@ export const TAREA_DETAIL_PATH = `${TAREAS_PATH}/:id`;
 export const TAREAS_VISTA_PARAM = 'vista';
 export const TAREAS_VISTA_TODAS = 'todas';
 export const getTareaPath = (id: number): string => `${TAREAS_PATH}/${id}`;
+export const MANUAL_PATH = '/manual-de-usuario';
+// Subrutas del manual: /manual-de-usuario/<pagina>/<seccion>, las resuelve el propio componente.
+export const MANUAL_ROUTE_PATH = `${MANUAL_PATH}/*`;
+// El manual tiene su propio encabezado: no lleva el de la aplicacion.
+export const isManualPath = (pathname: string): boolean => pathname === MANUAL_PATH || pathname.indexOf(`${MANUAL_PATH}/`) === 0;
+export const getManualPath =(destino?: string): string => (destino ? `${MANUAL_PATH}/${destino}` : MANUAL_PATH);
 
 export const getFrom = (state: unknown): string | undefined => {
 	const from = typeof state === 'object' && state !== null && 'from' in state ? (state as { from: unknown }).from : undefined;

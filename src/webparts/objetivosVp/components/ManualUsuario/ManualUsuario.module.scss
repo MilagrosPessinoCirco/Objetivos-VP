@@ -1,0 +1,152 @@
+// Manual de usuario. EXCEPCION APROBADA al uso exclusivo del Design System: el manual conserva el aspecto del
+// manual HTML (paleta, fuente y componentes propios). Todo queda aislado bajo .manual y no modifica src/core/ui.
+@mixin variables-claras {
+	--bg: #fcfcfc;
+	--panel: #fff;
+	--ink: #1f1f1f;
+	--muted: #5c5c5c;
+	--line: #dbdbdb;
+	--teal: #015f7f;
+	--blue: #0450da;
+	--soft: #e7efff;
+	--accent: #0450da;
+	--warn: #ab5600;
+	--warnbg: #fff3e6;
+	--red: #ab0017;
+	--redbg: #ffe6e9;
+	--green: #00802b;
+	--greenbg: #e6ffee;
+	--shadow: 0 1px 3px rgba(13, 13, 13, 0.08), 0 4px 14px rgba(13, 13, 13, 0.06);
+	--side: 300px;
+	--brand: #0180aa;
+	--hdr: #0180aa;
+	--thbg: #f1f1f1;
+	--zebra: #fcfcfc;
+	--hh: 72px;
+	// Alto del marco de la pagina por encima del manual (lo mide ManualUsuario.tsx).
+	--sp: 0px;
+}
+
+@mixin variables-oscuras {
+	--bg: #0f171c;
+	--panel: #16222a;
+	--ink: #f1f1f1;
+	--muted: #afafaf;
+	--line: #2b3b44;
+	--teal: #7fd8f5;
+	--blue: #73a4fc;
+	--soft: #14284a;
+	--accent: #73a4fc;
+	--warn: #ffb066;
+	--warnbg: #2b1d0e;
+	--red: #ff8a99;
+	--redbg: #2d1418;
+	--green: #6fe09a;
+	--greenbg: #0f2618;
+	--shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+	--brand: #0180aa;
+	--hdr: #003f55;
+	--thbg: #1d2d36;
+	--zebra: #18262e;
+}
+
+.manual {
+	@include variables-claras;
+	position: relative;
+	background: var(--bg);
+	color: var(--ink);
+	font: 15px/1.6 'Segoe UI', 'Open Sans', system-ui, -apple-system, Roboto, Arial, sans-serif;
+	-webkit-font-smoothing: antialiased;
+
+	&,
+	& *,
+	& *::before,
+	& *::after {
+		box-sizing: border-box;
+	}
+
+	&[data-theme='dark'] {
+		@include variables-oscuras;
+	}
+}
+
+// Sin eleccion explicita, el manual sigue el tema del sistema (igual que el manual HTML).
+@media (prefers-color-scheme: dark) {
+	.manual:not([data-theme='light']) {
+		@include variables-oscuras;
+	}
+}
+
+.layout {
+	display: flex;
+	align-items: flex-start;
+}
+
+.main {
+	flex: 1;
+	min-width: 0;
+	padding: 28px clamp(18px, 4vw, 56px) 80px;
+}
+
+.scrim {
+	display: none;
+}
+
+.lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 100;
+	background: rgba(6, 16, 22, 0.92);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	cursor: zoom-out;
+}
+
+.lightboxImagen {
+	max-width: 96vw;
+	max-height: 84vh;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.lightboxTexto {
+	color: #cfe0e8;
+	margin: 12px 0 0;
+	font-size: 14px;
+	text-align: center;
+}
+
+.cerrar {
+	position: absolute;
+	top: 14px;
+	right: 18px;
+	background: none;
+	border: 0;
+	color: #fff;
+	font-size: 26px;
+	cursor: pointer;
+}
+
+@media (max-width: 980px) {
+	.scrim {
+		display: block;
+		position: fixed;
+		inset: calc(var(--sp) + var(--hh)) 0 0 0;
+		background: rgba(0, 0, 0, 0.4);
+		z-index: 65;
+	}
+}
+
+@media print {
+	.main {
+		padding: 0;
+	}
+
+	.scrim,
+	.lightbox {
+		display: none;
+	}
+}

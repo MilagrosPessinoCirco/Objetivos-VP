@@ -1,0 +1,226 @@
+.page {
+	max-width: 900px;
+	margin: 0 auto;
+}
+
+.hero {
+	padding: 34px clamp(20px, 4vw, 42px);
+	border-radius: 8px;
+	color: #fff;
+	background: linear-gradient(135deg, rgba(0, 63, 85, 0.88), rgba(1, 128, 170, 0.78));
+}
+
+.heroTitulo {
+	font-size: 1.85rem;
+	line-height: 1.2;
+	font-weight: 600;
+	color: #fff;
+	margin: 0.1em 0 0.2em;
+	padding: 0;
+	border: 0;
+}
+
+.kicker {
+	opacity: 0.85;
+	margin: 0;
+	font-size: 14px;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.lead {
+	font-size: 1.1rem;
+	max-width: 620px;
+	opacity: 0.95;
+	margin: 0;
+}
+
+.hh {
+	margin: 2em 0 0.5em;
+	font-size: 1.3rem;
+	line-height: 1.6;
+	color: var(--teal);
+	font-weight: 600;
+	position: relative;
+}
+
+.p {
+	margin: 0.6em 0;
+}
+
+.muted {
+	color: var(--muted);
+	margin: 0 0 0.6em;
+}
+
+.roles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: 12px;
+}
+
+.role {
+	padding: 16px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--panel);
+	text-align: left;
+	cursor: pointer;
+	font: inherit;
+	color: var(--ink);
+
+	&:hover {
+		border-color: var(--accent);
+		box-shadow: var(--shadow);
+	}
+
+	&[aria-pressed='true'] {
+		border-color: var(--accent);
+		background: var(--soft);
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
+}
+
+.roleNombre {
+	display: block;
+	font-size: 1.02rem;
+}
+
+.roleResumen {
+	display: block;
+	color: var(--muted);
+	font-size: 13px;
+	margin-top: 4px;
+}
+
+.rolepanel {
+	margin-top: 14px;
+	padding: 18px;
+	border: 1px solid var(--accent);
+	border-radius: 8px;
+	background: var(--panel);
+}
+
+.rolepanelTitulo {
+	margin: 0 0 6px;
+	font-size: 1.1rem;
+	line-height: 1.6;
+	color: var(--ink);
+	font-weight: 600;
+}
+
+.acts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 12px 0;
+}
+
+.act {
+	padding: 8px 14px;
+	border-radius: 4px;
+	background: var(--blue);
+	color: #fff;
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.mini {
+	font-size: 13.5px;
+	color: var(--muted);
+}
+
+.stages {
+	list-style: none;
+	margin: 1em 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	gap: 12px;
+	counter-reset: st;
+}
+
+.etapa {
+	margin: 0;
+}
+
+.etapaLink {
+	display: block;
+	height: 100%;
+	padding: 14px 14px 14px 56px;
+	position: relative;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--panel);
+	text-decoration: none;
+	color: var(--ink);
+
+	&::before {
+		counter-increment: st;
+		content: counter(st);
+		position: absolute;
+		left: 14px;
+		top: 14px;
+		width: 30px;
+		height: 30px;
+		border-radius: 50%;
+		display: grid;
+		place-items: center;
+		font-weight: 700;
+		color: #fff;
+		background: var(--c, var(--blue));
+	}
+
+	&:hover {
+		border-color: var(--c, var(--accent));
+		box-shadow: var(--shadow);
+	}
+}
+
+.etapaTitulo {
+	display: block;
+}
+
+.etapaQuien {
+	color: var(--muted);
+}
+
+.dim {
+	opacity: 0.35;
+}
+
+.quick {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 12px;
+}
+
+.acceso {
+	padding: 14px 16px;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--panel);
+	text-decoration: none;
+	color: var(--ink);
+
+	&:hover {
+		border-color: var(--accent);
+	}
+}
+
+.accesoDescripcion {
+	display: block;
+	color: var(--muted);
+}
+
+.foot {
+	margin: 40px 0 0.6em;
+	color: var(--muted);
+	font-size: 13px;
+}
+
+@media print {
+	.page {
+		max-width: none;
+	}
+}

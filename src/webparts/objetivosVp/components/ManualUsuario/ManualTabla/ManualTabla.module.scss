@@ -1,0 +1,73 @@
+.tablewrap {
+	overflow: auto;
+	margin: 16px 0;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	background: var(--panel);
+}
+
+.tabla {
+	border-collapse: collapse;
+	width: 100%;
+	font-size: 14.5px;
+
+	tbody tr:nth-child(even) {
+		background: var(--zebra);
+	}
+}
+
+.th {
+	background: var(--thbg);
+	color: var(--ink);
+	text-align: left;
+	padding: 9px 12px;
+	font-weight: 600;
+	white-space: nowrap;
+	border-bottom: 1px solid var(--line);
+}
+
+.td {
+	padding: 9px 12px;
+	border-top: 1px solid var(--line);
+	vertical-align: top;
+}
+
+.si {
+	color: var(--green);
+	font-weight: 700;
+}
+
+.no {
+	color: var(--muted);
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 14px 0 0;
+}
+
+.chip {
+	border: 1px solid var(--line);
+	background: var(--panel);
+	color: var(--ink);
+	padding: 6px 14px;
+	border-radius: 4px;
+	cursor: pointer;
+	font: inherit;
+	font-size: 13.5px;
+
+	&[aria-pressed='true'] {
+		background: var(--blue);
+		border-color: var(--blue);
+		color: #fff;
+	}
+}
+
+@media (max-width: 980px) {
+	.th,
+	.td {
+		white-space: normal;
+	}
+}
