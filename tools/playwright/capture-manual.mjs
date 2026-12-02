@@ -148,6 +148,8 @@ const S = [
 		await goRoute(page, `/iniciativa/${I}`);
 		await openPanel(btn('Cargar tarea'));
 		await pickDropdown('Requiere inversión', 'Sí');
+		// Muestra la fila de CECO con su campo "Monto (USD)" (sin guardar).
+		await click(dialog().getByRole('button', { name: 'Agregar CECO' }).first());
 		await snap('tarea-cargar', { panel: true });
 	}],
 	['validacion-errores', async () => {
@@ -177,7 +179,14 @@ const S = [
 		await openPanel(page.getByRole('button', { name: /^Editar riesgo RSK-/ }).first());
 		await snap('riesgo-editar', { panel: true });
 	}],
-	['presupuesto-registrar-ejecucion', async () => { await goRoute(page, `/tarea/${T}`); await openPanel(btn('Registrar ejecución')); await snap('presupuesto-registrar-ejecucion'); }],
+	['presupuesto-registrar-ejecucion', async () => {
+		await goRoute(page, `/tarea/${T}`);
+		await openPanel(btn('Registrar ejecución'));
+		// La ejecución se imputa a un CECO: se abre el desplegable y se elige el primero.
+		await click(dialog().getByRole('combobox', { name: /^CECO/ }).first());
+		await click(page.getByRole('option').first());
+		await snap('presupuesto-registrar-ejecucion');
+	}],
 	['presupuesto-historial', async () => { await goRoute(page, `/tarea/${T}`); await openPanel(btn('Historial de presupuesto')); await snap('presupuesto-historial', { panel: true }); }],
 	// Registros donde el usuario logueado es Accountable / responsable (permisos por pertenencia).
 	['iniciativa-detalle-propia', async () => { await goRoute(page, `/iniciativa/${IDS.iniciativaPropia}`); await expandAll(); await snap('iniciativa-detalle-propia', { tall: true }); }],

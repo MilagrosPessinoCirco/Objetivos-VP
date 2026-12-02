@@ -132,7 +132,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <tr><td><strong>Resultado clave</strong> (KR-nn)</td><td>Indicador que mide la iniciativa. Solo en iniciativas de objetivos de la VP RRII.</td><td>Tipo, unidad, mínimo, meta, máximo, valor actual y proyectado.</td></tr>
 <tr><td><strong>Tarea</strong> (TAR-nn)</td><td>Acción concreta dentro de una iniciativa, asignada a un responsable.</td><td>Avance %, estado, historial de avance, riesgos y presupuesto.</td></tr>
 <tr><td><strong>Riesgo</strong> (RSK-nn)</td><td>Problema que puede afectar una tarea.</td><td>Estado y, si hace falta, una decisión con fecha límite.</td></tr>
-<tr><td><strong>Presupuesto</strong></td><td>Inversión de una tarea, repartida en centros de costo (CECO).</td><td>Aprobado, aportes por CECO, ejecuciones y saldo.</td></tr>
+<tr><td><strong>Presupuesto</strong></td><td>Inversión de una tarea, repartida en centros de costo (CECO).</td><td>Aprobado, monto por CECO, ejecuciones y saldo.</td></tr>
 </tbody></table></div>
 <h3>Objetivos de la VP RRII y de otras VP</h3>
 <p>Además de los objetivos propios, se cargan <strong>objetivos de otras VP</strong> para colgarles las iniciativas en las que colabora la VP RRII. Estos objetivos no tienen palanca, pesos, fechas ni avance, y sus iniciativas no llevan resultados clave: en las columnas de avance muestran “No aplica”.</p>
@@ -233,8 +233,9 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 </div>
 <ul>
 <li><strong>“Todas las palancas”:</strong> las palancas activas, con ID, nombre, descripción y cantidad de objetivos. La flecha de la izquierda despliega sus objetivos; el lápiz edita la palanca (solo Administrador) y la flecha azul abre su detalle.</li>
+<li><strong>“Todos los objetivos”:</strong> los objetivos de la VP RRII y de otras VP en una sola lista.</li>
 <li><strong>“Objetivos de la VP RRII”:</strong> los objetivos marcados como de la VP RRII, con sus columnas “Peso” y “Peso VP”.</li>
-<li><strong>“Objetivos de otras VP”</strong> y <strong>“Todos los objetivos”</strong>.</li>
+<li><strong>“Objetivos de otras VP”</strong>.</li>
 </ul>
 <figure><img src="../../capturas/administrador/palancas-expandida.png" alt="Palanca desplegada: sus objetivos se listan debajo de la fila, con peso, avance y estado."></figure>
 <figure><img src="../../capturas/administrador/palancas-objetivos-vp.png" alt="Solapa “Objetivos de la VP RRII”, con las columnas Peso, Peso VP y Avance."></figure>
@@ -475,7 +476,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <li>Indicá si <strong>Requiere inversión</strong>. Si elegís “Sí”, se habilita el presupuesto (ver <a href="#c10">capítulo 10</a>).</li>
 <li>Presioná <strong>“Cargar tarea”</strong> y confirmá: «Estás por cargar la tarea y asignarla a [responsable]. ¿Querés continuar?».</li>
 </ol>
-<figure><img src="../../capturas/administrador/tarea-cargar.png" alt="Panel “Cargar tarea” con “Requiere inversión” en Sí."></figure>
+<figure><img src="../../capturas/administrador/tarea-cargar.png" alt="Panel “Cargar tarea” con “Requiere inversión” en Sí y la sección Presupuesto."></figure>
 <aside class="callout importante"><div class="ct">Importante — Tope de 10 tareas</div><p>Una iniciativa admite como máximo <strong>10 tareas no canceladas</strong>. Al llegar al tope, o si la iniciativa está Finalizada o Cancelada, el botón “Cargar tarea” del detalle se deshabilita.</p></aside>
 <p>La tarea nace en “No iniciada” con 0 % de avance, y su historial registra la entrada “Tarea cargada.”.</p>
 
@@ -533,41 +534,52 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <!-- ============================ 10 ============================ -->
 <section class="page" id="c10" data-title="10. Presupuesto de la tarea" hidden>
 <h1>10. Presupuesto de la tarea</h1>
-<aside class="callout nota"><div class="ct">Nota — Resumen</div><p><strong>Quién actúa:</strong> el responsable de la tarea, el Accountable de su iniciativa y el Administrador.</p><p><strong>Cuándo:</strong> cuando una tarea requiere inversión.</p><p><strong>Resultado:</strong> la tarea registra su presupuesto aprobado, los aportes por CECO y lo ejecutado.</p></aside>
+<aside class="callout nota"><div class="ct">Nota — Resumen</div><p><strong>Quién actúa:</strong> el responsable de la tarea, el Accountable de su iniciativa y el Administrador.</p><p><strong>Cuándo:</strong> cuando una tarea requiere inversión.</p><p><strong>Resultado:</strong> la tarea registra su presupuesto aprobado, el monto de cada CECO y lo ejecutado.</p></aside>
 <h2 id="c10-s1">10.1 Habilitar el presupuesto y cargar los CECO</h2>
 <ol class="steps">
 <li>En el alta o la edición de la tarea, elegí <strong>Requiere inversión = “Sí”</strong>.</li>
 <li>Opcionalmente, cargá el <strong>Presupuesto aprobado (USD)</strong>: mayor que 0, con hasta 2 decimales.</li>
-<li>Con <strong>“Agregar CECO”</strong>, cargá cada centro de costo y su <strong>Aporte (USD)</strong>. El CECO es texto libre (hasta 100 caracteres), puede ser de otra VP y no se puede repetir en la misma tarea.</li>
+<li>Con <strong>“Agregar CECO”</strong>, cargá cada centro de costo y su <strong>Monto (USD)</strong>: mayor que 0, con hasta 2 decimales. El CECO es texto libre (hasta 100 caracteres), puede ser de otra VP y no se puede repetir en la misma tarea. Podés guardar la tarea sin CECO y cargarlos después.</li>
 <li>Guardá la tarea.</li>
 </ol>
-<aside class="callout importante"><div class="ct">Importante</div><p>Una vez guardados, el presupuesto aprobado y las filas de CECO quedan en solo lectura: «El presupuesto aprobado ya está cargado y no se puede modificar.». Tampoco se puede volver “Requiere inversión” a “No” si ya hay aprobado, CECO o ejecuciones.</p></aside>
-<p>La aplicación no valida que la suma de los aportes coincida con el aprobado.</p>
+<figure><img src="../../capturas/administrador/tarea-cargar.png" alt="Panel “Cargar tarea” con “Requiere inversión” en Sí y una fila de CECO con su Monto (USD)."></figure>
+<aside class="callout importante"><div class="ct">Importante — Tope de los montos</div><p>Si la tarea tiene presupuesto aprobado, la suma de los montos de los CECO no puede superarlo: «La suma de los montos no puede superar el presupuesto aprobado.». Si cargás el aprobado después de los CECO, no puede ser menor que esa suma: «El presupuesto aprobado no puede ser menor que la suma de los montos.». Sin aprobado, los montos no se validan contra nada.</p></aside>
+<h3>Qué se puede cambiar después de guardar</h3>
+<ul>
+<li><strong>Monto de un CECO:</strong> se puede corregir desde “Editar” de la tarea, incluso por debajo de lo que ya se ejecutó en ese CECO.</li>
+<li><strong>Nombre del CECO:</strong> no se edita, y los CECO guardados no se pueden quitar.</li>
+<li><strong>Presupuesto aprobado:</strong> se carga una sola vez y no se modifica: «El presupuesto aprobado ya está cargado y no se puede modificar.».</li>
+<li><strong>Requiere inversión:</strong> no se puede volver a “No” si ya hay aprobado, CECO o ejecuciones.</li>
+</ul>
+<figure><img src="../../capturas/administrador/tarea-editar.png" alt="Panel “Editar tarea”: el nombre del CECO en solo lectura y su monto editable."></figure>
 
 <h2 id="c10-s2">10.2 Ver el presupuesto</h2>
 <p>La sección <strong>“Presupuesto”</strong> del detalle de la tarea muestra:</p>
 <ul>
 <li><strong>Presupuesto aprobado</strong>, <strong>Presupuesto ejecutado</strong> (la suma de las ejecuciones) y <strong>Saldo</strong> (aprobado − ejecutado). Un saldo negativo se muestra en rojo.</li>
-<li>La tabla de <strong>CECO</strong> con su aporte y lo ejecutado. Lo ejecutado se reparte entre los CECO en proporción a su aporte: con aportes de 80, 10 y 10 y un ejecutado de 50, a cada CECO le corresponden 40, 5 y 5.</li>
+<li>La tabla de <strong>CECO</strong> con su <strong>Monto</strong> y su <strong>Ejecutado</strong>, que es la suma de las ejecuciones registradas sobre ese CECO. No hay saldo por CECO: el saldo es uno solo, el de la tarea.</li>
 </ul>
-<figure><img src="../../capturas/administrador/tarea-detalle-completo.png" alt="Sección Presupuesto del detalle de la tarea, con aprobado, ejecutado, saldo y CECO."></figure>
+<aside class="callout nota"><div class="ct">Nota — Ejecuciones anteriores</div><p>Las ejecuciones registradas antes de que existiera la elección de CECO no pertenecen a ningún CECO: cuentan en el “Presupuesto ejecutado” de la tarea, pero no en la columna “Ejecutado” de la tabla. Por eso la suma de esa columna puede ser menor que el ejecutado de la tarea.</p></aside>
+<figure><img src="../../capturas/administrador/tarea-detalle-completo.png" alt="Sección Presupuesto del detalle de la tarea, con aprobado, ejecutado, saldo y la tabla de CECO con Monto y Ejecutado."></figure>
 
 <h2 id="c10-s3">10.3 Registrar una ejecución</h2>
 <ol class="steps">
 <li>En la sección “Presupuesto”, presioná <strong>“Registrar ejecución”</strong>.</li>
-<li>Cargá el <strong>Monto (USD)</strong>: mayor que 0, con hasta 2 decimales. No se elige CECO: el monto se reparte solo.</li>
-<li>Escribí un <strong>Comentario</strong>. Es obligatorio si la ejecución hace superar el aprobado o si no hay aprobado: «Explicá el motivo: la ejecución supera el presupuesto aprobado.».</li>
-<li>Presioná <strong>“Guardar”</strong>.</li>
+<li>Elegí el <strong>CECO</strong> sobre el que se registra la ejecución. Si no lo elegís: «Elegí el CECO.».</li>
+<li>Cargá el <strong>Monto (USD)</strong>: mayor que 0, con hasta 2 decimales. No hay tope por CECO.</li>
+<li>Escribí un <strong>Comentario</strong>. Es obligatorio si la ejecución deja el ejecutado de la tarea por encima del aprobado, o si la tarea no tiene aprobado: «Explicá el motivo: la ejecución supera el presupuesto aprobado.».</li>
+<li>Presioná <strong>“Registrar ejecución”</strong>.</li>
 </ol>
-<figure><img src="../../capturas/administrador/presupuesto-registrar-ejecucion.png" alt="Panel “Registrar ejecución”."></figure>
+<aside class="callout importante"><div class="ct">Importante</div><p>Sin CECO cargados no se puede registrar una ejecución: primero cargá al menos un CECO desde “Editar” de la tarea.</p></aside>
+<figure><img src="../../capturas/administrador/presupuesto-registrar-ejecucion.png" alt="Panel “Registrar ejecución” con el CECO elegido, el monto y el comentario."></figure>
 
 <h2 id="c10-s4">10.4 Historial de presupuesto</h2>
-<p>El botón <strong>“Historial de presupuesto”</strong> lista cada ejecución, por ejemplo “Milagros Pessino registró una ejecución · USD 2.000,00”, con su fecha. Las entradas no se editan ni se borran.</p>
+<p>El botón <strong>“Historial de presupuesto”</strong> lista cada ejecución con su autor, monto, CECO, comentario y fecha, por ejemplo “Francisco Vignardel registró una ejecución · USD 500,00 · CECO 2222”. Las ejecuciones anteriores a la elección de CECO se muestran sin CECO. Las entradas no se editan ni se borran.</p>
 <figure><img src="../../capturas/administrador/presupuesto-historial.png" alt="Panel “Historial de presupuesto”."></figure>
 
 <h2 id="c10-s5">10.5 Presupuesto de la iniciativa</h2>
-<p>La sección “Presupuesto” del detalle de la iniciativa suma el aprobado, el ejecutado y el saldo de sus tareas no canceladas, con el desglose por CECO. Los CECO con el mismo código se agrupan aunque difieran en mayúsculas o espacios. Esta sección es de solo lectura.</p>
-<aside class="callout rol"><div class="ct">Según tu rol</div><p>Cargar el presupuesto y registrar ejecuciones: el Administrador, y Usuario o CargadorObjetivo solo si son el responsable de la tarea o el Accountable de su iniciativa. El historial lo ven todos los roles.</p></aside>
+<p>La sección “Presupuesto” del detalle de la iniciativa suma el aprobado, el ejecutado y el saldo de sus tareas no canceladas, con el desglose por CECO (monto y ejecutado). Los CECO con el mismo código se agrupan aunque difieran en mayúsculas o espacios. Esta sección es de solo lectura.</p>
+<aside class="callout rol"><div class="ct">Según tu rol</div><p>Cargar el presupuesto, corregir los montos de los CECO y registrar ejecuciones: el Administrador, y Usuario o CargadorObjetivo solo si son el responsable de la tarea o el Accountable de su iniciativa. El historial lo ven todos los roles.</p></aside>
 </section>
 
 <!-- ============================ 11 ============================ -->
@@ -594,7 +606,10 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <tr><td>Ingresá un valor entre 1 y 100.</td><td>Peso del objetivo para el VP fuera de rango.</td><td>Corregí el porcentaje.</td></tr>
 <tr><td>Ingresá un link de SharePoint u Office 365.</td><td>Evidencia de un resultado clave con un dominio no permitido.</td><td>Usá un link de SharePoint, OneDrive, Power BI u Office.</td></tr>
 <tr><td>La fecha límite no puede ser anterior a hoy.</td><td>Al cargar la decisión de un riesgo.</td><td>Elegí una fecha de hoy en adelante.</td></tr>
-<tr><td>Este CECO ya está cargado en la tarea.</td><td>Al repetir un CECO.</td><td>Usá otro CECO o sumá el aporte al existente.</td></tr>
+<tr><td>Este CECO ya está cargado en la tarea.</td><td>Al repetir un CECO.</td><td>Usá otro CECO o corregí el monto del existente.</td></tr>
+<tr><td>La suma de los montos no puede superar el presupuesto aprobado.</td><td>Al cargar o corregir montos de CECO en una tarea con aprobado.</td><td>Ajustá los montos para que no superen el aprobado.</td></tr>
+<tr><td>El presupuesto aprobado no puede ser menor que la suma de los montos.</td><td>Al cargar el aprobado en una tarea que ya tiene CECO.</td><td>Cargá un aprobado igual o mayor que la suma de los montos, o corregí los montos.</td></tr>
+<tr><td>Elegí el CECO.</td><td>Al registrar una ejecución sin elegir CECO.</td><td>Elegí el CECO en el desplegable.</td></tr>
 <tr><td>Explicá el motivo: la ejecución supera el presupuesto aprobado.</td><td>Ejecución que supera el aprobado, o tarea sin aprobado.</td><td>Escribí el comentario.</td></tr>
 <tr><td>El presupuesto aprobado ya está cargado y no se puede modificar.</td><td>Al intentar cambiar el aprobado.</td><td>El aprobado no se amplía; consultá al Administrador.</td></tr>
 <tr><td>No tenés permiso para realizar esta acción.</td><td>Al guardar, si tu permiso cambió mientras tenías la aplicación abierta.</td><td>Recargá la página; si necesitás el permiso, pedíselo al Administrador.</td></tr>
@@ -613,7 +628,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <details class="faq"><summary>Finalicé una tarea por error.</summary><div><p>Abrí “Registrar avance” y pasala a “En curso”. El avance queda en 100 % y lo podés modificar.</p></div></details>
 <details class="faq"><summary>¿Por qué un 60 % aparece en rojo?</summary><div><p>Los porcentajes se redondean para mostrarse, pero el color usa el valor exacto. Un 59,6 % se ve como “60 %” en rojo.</p></div></details>
 <details class="faq"><summary>¿Puedo cargar un CECO de otra VP?</summary><div><p>Sí. El CECO es texto libre y puede ser de cualquier VP.</p></div></details>
-<details class="faq"><summary>¿Puedo ampliar el presupuesto aprobado de una tarea?</summary><div><p>No. Una vez cargado queda fijo. Si la ejecución lo supera, el saldo queda negativo y se pide un comentario que lo explique.</p></div></details>
+<details class="faq"><summary>¿Puedo ampliar el presupuesto aprobado de una tarea?</summary><div><p>No. Una vez cargado queda fijo. Si la ejecución lo supera, el saldo queda negativo y se pide un comentario que lo explique. Lo que sí podés corregir son los montos de los CECO, siempre que su suma no supere el aprobado.</p></div></details>
 </section>
 
 <!-- ============================ ANEXOS ============================ -->
@@ -642,14 +657,15 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <h1>Anexo B. Glosario</h1>
 <div class="tablewrap"><table><thead><tr><th>Término</th><th>Definición</th></tr></thead><tbody>
 <tr><td>Accountable</td><td>Persona que rinde cuentas por una iniciativa. Hay uno solo por iniciativa.</td></tr>
-<tr><td>Aporte</td><td>Porcentaje con que un resultado clave contribuye al avance de su iniciativa (0 % a 100 %). En presupuesto, monto que aporta un CECO.</td></tr>
+<tr><td>Aporte</td><td>Porcentaje con que un resultado clave contribuye al avance de su iniciativa (0 % a 100 %).</td></tr>
 <tr><td>Avance</td><td>Porcentaje de progreso. En iniciativas, objetivos y palancas se calcula con los resultados clave; en tareas se carga a mano.</td></tr>
-<tr><td>CECO</td><td>Centro de costo que financia parte del presupuesto de una tarea.</td></tr>
+<tr><td>CECO</td><td>Centro de costo que financia parte del presupuesto de una tarea, con un monto propio.</td></tr>
 <tr><td>Comentario ejecutivo</td><td>Resumen de la situación de una iniciativa o tarea. Se muestra el último.</td></tr>
 <tr><td>Cumplimiento</td><td>Valor actual dividido el máximo de un resultado clave. Es informativo.</td></tr>
 <tr><td>Decisión pendiente</td><td>Riesgo que requiere una decisión y todavía no está Resuelto.</td></tr>
 <tr><td>Iniciativa</td><td>Unidad principal de gestión que lleva adelante un objetivo.</td></tr>
 <tr><td>Mínimo, Meta, Máximo</td><td>Umbrales de un resultado clave que definen su estado y su aporte.</td></tr>
+<tr><td>Monto (de un CECO)</td><td>Parte del presupuesto de una tarea asignada a un CECO. Se puede corregir; con aprobado cargado, la suma de los montos no lo supera.</td></tr>
 <tr><td>Objetivo de otra VP</td><td>Objetivo de otra vicepresidencia en el que colabora la VP RRII. No tiene avance.</td></tr>
 <tr><td>Palanca estratégica</td><td>Gran línea de la estrategia que agrupa objetivos de la VP RRII.</td></tr>
 <tr><td>Peso</td><td>Importancia relativa de un objetivo, iniciativa o resultado clave.</td></tr>
