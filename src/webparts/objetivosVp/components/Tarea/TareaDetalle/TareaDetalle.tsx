@@ -293,7 +293,7 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 					<PresupuestoEjecucionPanel tarea={tarea} accountable={iniciativa?.Accountable} presupuesto={presupuesto.presupuesto} onSaved={onEjecucionSaved} onCancel={() => setIsEjecucionOpen(false)} />
 				)}
 				{isPresupuestoHistoryOpen && tarea && (
-					<PresupuestoHistorialPanel tarea={tarea} ejecuciones={presupuesto.presupuesto.ejecuciones} onClose={() => setIsPresupuestoHistoryOpen(false)} />
+					<PresupuestoHistorialPanel tarea={tarea} ejecuciones={presupuesto.presupuesto.ejecuciones} cecos={presupuesto.presupuesto.cecos} onClose={() => setIsPresupuestoHistoryOpen(false)} />
 				)}
 				{isHistoryOpen && tarea && <TareaHistorialPanel tarea={tarea} onClose={() => setIsHistoryOpen(false)} />}
 			</div>

@@ -14,7 +14,11 @@ export enum PresupuestoRegla {
 	MontoObligatorio = 'MontoObligatorio',
 	MontoInvalido = 'MontoInvalido',
 	ComentarioObligatorio = 'ComentarioObligatorio',
-	ComentarioLargo = 'ComentarioLargo'
+	ComentarioLargo = 'ComentarioLargo',
+	MontosSuperanAprobado = 'MontosSuperanAprobado',
+	AprobadoMenorQueMontos = 'AprobadoMenorQueMontos',
+	CecoNoElegido = 'CecoNoElegido',
+	TareaSinCecos = 'TareaSinCecos'
 }
 
 export interface ICecoInput {
@@ -59,7 +63,6 @@ export const PRESUPUESTO_MAX_LENGTH = {
 
 const CENTAVOS_POR_UNIDAD = 100;
 const IMPORTE_PATTERN = /^\d+(\.\d{1,2})?$/;
-const BASE_BINARIA = 2;
 
 export const toCentavos = (importe: number | undefined): number => Math.round((importe ?? 0) * CENTAVOS_POR_UNIDAD);
 
@@ -161,50 +164,22 @@ export const ordenarEjecuciones = (ejecuciones: EjecucionPresupuesto[]): Ejecuci
 		return porFecha !== 0 ? porFecha : (b.Id as number) - (a.Id as number);
 	});
 
-const mulDiv = (multiplicando: number, multiplicador: number, divisor: number): { cociente: number; resto: number } => {
-	const bits: number[] = [];
-	let pendiente = multiplicador;
-	while (pendiente > 0) {
-		bits.unshift(pendiente % BASE_BINARIA);
-		pendiente = Math.floor(pendiente / BASE_BINARIA);
+export const montosSuperanAprobado = (aprobado: number | undefined, montos: number[], sumaGuardada?: number): boolean => {
+	if (aprobado === undefined) {
+		return false;
 	}
-	const cocienteBase = Math.floor(multiplicando / divisor);
-	const restoBase = multiplicando % divisor;
-	let cociente = 0;
-	let resto = 0;
-	bits.forEach((bit) => {
-		cociente *= BASE_BINARIA;
-		resto *= BASE_BINARIA;
-		if (resto >= divisor) {
-			resto -= divisor;
-			cociente += 1;
-		}
-		if (bit === 1) {
-			cociente += cocienteBase;
-			resto += restoBase;
-			if (resto >= divisor) {
-				resto -= divisor;
-				cociente += 1;
-			}
-		}
-	});
-	return { cociente, resto };
+	const suma = montos.reduce((total, monto) => total + toCentavos(monto), 0);
+	const tope = toCentavos(aprobado);
+	if (suma <= tope) {
+		return false;
+	}
+	return !(sumaGuardada !== undefined && toCentavos(sumaGuardada) > tope && suma <= toCentavos(sumaGuardada));
 };
 
-export const repartirEjecutado = (aportes: number[], ejecutado: number): number[] => {
-	const aportesCentavos = aportes.map((aporte) => toCentavos(aporte));
-	const total = aportesCentavos.reduce((suma, aporte) => suma + aporte, 0);
-	if (aportesCentavos.length === 0 || total === 0) {
-		return aportesCentavos.map(() => 0);
-	}
-	const ejecutadoCentavos = toCentavos(ejecutado);
-	const partes = aportesCentavos.map((aporte, indice) => ({ indice, ...mulDiv(ejecutadoCentavos, aporte, total) }));
-	const repartido = partes.reduce((suma, parte) => suma + parte.cociente, 0);
-	const sobrante = ejecutadoCentavos - repartido;
-	const porResto = [...partes].sort((a, b) => (b.resto !== a.resto ? b.resto - a.resto : a.indice - b.indice));
-	const extra = new Map<number, number>(porResto.slice(0, sobrante).map((parte): [number, number] => [parte.indice, 1]));
-	return partes.map((parte) => toImporte(parte.cociente + (extra.get(parte.indice) ?? 0)));
-};
+export const ejecutadoPorCeco = (cecos: PresupuestoTarea[], ejecuciones: EjecucionPresupuesto[]): number[] =>
+	cecos.map((ceco) => toImporte(ejecuciones
+		.filter((ejecucion) => ejecucion.Ceco?.Id === ceco.Id)
+		.reduce((suma, ejecucion) => suma + toCentavos(ejecucion.Monto), 0)));
 
 export const calcularPresupuesto = (
 	tareaId: number,
@@ -215,11 +190,11 @@ export const calcularPresupuesto = (
 	const ordenados = ordenarCecos(cecos);
 	const aprobado = toCentavos(aprobadoTarea);
 	const ejecutado = ejecuciones.reduce((suma, ejecucion) => suma + toCentavos(ejecucion.Monto), 0);
-	const reparto = repartirEjecutado(ordenados.map((ceco) => ceco.Aporte ?? 0), toImporte(ejecutado));
+	const porCeco = ejecutadoPorCeco(ordenados, ejecuciones);
 	return {
 		tareaId,
 		aprobadoCargado: aprobadoTarea !== undefined,
-		cecos: ordenados.map((item, indice) => ({ item, aporte: toImporte(toCentavos(item.Aporte)), ejecutado: reparto[indice] })),
+		cecos: ordenados.map((item, indice) => ({ item, aporte: toImporte(toCentavos(item.Aporte)), ejecutado: porCeco[indice] })),
 		ejecuciones: ordenarEjecuciones(ejecuciones),
 		aprobado: toImporte(aprobado),
 		ejecutado: toImporte(ejecutado),

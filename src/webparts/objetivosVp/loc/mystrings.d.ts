@@ -377,12 +377,13 @@ declare interface IObjetivosVpWebPartStrings {
 	PresupuestoCardExecuted: string;
 	PresupuestoCardBalance: string;
 	PresupuestoColumnCeco: string;
-	PresupuestoColumnContribution: string;
+	PresupuestoColumnAmount: string;
 	PresupuestoColumnExecuted: string;
 	PresupuestoRegisterExecution: string;
 	PresupuestoHistory: string;
 	PresupuestoHistoryVerb: string;
 	PresupuestoHistorySubject: string;
+	PresupuestoHistorySubjectCeco: string;
 	PresupuestoHistoryEmpty: string;
 	PresupuestoSectionEmpty: string;
 	PresupuestoIniciativaEmpty: string;
@@ -391,7 +392,6 @@ declare interface IObjetivosVpWebPartStrings {
 	PresupuestoRemoveCeco: string;
 	PresupuestoFieldCeco: string;
 	PresupuestoFieldCecoPlaceholder: string;
-	PresupuestoFieldContribution: string;
 	PresupuestoFieldAmount: string;
 	PresupuestoFieldComment: string;
 	PresupuestoCecosSaveError: string;
@@ -400,9 +400,10 @@ declare interface IObjetivosVpWebPartStrings {
 	PresupuestoRuleCecoRequired: string;
 	PresupuestoRuleCecoRepeated: string;
 	PresupuestoRuleCecoTooLong: string;
-	PresupuestoRuleContributionRequired: string;
-	PresupuestoRuleContributionInvalid: string;
 	PresupuestoRuleAmountRequired: string;
+	PresupuestoRuleMontosExceedApproved: string;
+	PresupuestoRuleApprovedBelowMontos: string;
+	PresupuestoRuleCecoNotChosen: string;
 	PresupuestoRuleAmountInvalid: string;
 	PresupuestoRuleCommentRequired: string;
 	PresupuestoRuleCommentTooLong: string;

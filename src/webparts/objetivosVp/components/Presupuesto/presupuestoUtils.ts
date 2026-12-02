@@ -51,9 +51,9 @@ export const getPresupuestoRuleMessage = (regla: PresupuestoRegla): string => {
 		case PresupuestoRegla.CecoLargo:
 			return strings.PresupuestoRuleCecoTooLong;
 		case PresupuestoRegla.AporteObligatorio:
-			return strings.PresupuestoRuleContributionRequired;
+			return strings.PresupuestoRuleAmountRequired;
 		case PresupuestoRegla.AporteInvalido:
-			return strings.PresupuestoRuleContributionInvalid;
+			return strings.PresupuestoRuleAmountInvalid;
 		case PresupuestoRegla.AprobadoInvalido:
 			return strings.PresupuestoRuleApprovedInvalid;
 		case PresupuestoRegla.AprobadoYaCargado:
@@ -66,5 +66,13 @@ export const getPresupuestoRuleMessage = (regla: PresupuestoRegla): string => {
 			return strings.PresupuestoRuleCommentRequired;
 		case PresupuestoRegla.ComentarioLargo:
 			return strings.PresupuestoRuleCommentTooLong;
+		case PresupuestoRegla.MontosSuperanAprobado:
+			return strings.PresupuestoRuleMontosExceedApproved;
+		case PresupuestoRegla.AprobadoMenorQueMontos:
+			return strings.PresupuestoRuleApprovedBelowMontos;
+		case PresupuestoRegla.CecoNoElegido:
+			return strings.PresupuestoRuleCecoNotChosen;
+		case PresupuestoRegla.TareaSinCecos:
+			return strings.PresupuestoSectionEmpty;
 	}
 };

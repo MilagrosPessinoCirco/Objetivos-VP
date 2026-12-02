@@ -7,11 +7,11 @@ Aplicación que conecta palancas estratégicas, objetivos, iniciativas, resultad
 | Proyecto | Gestión de Portfolio VP |
 | Cliente | YPF S.A. · VP RRII (Relaciones Institucionales) |
 | Documento | Especificación funcional |
-| Versión | 1.12 · 27/11/2026 |
+| Versión | 1.13 · 01/12/2026 |
 | Estado | Versión para diseño y desarrollo |
 | Autores | VIGNARDEL, FRANCISCO · PESSINO, MILAGROS |
 | Usuarias referentes | BAUMANN, ANALIA · GROTZ, MARIA MARTHA |
-| Archivo | Especificacion_Funcional_Gestion_Portfolio_VP_v1.12.docx |
+| Archivo | Especificacion_Funcional_Gestion_Portfolio_VP_v1.13.docx |
 
 ## 1. Introducción
 
@@ -42,7 +42,7 @@ La gestión se organiza en una jerarquía de cinco niveles. El avance se calcula
 
 ```mermaid
 flowchart LR
-  RC["Resultado clave<br>aporte (C-03)"] -- partes iguales --> I["Iniciativa<br>avance (C-03)"]
+  RC["Resultado clave<br>% cumplimiento (C-01)"] -- partes iguales --> I["Iniciativa<br>avance (C-03)"]
   T["Tareas<br>(no suman al avance)"] -. alertas, riesgos, presupuesto .-> I
   I -- partes iguales --> O["Objetivo<br>avance (C-04)"]
   O -- peso en la VP --> V["VP<br>avance (C-05)"]
@@ -90,7 +90,7 @@ El desarrollo se divide en entregas para llegar a la carga de los objetivos 2027
 | Exportación a PDF | Se evaluará para una etapa posterior. |
 | Integraciones con control de gestión, presupuesto o herramientas de planificación | Fuera del alcance de esta versión. |
 | Indicadores de eficiencia y rentabilidad | No son el foco de la herramienta. |
-| Pesos manuales de iniciativas y resultados clave | En esta versión se reparten en partes iguales (RF-08). Se evaluará después de la primera etapa de uso. El usuario de la VP RRII pidió ponderar los resultados clave por un peso asignado; queda para esa evaluación. |
+| Pesos manuales de iniciativas y resultados clave | En esta versión se reparten en partes iguales (RF-08). Se evaluará después de la primera etapa de uso. |
 | Tareas o iniciativas sin vincular | La carga sigue siempre el orden palanca → objetivo → iniciativa → tarea y resultados clave. Un elemento suelto no suma al avance ni aparece en los reportes. |
 | Envío de tareas finalizadas a la app de Novedades | Evolutivo a evaluar: un botón en las tareas finalizadas (hitos) para enviarlas como novedad o, como paso intermedio, una descarga en Word. Requiere analizar la integración con esa app. |
 | Reportes de carga por persona y por subgerencia | Evolutivo a evaluar: cuántas iniciativas y tareas tiene cada persona y en cuántas iniciativas trabaja cada subgerencia. Los datos necesarios ya se registran. |
@@ -115,7 +115,8 @@ El desarrollo se divide en entregas para llegar a la carga de los objetivos 2027
 | Evidencia | Link a un sitio de SharePoint u Office 365 que respalda el valor actual. |
 | Riesgo | Situación que pone en peligro una tarea y que puede requerir una decisión. |
 | Decisión pendiente | Decisión que necesita un riesgo para destrabarse. |
-| CECO | Centro de costo al que se imputa una inversión. Una tarea puede imputar a varios CECO y un mismo CECO puede estar en varias tareas. |
+| CECO | Centro de costo al que se imputa una inversión. Una tarea puede imputar a varios CECO, cada uno con su monto, y un mismo CECO puede estar en varias tareas. |
+| Monto (de un CECO) | Importe en USD que se imputa a un CECO dentro de una tarea. La suma de los montos de una tarea no puede superar el presupuesto aprobado, cuando este está cargado. |
 | Comité de la VP | Ámbito donde se definen y aprueban los objetivos del año y sus pesos. |
 | Accountable | Persona que responde por una iniciativa. Cada iniciativa tiene una. |
 | Objetivo de la VP RRII | Objetivo que el VP elige entre los de todos los departamentos (uno o dos de cada uno) para seguirlo a nivel VP y compartirlo en el comité de VPs. Tiene un peso propio en la VP. |
@@ -389,7 +390,7 @@ Cualquier usuario de la VP puede cargar una tarea en cualquier iniciativa, de un
 | Estado | Sí | No iniciada · En curso · Frenada · Finalizada · Cancelada | No iniciada al crearse. |
 | Fecha de finalización | Condicional | Fecha | Obligatoria con estado Finalizada; no se muestra con otro estado. |
 | Fecha de última actualización | — | Calculado | La registra el sistema en cada actualización de avance. |
-| Requiere inversión | Sí | Sí / No | Habilita el presupuesto de la tarea (RF-15). |
+| Requiere inversión | Sí | Sí / No | Habilita el presupuesto de la tarea (RF-15). No puede pasar a No si la tarea tiene presupuesto aprobado, CECO o ejecuciones. |
 
 #### RF-13 · Seguimiento de tarea
 
@@ -473,33 +474,48 @@ stateDiagram-v2
 
 **Descripción**
 
-El presupuesto nace en las tareas, donde se desglosa la acción (medios, imagen, proveedores, importación). Una tarea puede imputarse a uno o más CECO: por cada CECO se carga una línea con su presupuesto aprobado y, durante el seguimiento, se van registrando las ejecuciones. Un mismo CECO puede aparecer en varias tareas.
+El presupuesto nace en las tareas, donde se desglosa la acción (medios, imagen, proveedores, importación). Una tarea con "Requiere inversión = Sí" tiene un presupuesto aprobado, un presupuesto ejecutado y un saldo, todos sobre el total de la tarea. El presupuesto aprobado se ingresa a mano en el formulario de la tarea y es un dato propio: no es la suma de los montos de los CECO.
 
-El presupuesto aprobado de cada línea se carga una vez y no se modifica. Si se gasta más de lo aprobado, el desvío no cambia el aprobado: queda a la vista en el saldo negativo y se explica en el comentario de la ejecución. Cada ejecución se registra con el botón "Registrar ejecución" y queda en el historial de presupuesto. La iniciativa muestra el total sumado de sus tareas y el detalle por CECO (C-06).
+Los CECO desglosan la imputación: por cada CECO se carga un monto en USD, y la suma de los montos de la tarea no puede superar el presupuesto aprobado. Un mismo CECO puede estar en varias tareas. Los montos se pueden editar, y se pueden agregar CECO en cualquier momento.
+
+El ejecutado se registra por CECO con el botón "Registrar ejecución" (CECO, monto y comentario) y cada registro queda en el historial de presupuesto. El ejecutado de un CECO es la suma de sus ejecuciones, y el de la tarea es la suma de todas las ejecuciones; no se reparte entre CECO. El ejecutado puede superar el aprobado: el saldo queda negativo y el desvío se explica en el comentario. La iniciativa muestra los totales de sus tareas y el desglose por CECO (C-06).
 
 Cargar el presupuesto es deseable pero no obligatorio: no siempre se conoce el monto al planificar. Lo carga el dueño de la tarea, que responde por el dato; no lo carga Control ni la coordinación de la VP.
 
 **Criterios de aceptación**
 
-- Los campos de presupuesto solo se habilitan con Requiere inversión = Sí. Con Sí, la tarea puede guardarse sin líneas y completarse después.
-- Cada línea lleva un CECO y su presupuesto aprobado; ambos son obligatorios en cuanto se agrega la línea.
-- El presupuesto aprobado de una línea no se edita una vez guardado.
-- La ejecución se registra por CECO. Puede superar lo aprobado: el saldo negativo muestra el desvío. Si una ejecución deja la línea por encima de lo aprobado, el comentario es obligatorio y explica el motivo (alcance, tipo de cambio, etc.).
-- El historial de presupuesto no se edita ni se borra.
+- Los campos de presupuesto solo se habilitan con Requiere inversión = Sí. Con Sí, la tarea puede guardarse sin presupuesto aprobado y sin CECO, y completarse después.
+- El presupuesto aprobado es opcional. Si se carga, debe ser mayor que 0. Una vez cargado no se modifica, para ningún rol. Mientras esté vacío se puede cargar desde la edición de la tarea.
+- Cada CECO lleva un nombre y un monto mayor que 0, ambos obligatorios. El nombre no se repite dentro de la tarea (sin distinguir mayúsculas ni espacios) y no se edita; los CECO guardados no se quitan.
+- Con presupuesto aprobado cargado, la suma de los montos no puede superarlo: se valida al agregar un CECO y al editar un monto. Sin presupuesto aprobado no se valida. Al cargar el aprobado más tarde, no puede ser menor que la suma de los montos ya cargados (igual está permitido).
+- Si en una tarea de una versión anterior la suma de los montos ya supera el aprobado, se permite guardar una edición que baje o mantenga la suma.
+- El monto de un CECO se puede bajar por debajo de lo ya ejecutado en él.
+- Una ejecución se registra sobre un CECO de la tarea, con monto mayor que 0. Puede superar el monto de ese CECO. Sin CECO cargados no se puede registrar una ejecución.
+- Si una ejecución hace que el ejecutado de la tarea supere el aprobado, el comentario es obligatorio y explica el motivo (alcance, tipo de cambio, etc.). Con el aprobado vacío, toda ejecución exige comentario.
+- El historial de presupuesto no se edita ni se borra. Las ejecuciones registradas antes de que existiera el CECO por ejecución se muestran sin CECO y siguen sumando en el ejecutado de la tarea.
+- Una tarea Cancelada conserva su presupuesto visible pero no recibe cargas nuevas. En una tarea Finalizada se puede cargar.
 - Cargan y modifican el presupuesto el responsable de la tarea y el accountable de su iniciativa, y también los roles CargadorObjetivo y Administrador (RF-19).
-- La iniciativa muestra el total aprobado, ejecutado y saldo, y el desglose por CECO. El detalle de cada línea se ve en la tarea.
+- La iniciativa muestra el total aprobado, ejecutado y saldo de sus tareas no canceladas, y el desglose por CECO. El detalle de cada CECO se ve en la tarea.
 - El presupuesto lo ve cualquier usuario que ve la tarea.
 
-**Campos de la imputación de presupuesto (una línea por CECO)**
+**Campos del presupuesto de la tarea**
+
+| Campo | Oblig. | Tipo | Regla / observación |
+|---|---|---|---|
+| Requiere inversión | Sí | Sí / No | Campo de la tarea (RF-12). Habilita el resto. |
+| Presupuesto aprobado | No | Moneda | Mayor que 0 si se carga. Fijo una vez cargado. No es la suma de los montos. |
+| Presupuesto ejecutado | — | Calculado | Suma de todas las ejecuciones del historial (C-06). |
+| Saldo | — | Calculado | Aprobado − ejecutado (C-06). Puede ser negativo. |
+
+**Campos del CECO de la tarea**
 
 | Campo | Oblig. | Tipo | Regla / observación |
 |---|---|---|---|
 | ID | Sí | Autonumérico |  |
 | Tarea | Sí | Referencia |  |
-| CECO | Sí | Texto | Centro de costo al que se imputa. Puede ser de otra VP. Un mismo CECO puede estar en varias tareas. |
-| Presupuesto aprobado | Sí | Moneda | Se carga al agregar la línea. No se edita después. |
-| Presupuesto ejecutado | — | Calculado | Suma de las ejecuciones del historial de la línea (C-06). |
-| Saldo | — | Calculado | Aprobado − ejecutado (C-06). Puede ser negativo. |
+| CECO | Sí | Texto | Centro de costo. Puede ser de otra VP. No se repite dentro de la tarea y no se edita. |
+| Monto | Sí | Moneda | Mayor que 0. Editable. Su suma no puede superar el presupuesto aprobado (si está cargado). |
+| Ejecutado | — | Calculado | Suma de las ejecuciones del CECO (C-06). |
 
 **Campos del historial de presupuesto**
 
@@ -507,9 +523,10 @@ Cargar el presupuesto es deseable pero no obligatorio: no siempre se conoce el m
 |---|---|---|---|
 | Fecha | — | Calculado | La registra el sistema. |
 | Autor | — | Calculado | Usuario que registra la ejecución. |
-| Línea (CECO) | Sí | Referencia | Línea de la tarea sobre la que se registra. |
+| Tarea | Sí | Referencia |  |
+| CECO | Sí | Referencia | CECO de la tarea sobre el que se registra. Vacío en las ejecuciones anteriores a esta regla. |
 | Monto | Sí | Moneda | Monto ejecutado. Mayor que 0. |
-| Comentario | Condicional | Texto | Obligatorio si la ejecución deja la línea por encima del presupuesto aprobado; opcional en el resto. |
+| Comentario | Condicional | Texto | Obligatorio si la ejecución deja el ejecutado de la tarea por encima del aprobado; opcional en el resto. |
 
 ### 4.5 M5. Bandejas y tablero
 
@@ -657,20 +674,20 @@ Valores que el administrador puede cambiar sin modificar la aplicación.
 
 ## 5. Cálculos
 
-Todos los cálculos se hacen por separado con el valor actual (real) y con el valor proyectado. Los porcentajes se expresan entre 0% y 100%, salvo el % de cumplimiento del resultado clave, que puede superar 100% para mostrar sobrecumplimiento y no interviene en el avance. Los porcentajes de cumplimiento, avance y peso se muestran redondeados a entero; el redondeo es solo de presentación: los promedios y los colores se calculan con el valor sin redondear.
+Todos los cálculos se hacen por separado con el valor actual (real) y con el valor proyectado. Los porcentajes se expresan entre 0% y 100%. Los porcentajes de cumplimiento, avance y peso se muestran redondeados a entero; el redondeo es solo de presentación: los promedios y los colores se calculan con el valor sin redondear.
 
 | Código | Cálculo | Fórmula y reglas |
 |---|---|---|
-| C-01 | % de cumplimiento del resultado clave | Real = valor actual ÷ máximo.<br>Proyectado = valor proyectado ÷ máximo.<br>Sin valor actual, el cumplimiento real se muestra como "—".<br>Es informativo: el avance de la iniciativa sale del aporte (C-03), no del cumplimiento. |
-| C-02 | Estado del resultado clave | Se calcula con el valor actual (estado real) y con el proyectado (estado proyectado):<br>• valor < mínimo → No cumple (rojo)<br>• mínimo ≤ valor < meta → Mínimo (naranja)<br>• meta ≤ valor < máximo → Meta (amarillo)<br>• valor ≥ máximo → Máximo (verde)<br>• sin valor actual → Sin dato (gris)<br>Los umbrales mínimo, meta y máximo equivalen a un aporte de 60%, 80% y 100% al avance de la iniciativa (C-03). |
-| C-03 | Avance de la iniciativa | Avance = promedio simple del aporte de sus resultados clave, porque pesan en partes iguales (RF-08). El aporte de cada uno se calcula con su valor (actual para el real, proyectado para el proyectado):<br>• sin valor → 0%<br>• valor < mínimo → 0%<br>• mínimo ≤ valor < meta → 60% + (valor − mínimo) ÷ (meta − mínimo) × 20%<br>• meta ≤ valor < máximo → 80% + (valor − meta) ÷ (máximo − meta) × 20%<br>• valor ≥ máximo → 100%<br>El aporte nunca supera 100%, para que un resultado sobrecumplido no compense a otro incumplido.<br>El avance de las tareas no interviene. |
+| C-01 | % de cumplimiento del resultado clave | El cumplimiento no se prorratea: depende del umbral que alcanza el valor (estado de C-02).<br>• No cumple (valor menor que el mínimo) → 0%<br>• Mínimo → 60%<br>• Meta → 80%<br>• Máximo → 100%<br>Se calcula con el valor actual (cumplimiento real) y con el valor proyectado (cumplimiento proyectado). Ejemplo: con mínimo 8 y meta 10, un valor de 9 da 60% y un valor de 6 da 0%.<br>Sin valor actual, el cumplimiento real se muestra como "—" y aporta 0% al avance de la iniciativa.<br>El cumplimiento homologado por Control de Gestión (RF-09) es un dato manual aparte: no reemplaza este cálculo. |
+| C-02 | Estado del resultado clave | Se calcula con el valor actual (estado real) y con el proyectado (estado proyectado):<br>• valor < mínimo → No cumple (rojo)<br>• mínimo ≤ valor < meta → Mínimo (naranja)<br>• meta ≤ valor < máximo → Meta (amarillo)<br>• valor ≥ máximo → Máximo (verde)<br>• sin valor actual → Sin dato (gris) |
+| C-03 | Avance de la iniciativa | Avance = promedio simple del % de cumplimiento (C-01) de sus resultados clave, porque pesan en partes iguales (RF-08). Un resultado clave sin valor actual aporta 0%.<br>El avance de las tareas no interviene. |
 | C-04 | Avance del objetivo | Avance = promedio simple del avance de sus iniciativas, porque pesan en partes iguales (RF-08).<br>Solo cuentan las iniciativas no canceladas.<br>No se calcula para objetivos de otra VP. |
 | C-05 | Avance de la VP | Avance = Σ (peso en la VP × avance del objetivo) ÷ Σ pesos en la VP, sobre los objetivos marcados como objetivos de la VP RRII del año. |
-| C-06 | Presupuesto | Por cada línea de CECO de una tarea:<br>• Aprobado = el monto cargado al agregar la línea.<br>• Ejecutado = suma de las ejecuciones del historial de presupuesto.<br>• Saldo = aprobado − ejecutado (puede ser negativo si hay desvío).<br>Presupuesto de la tarea (aprobado, ejecutado y saldo) = suma de sus líneas.<br>Presupuesto de la iniciativa (aprobado, ejecutado y saldo), en total y por CECO = suma de los de sus tareas no canceladas, también en iniciativas de otras VP. |
+| C-06 | Presupuesto | Presupuesto de la tarea:<br>• Aprobado = el valor cargado en la tarea (no es la suma de los montos de los CECO).<br>• Ejecutado = suma de todas las ejecuciones del historial.<br>• Saldo = aprobado − ejecutado (puede ser negativo). Con el aprobado vacío se toma como 0.<br>Por cada CECO: monto = el cargado en la tarea; ejecutado = suma de las ejecuciones registradas sobre ese CECO. No hay saldo por CECO.<br>Validación: con aprobado cargado, la suma de los montos de la tarea no supera el aprobado.<br>Presupuesto de la iniciativa (aprobado, ejecutado y saldo) = suma de los de sus tareas no canceladas, también en iniciativas de otras VP. Su desglose por CECO suma, por CECO (sin distinguir mayúsculas ni espacios), el monto y el ejecutado de esas tareas. |
 | C-07 | Color del avance | Se aplica al avance de iniciativas, objetivos y VP:<br>• menos de 60% → rojo<br>• de 60% a menos de 80% → amarillo<br>• 80% o más → verde<br>Los umbrales son parámetros (RF-22). |
 | C-08 | Indicadores de tareas en la iniciativa | Cantidad de tareas por estado, tareas vencidas, próximas a vencer y sin actualizar (RF-18), riesgos activos y escalados, y decisiones pendientes. |
 
-Ejemplo. Una iniciativa tiene dos resultados clave: "Generar 12 estudios estratégicos" (mínimo 8, meta 10, máximo 12, valor actual 11 → aporte 80% + (11 − 10) ÷ (12 − 10) × 20% = 90%; cumplimiento 92%, estado Meta) y "Alcanzar USD 193 K de facturación" (mínimo 150, meta 193, máximo 210, valor actual 230 → aporte 100%; cumplimiento 110%, estado Máximo). Cada uno pesa 50%, así que el avance de la iniciativa = (90% + 100%) ÷ 2 = 95% (verde). Si el objetivo tiene tres iniciativas, cada una pesa 1/3; si las otras dos tienen 70% y 60%, el avance del objetivo es (95% + 70% + 60%) ÷ 3 = 75% (amarillo).
+Ejemplo. Una iniciativa tiene dos resultados clave: "Implementar YPF Store en 100 estaciones" (mínimo 60, meta 80, máximo 100, valor actual 90 → Meta → 80%) y "Alcanzar USD 193 K de facturación" (mínimo 150, meta 193, máximo 210, valor actual 190 → Mínimo → 60%). Cada uno pesa 50%, así que el avance de la iniciativa = (80% + 60%) ÷ 2 = 70% (amarillo). Si el objetivo tiene tres iniciativas, cada una pesa 1/3; si las otras dos tienen 100% y 60%, el avance del objetivo es (70% + 100% + 60%) ÷ 3 = 76,7% (se muestra como 77%).
 
 ## 6. Modelo de datos
 
@@ -690,8 +707,9 @@ erDiagram
   INICIATIVA ||--o{ TAREA : "0..10 no canceladas"
   TAREA ||--o{ AVANCE_TAREA : historial
   TAREA ||--o{ RIESGO : "incluye decisión"
-  TAREA ||--o{ PRESUPUESTO_TAREA : "0..N (una por CECO)"
-  PRESUPUESTO_TAREA ||--o{ HISTORIAL_PRESUPUESTO : ejecuciones
+  TAREA ||--o{ CECO_TAREA : "0..N (con su monto)"
+  TAREA ||--o{ HISTORIAL_PRESUPUESTO : ejecuciones
+  CECO_TAREA ||--o{ HISTORIAL_PRESUPUESTO : "por CECO"
 ```
 
 *Figura 4. Entidades y relaciones*
@@ -702,11 +720,11 @@ erDiagram
 | Objetivo | RF-03 | Pertenece a una VP, un departamento, una gerencia y, si es de la VP RRII, a una palanca. Tiene 0..N iniciativas. |
 | Iniciativa | RF-07 | Pertenece a un único objetivo. Tiene hasta 10 tareas no canceladas. Si el objetivo es de la VP RRII, tiene además 1..N resultados clave. |
 | Resultado clave | RF-09 | Pertenece a una iniciativa. Guarda su cumplimiento homologado. |
-| Tarea | RF-12, RF-15 | Pertenece a una iniciativa. Tiene 0..N registros de avance, 0..N riesgos y 0..N líneas de presupuesto (una por CECO). |
+| Tarea | RF-12, RF-15 | Pertenece a una iniciativa. Tiene 0..N registros de avance, 0..N riesgos, 0..N CECO con su monto y 0..N registros en el historial de presupuesto. |
 | Avance de tarea | RF-13 | Pertenece a una tarea. Solo se agregan registros. |
 | Riesgo | RF-14 | Pertenece a una tarea. Incluye su decisión. |
-| Imputación de presupuesto | RF-15 | Pertenece a una tarea y corresponde a un CECO. Tiene 0..N registros en el historial de presupuesto. |
-| Historial de presupuesto | RF-15 | Pertenece a una imputación. Cada registro es una ejecución. Solo se agregan registros. |
+| CECO de la tarea | RF-15 | Pertenece a una tarea. Lleva el CECO y su monto. Tiene 0..N ejecuciones en el historial. |
+| Historial de presupuesto | RF-15 | Pertenece a una tarea y, salvo en las ejecuciones anteriores, a un CECO de esa tarea. Cada registro es una ejecución. Solo se agregan registros. |
 | Usuario de la VP | RF-20 | Persona del directorio con su departamento, gerencia y subgerencia. |
 | VP, Departamento, Gerencia, Subgerencia | RF-21 | Maestros. Un departamento tiene 0..N gerencias y una gerencia, 0..N subgerencias. |
 | Parámetro | RF-22 | Clave y valor. |

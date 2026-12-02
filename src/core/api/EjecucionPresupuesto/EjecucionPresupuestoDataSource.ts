@@ -2,7 +2,7 @@ import { SPFI } from "@pnp/sp";
 import { getSP } from '../../pnp/sp/pnpjs-presets';
 import { Lista } from '../../utils/Constants';
 import { EjecucionPresupuesto } from "../../entities";
-import { CAMPO_TAREA } from '../../entities/EjecucionPresupuesto';
+import { CAMPO_TAREA, CAMPO_CECO } from '../../entities/EjecucionPresupuesto';
 import IEjecucionPresupuestoDataSource from './IEjecucionPresupuestoDataSource';
 
 const TOP_DEFAULT = 5000;
@@ -14,13 +14,14 @@ export default class EjecucionPresupuestoDataSource implements IEjecucionPresupu
 	private selectProperties: Array<string> = [
 		'Id', 'Title',
 		`${CAMPO_TAREA}/Id`, `${CAMPO_TAREA}/Title`,
+		`${CAMPO_CECO}/Id`, `${CAMPO_CECO}/Title`,
 		'Monto',
 		'Comentario',
 		'Created', 'Modified',
 		'Author/Id', 'Author/Title', 'Author/EMail',
 		'Editor/Id', 'Editor/Title', 'Editor/EMail'
 	];
-	private expand: Array<string> = ['Author', 'Editor', CAMPO_TAREA];
+	private expand: Array<string> = ['Author', 'Editor', CAMPO_TAREA, CAMPO_CECO];
 
 	constructor() {
 		this._sp = getSP();

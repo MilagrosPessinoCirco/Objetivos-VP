@@ -6,6 +6,7 @@ import IPresupuestoTareaDataSource from './IPresupuestoTareaDataSource';
 import IPresupuestoService, {
 	IEjecucionInput,
 	IEjecucionRegistrada,
+	IMontoEdicion,
 	PresupuestoCampo,
 	PresupuestoGuardadoError,
 	PresupuestoValidationError
@@ -15,14 +16,17 @@ import {
 	IPresupuestoTarea,
 	PresupuestoRegla,
 	calcularPresupuesto,
+	ejecutadoPorCeco,
+	getAporteIssue,
 	getAprobadoIssue,
 	getComentarioIssue,
 	getFilasIssues,
 	getMontoIssue,
+	IFilaIssues,
+	montosSuperanAprobado,
 	normalizarCeco,
 	ordenarCecos,
 	recortarCeco,
-	repartirEjecutado,
 	superaAprobado,
 	toCentavos
 } from './presupuestoReglas';
@@ -30,14 +34,15 @@ import {
 type Campos = Partial<Record<PresupuestoCampo, PresupuestoRegla>>;
 
 const TITULO_MAX = 255;
+const CENTAVOS_POR_UNIDAD = 100;
 
 const hasCampos = (campos: Campos): boolean => Object.keys(campos).length > 0;
 
+const sumarAportes = (cecos: PresupuestoTarea[]): number =>
+	cecos.reduce((suma, ceco) => suma + toCentavos(ceco.Aporte), 0) / CENTAVOS_POR_UNIDAD;
+
 const getMaxId = (items: Array<{ Id?: number }>): number =>
 	items.reduce((maximo, item) => Math.max(maximo, item.Id ?? 0), 0);
-
-const sumarMontos = (ejecuciones: EjecucionPresupuesto[]): number =>
-	ejecuciones.reduce((suma, ejecucion) => suma + toCentavos(ejecucion.Monto), 0) / 100;
 
 const leer = async <T>(lectura: () => Promise<T>): Promise<T> => {
 	try {
@@ -100,14 +105,19 @@ export default class PresupuestoService implements IPresupuestoService {
 	}
 
 	public async tienePresupuesto(tareaId: number): Promise<boolean> {
-		const tarea = await leer(() => this.tareas.getById(tareaId));
-		const cecos = await leer(() => this.cecos.getFilteredItems(tareaId));
-		const ejecuciones = await leer(() => this.ejecuciones.getFilteredItemsByTareas([tareaId]));
+		const [tarea, cecos, ejecuciones] = await leer(() => Promise.all([
+			this.tareas.getById(tareaId),
+			this.cecos.getFilteredItems(tareaId),
+			this.ejecuciones.getFilteredItemsByTareas([tareaId])
+		]));
 		return tarea.PresupuestoAprobado !== undefined || cecos.length > 0 || ejecuciones.length > 0;
 	}
 
 	public async cargarAprobado(tareaId: number, aprobado: number): Promise<void> {
-		const tarea = await leer(() => this.tareas.getById(tareaId));
+		const [tarea, guardados] = await leer(() => Promise.all([
+			this.tareas.getById(tareaId),
+			this.cecos.getFilteredItems(tareaId)
+		]));
 		const campos: Campos = {};
 		validarHabilitacion(tarea, campos);
 		const issue = getAprobadoIssue(aprobado);
@@ -119,6 +129,11 @@ export default class PresupuestoService implements IPresupuestoService {
 				return;
 			}
 			campos.aprobado = PresupuestoRegla.AprobadoYaCargado;
+		}
+		if (!hasCampos(campos) && tarea.PresupuestoAprobado === undefined) {
+			if (montosSuperanAprobado(aprobado, guardados.map((ceco) => ceco.Aporte ?? 0))) {
+				campos.aprobado = PresupuestoRegla.AprobadoMenorQueMontos;
+			}
 		}
 		if (hasCampos(campos)) {
 			throw new PresupuestoValidationError(campos);
@@ -132,26 +147,38 @@ export default class PresupuestoService implements IPresupuestoService {
 	}
 
 	public async crearCecos(tareaId: number, nuevos: ICecoInput[]): Promise<IPresupuestoTarea> {
-		const tarea = await leer(() => this.tareas.getById(tareaId));
-		const guardados = ordenarCecos(await leer(() => this.cecos.getFilteredItems(tareaId)));
-		const ejecuciones = await leer(() => this.ejecuciones.getFilteredItemsByTareas([tareaId]));
+		const [tarea, cecosLeidos, ejecuciones] = await leer(() => Promise.all([
+			this.tareas.getById(tareaId),
+			this.cecos.getFilteredItems(tareaId),
+			this.ejecuciones.getFilteredItemsByTareas([tareaId])
+		]));
+		const guardados = ordenarCecos(cecosLeidos);
 
 		const campos: Campos = {};
 		validarHabilitacion(tarea, campos);
-		const issues = getFilasIssues(
-			nuevos.map((fila) => ({ ceco: fila.ceco, aporte: fila.aporte })),
+		const yaCargado = (fila: ICecoInput): boolean => guardados.some((guardado) =>
+			normalizarCeco(guardado.CECO) === normalizarCeco(fila.ceco) && toCentavos(guardado.Aporte) === toCentavos(fila.aporte));
+		const pendientes = nuevos.filter((fila) => !yaCargado(fila));
+		const issuesPendientes = getFilasIssues(
+			pendientes.map((fila) => ({ ceco: fila.ceco, aporte: fila.aporte })),
 			guardados.map((guardado) => guardado.CECO ?? '')
 		);
+		let siguiente = 0;
+		const issues: IFilaIssues[] = nuevos.map((fila) => (yaCargado(fila) ? {} : issuesPendientes[siguiente++]));
 		if (hasCampos(campos) || issues.some((issue) => issue.ceco !== undefined || issue.aporte !== undefined)) {
 			throw new PresupuestoValidationError(campos, issues);
 		}
+		const montos = [...guardados.map((guardado) => guardado.Aporte ?? 0), ...pendientes.map((fila) => fila.aporte)];
+		if (pendientes.length > 0 && montosSuperanAprobado(tarea.PresupuestoAprobado, montos, sumarAportes(guardados))) {
+			throw new PresupuestoValidationError(
+				{ tope: PresupuestoRegla.MontosSuperanAprobado },
+				nuevos.map((): IFilaIssues => ({ aporte: PresupuestoRegla.MontosSuperanAprobado }))
+			);
+		}
 
-		const aportes = [...guardados.map((guardado) => guardado.Aporte ?? 0), ...nuevos.map((fila) => fila.aporte)];
-		const reparto = repartirEjecutado(aportes, sumarMontos(ejecuciones));
 		const creados: PresupuestoTarea[] = [];
 		try {
-			for (let indice = 0; indice < nuevos.length; indice++) {
-				const fila = nuevos[indice];
+			for (const fila of pendientes) {
 				const ceco = recortarCeco(fila.ceco);
 				const ultimoId = getMaxId([...guardados, ...creados]);
 				const nuevo = Object.assign(new PresupuestoTarea(), {
@@ -159,7 +186,7 @@ export default class PresupuestoService implements IPresupuestoService {
 					Tarea: { Id: tareaId, Title: '' },
 					CECO: ceco,
 					Aporte: fila.aporte,
-					PresupuestoEjecutado: reparto[guardados.length + indice]
+					PresupuestoEjecutado: 0
 				});
 				try {
 					creados.push(await this.cecos.add(nuevo));
@@ -174,19 +201,24 @@ export default class PresupuestoService implements IPresupuestoService {
 		}
 
 		const todos = [...guardados, ...creados];
-		if (guardados.length > 0 && creados.length > 0) {
-			await this.sincronizarReparto(todos, sumarMontos(ejecuciones));
-		}
 		return calcularPresupuesto(tareaId, tarea.PresupuestoAprobado, todos, ejecuciones);
 	}
 
 	public async registrarEjecucion(input: IEjecucionInput): Promise<IEjecucionRegistrada> {
-		const tarea = await leer(() => this.tareas.getById(input.tareaId));
-		const cecos = await leer(() => this.cecos.getFilteredItems(input.tareaId));
-		const existentes = await leer(() => this.ejecuciones.getFilteredItemsByTareas([input.tareaId]));
+		const [tarea, cecos, existentes] = await leer(() => Promise.all([
+			this.tareas.getById(input.tareaId),
+			this.cecos.getFilteredItems(input.tareaId),
+			this.ejecuciones.getFilteredItemsByTareas([input.tareaId])
+		]));
 
 		const campos: Campos = {};
 		validarHabilitacion(tarea, campos);
+		if (cecos.length === 0) {
+			campos.tarea = PresupuestoRegla.TareaSinCecos;
+		}
+		else if (input.cecoId === undefined || !cecos.some((ceco) => ceco.Id === input.cecoId)) {
+			campos.ceco = PresupuestoRegla.CecoNoElegido;
+		}
 		const montoIssue = getMontoIssue(input.monto);
 		if (montoIssue) {
 			campos.monto = montoIssue;
@@ -205,6 +237,7 @@ export default class PresupuestoService implements IPresupuestoService {
 		const nueva = Object.assign(new EjecucionPresupuesto(), {
 			Titulo: getTituloEjecucion(tarea, input.tareaId),
 			Tarea: { Id: input.tareaId, Title: '' },
+			Ceco: { Id: input.cecoId as number, Title: '' },
 			Monto: input.monto,
 			Comentario: comentario === '' ? undefined : comentario
 		});
@@ -220,12 +253,60 @@ export default class PresupuestoService implements IPresupuestoService {
 		let repartoGuardado = true;
 		try {
 			const historial = await this.ejecuciones.getFilteredItemsByTareas([input.tareaId]);
-			repartoGuardado = await this.sincronizarReparto(cecos, sumarMontos(historial));
+			repartoGuardado = await this.sincronizarEjecutado(cecos, historial);
 		}
 		catch {
 			repartoGuardado = false;
 		}
 		return { ejecucion, repartoGuardado };
+	}
+
+	public async editarMontos(tareaId: number, ediciones: IMontoEdicion[]): Promise<IPresupuestoTarea> {
+		const [tarea, cecosLeidos, ejecuciones] = await leer(() => Promise.all([
+			this.tareas.getById(tareaId),
+			this.cecos.getFilteredItems(tareaId),
+			this.ejecuciones.getFilteredItemsByTareas([tareaId])
+		]));
+		const guardados = ordenarCecos(cecosLeidos);
+
+		const campos: Campos = {};
+		validarHabilitacion(tarea, campos);
+		const filas: IFilaIssues[] = ediciones.map((edicion) => {
+			if (!guardados.some((guardado) => guardado.Id === edicion.cecoId)) {
+				campos.ceco = PresupuestoRegla.CecoNoElegido;
+			}
+			const issue = getAporteIssue(edicion.aporte);
+			return issue ? { aporte: issue } : {};
+		});
+		if (hasCampos(campos) || filas.some((fila) => fila.aporte !== undefined)) {
+			throw new PresupuestoValidationError(campos, filas);
+		}
+
+		const montos = guardados.map((guardado) =>
+			ediciones.filter((edicion) => edicion.cecoId === guardado.Id)[0]?.aporte ?? guardado.Aporte ?? 0);
+		if (montosSuperanAprobado(tarea.PresupuestoAprobado, montos, sumarAportes(guardados))) {
+			throw new PresupuestoValidationError(
+				{ tope: PresupuestoRegla.MontosSuperanAprobado },
+				ediciones.map((): IFilaIssues => ({ aporte: PresupuestoRegla.MontosSuperanAprobado }))
+			);
+		}
+
+		const editados: PresupuestoTarea[] = [];
+		try {
+			for (const guardado of guardados) {
+				const edicion = ediciones.filter((item) => item.cecoId === guardado.Id)[0];
+				if (edicion && toCentavos(edicion.aporte) !== toCentavos(guardado.Aporte)) {
+					editados.push(await this.cecos.edit(Object.assign(new PresupuestoTarea(), { Id: guardado.Id, Aporte: edicion.aporte })));
+				}
+				else {
+					editados.push(guardado);
+				}
+			}
+		}
+		catch (error) {
+			throw new PresupuestoGuardadoError(error);
+		}
+		return calcularPresupuesto(tareaId, tarea.PresupuestoAprobado, editados, ejecuciones);
 	}
 
 	public async eliminarCecos(tareaId: number): Promise<void> {
@@ -240,22 +321,22 @@ export default class PresupuestoService implements IPresupuestoService {
 		}
 	}
 
-	private async sincronizarReparto(cecos: PresupuestoTarea[], ejecutado: number): Promise<boolean> {
+	private async sincronizarEjecutado(cecos: PresupuestoTarea[], ejecuciones: EjecucionPresupuesto[]): Promise<boolean> {
 		const ordenados = ordenarCecos(cecos);
-		const reparto = repartirEjecutado(ordenados.map((ceco) => ceco.Aporte ?? 0), ejecutado);
-		let sincronizado = true;
-		for (let indice = 0; indice < ordenados.length; indice++) {
-			const ceco = ordenados[indice];
-			if (toCentavos(ceco.PresupuestoEjecutado) !== toCentavos(reparto[indice])) {
-				try {
-					await this.cecos.edit(Object.assign(new PresupuestoTarea(), { Id: ceco.Id, PresupuestoEjecutado: reparto[indice] }));
-				}
-				catch {
-					sincronizado = false;
-				}
+		const porCeco = ejecutadoPorCeco(ordenados, ejecuciones);
+		const resultados = await Promise.all(ordenados.map(async (ceco, indice): Promise<boolean> => {
+			if (toCentavos(ceco.PresupuestoEjecutado) === toCentavos(porCeco[indice])) {
+				return true;
 			}
-		}
-		return sincronizado;
+			try {
+				await this.cecos.edit(Object.assign(new PresupuestoTarea(), { Id: ceco.Id, PresupuestoEjecutado: porCeco[indice] }));
+				return true;
+			}
+			catch {
+				return false;
+			}
+		}));
+		return resultados.every((sincronizado) => sincronizado);
 	}
 
 	private async deshacerCreados(creados: PresupuestoTarea[], causa: unknown): Promise<PresupuestoGuardadoError> {
@@ -292,6 +373,7 @@ export default class PresupuestoService implements IPresupuestoService {
 			const releidas = await this.ejecuciones.getFilteredItemsByTareas([input.tareaId]);
 			const escrita = releidas.find((ejecucion) =>
 				(ejecucion.Id ?? 0) > ultimoId
+				&& ejecucion.Ceco?.Id === input.cecoId
 				&& toCentavos(ejecucion.Monto) === toCentavos(input.monto)
 				&& (ejecucion.Comentario ?? '').trim() === comentario);
 			if (escrita) {

@@ -3,6 +3,7 @@ import * as React from 'react';
 import { Button } from '../../../../../core/ui/components';
 import { MessageBar, Panel, Spinner } from '../../../../../core/ui/patterns';
 import { getPresupuestoService } from '../../../../../core/api/PresupuestoTarea/getPresupuestoService';
+import type { IMontoEdicion } from '../../../../../core/api/PresupuestoTarea/IPresupuestoService';
 import type { ICecoInput } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
 import usePresupuestoTarea from '../../../../../core/api/PresupuestoTarea/usePresupuestoTarea';
 import useAvanceTareaDataSource from '../../../../../core/api/AvanceTarea/useAvanceTareaDataSource';
@@ -60,10 +61,10 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 		tareaCreada.current = undefined;
 	};
 
-	const saveEdicion = async (toSave: Tarea, cecos: ICecoInput[]): Promise<void> => {
+	const saveEdicion = async (toSave: Tarea, cecos: ICecoInput[], montos: IMontoEdicion[]): Promise<void> => {
 		const permisos = await verificar();
 		assertPermiso(permisos.canUpdateTarea(tarea?.Responsable, accountable));
-		if (toSave.RequiereInversion !== (tarea?.RequiereInversion === true) || toSave.PresupuestoAprobado !== undefined || cecos.length > 0) {
+		if (toSave.RequiereInversion !== (tarea?.RequiereInversion === true) || toSave.PresupuestoAprobado !== undefined || cecos.length > 0 || montos.length > 0) {
 			assertPermiso(permisos.canManagePresupuesto(tarea?.Responsable, accountable));
 		}
 		if (tarea?.RequiereInversion === true && toSave.RequiereInversion === false && await getPresupuestoService().tienePresupuesto(tarea.Id as number)) {
@@ -82,24 +83,29 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 			RequiereInversion: toSave.RequiereInversion
 		};
 		await editTarea(Object.assign(new Tarea(), cambios));
-		if (toSave.PresupuestoAprobado !== undefined && tarea?.PresupuestoAprobado === undefined) {
-			await getPresupuestoService().cargarAprobado(tarea?.Id as number, toSave.PresupuestoAprobado);
+		if (montos.length > 0) {
+			await getPresupuestoService().editarMontos(tarea?.Id as number, montos);
 		}
 		if (cecos.length > 0) {
 			await getPresupuestoService().crearCecos(tarea?.Id as number, cecos);
+		}
+		if (toSave.PresupuestoAprobado !== undefined && tarea?.PresupuestoAprobado === undefined) {
+			await getPresupuestoService().cargarAprobado(tarea?.Id as number, toSave.PresupuestoAprobado);
 		}
 		onSaved(Object.assign(new Tarea(), cambios));
 	};
 
 	const save = async (toSave: Tarea, cecos: ICecoInput[]): Promise<void> => {
-		const permisos = await verificar();
+		const [permisos, frescas] = await Promise.all([
+			verificar(),
+			tareaCreada.current ? Promise.resolve<Tarea[] | undefined>(undefined) : tareas.reload(toSave.Iniciativa?.Id)
+		]);
 		assertPermiso(permisos.canCreateTarea);
 		if (toSave.RequiereInversion === true) {
 			const accountableIniciativa = masters.iniciativas.filter((item) => item.Id === toSave.Iniciativa?.Id)[0]?.Accountable;
 			assertPermiso(permisos.canManagePresupuesto(toSave.Responsable, accountableIniciativa));
 		}
-		if (!tareaCreada.current) {
-			const frescas = await tareas.reload(toSave.Iniciativa?.Id);
+		if (!tareaCreada.current && frescas) {
 			const topeIssue = getTopeIssue(frescas);
 			if (topeIssue) {
 				throw createTopeError(topeIssue);
@@ -107,16 +113,34 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 			toSave.FechaUltimaActualizacion = new Date();
 			tareaCreada.current = await addTarea(toSave);
 		}
+		const creada = tareaCreada.current as Tarea;
 		try {
-			if (!entradaCreada.current) {
-				entradaCreada.current = await addEntrada(buildPrimeraEntrada(tareaCreada.current));
-			}
-			if (cecos.length > 0) {
-				if (cecosIntentados.current) {
-					await getPresupuestoService().eliminarCecos(tareaCreada.current.Id as number);
+			const crearEntrada = async (): Promise<void> => {
+				if (!entradaCreada.current) {
+					entradaCreada.current = await addEntrada(buildPrimeraEntrada(creada));
 				}
-				cecosIntentados.current = true;
-				await getPresupuestoService().crearCecos(tareaCreada.current.Id as number, cecos);
+			};
+			const crearCecos = async (): Promise<void> => {
+				if (cecos.length > 0) {
+					if (cecosIntentados.current) {
+						await getPresupuestoService().eliminarCecos(creada.Id as number);
+					}
+					cecosIntentados.current = true;
+					await getPresupuestoService().crearCecos(creada.Id as number, cecos);
+				}
+			};
+			const resultados = await Promise.all([crearEntrada, crearCecos].map(async (paso) => {
+				try {
+					await paso();
+					return undefined;
+				}
+				catch (pasoError) {
+					return { pasoError };
+				}
+			}));
+			const fallo = resultados.filter((resultado) => resultado !== undefined)[0];
+			if (fallo) {
+				throw fallo.pasoError;
 			}
 		}
 		catch (saveError) {
@@ -125,7 +149,7 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 			};
 			return deshacerAlta().then(rethrow, rethrow);
 		}
-		onSaved(tareaCreada.current);
+		onSaved(creada);
 	};
 
 	if (masters.error || presupuesto.error || !masters.ready || presupuesto.isLoading) {

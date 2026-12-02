@@ -17,7 +17,7 @@ const renderAmount = (value: number): React.ReactNode => <span className={styles
 
 const columns: ITableColumn<PresupuestoRow>[] = [
 	{ key: 'ceco', header: strings.PresupuestoColumnCeco },
-	{ key: 'aporte', header: strings.PresupuestoColumnContribution, render: (_value, row) => renderAmount(row.aporte) },
+	{ key: 'aporte', header: strings.PresupuestoColumnAmount, render: (_value, row) => renderAmount(row.aporte) },
 	{ key: 'ejecutado', header: strings.PresupuestoColumnExecuted, render: (_value, row) => renderAmount(row.ejecutado) }
 ];
 

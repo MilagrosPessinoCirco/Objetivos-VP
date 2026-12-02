@@ -60,7 +60,7 @@ const TareaPresupuesto: React.FC<ITareaPresupuestoProps> = ({
 
 	const toolbar = (
 		<div className={styles.toolbar} style={{ gap: spacing.sm }}>
-			{puedeCargar && (
+			{puedeCargar && presupuesto.cecos.length > 0 && (
 				<Button variant="secondary" size="small" iconLeft={<FigmaIcon name="addPrimary" />} onClick={onRegisterEjecucion}>
 					{strings.PresupuestoRegisterExecution}
 				</Button>
