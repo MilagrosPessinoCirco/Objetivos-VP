@@ -1,0 +1,12 @@
+{
+  "name": "objetivos-vp-screenshots",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "login": "node login.mjs",
+    "shot": "node screenshot.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.56.1"
+  }
+}
