@@ -3,6 +3,31 @@ $footer-reserve: 56px;
 $access-min-height: 280px;
 $access-max-height: 480px;
 
+.root {
+	position: relative;
+	width: 100%;
+}
+
+// Versión de la solución, en la esquina inferior izquierda de la pantalla.
+.version {
+	position: absolute;
+	left: 16px;
+	bottom: 8px;
+	display: inline-flex;
+	align-items: center;
+}
+
+.versionIcon {
+	font-size: 16px;
+}
+
+.versionText {
+	margin: 0 4px;
+	font-size: 13px;
+	font-style: italic;
+	font-weight: 400;
+}
+
 .container {
 	--home-padding: clamp(12px, 3vh, 40px);
 

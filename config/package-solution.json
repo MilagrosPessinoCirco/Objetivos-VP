@@ -3,7 +3,7 @@
   "solution": {
     "name": "objetivos-vp-rrii-client-side-solution",
     "id": "e146c4fe-c71d-4410-85cc-8d00d6cce96b",
-    "version": "1.0.0.0",
+    "version": "1.0.0.1",
     "includeClientSideAssets": true,
     "isDomainIsolated": false,
     "developer": {

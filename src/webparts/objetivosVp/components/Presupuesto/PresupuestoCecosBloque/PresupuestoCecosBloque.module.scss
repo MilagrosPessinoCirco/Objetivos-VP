@@ -1,3 +1,9 @@
+$boton-quitar: 28px;
+$alto-etiqueta: 14px;
+$alto-caja: 30px;
+$separacion-etiqueta: 5px;
+$desplazamiento-quitar: $alto-etiqueta + $separacion-etiqueta + ($alto-caja - $boton-quitar) * 0.5;
+
 .bloques {
 	display: flex;
 	flex-direction: column;
@@ -5,26 +11,30 @@
 	box-sizing: border-box;
 }
 
-.bloque {
-	display: flex;
-	flex-direction: column;
+.fila {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr)) $boton-quitar;
 	width: 100%;
 	box-sizing: border-box;
 }
 
-.bloqueHeader {
+.accion {
 	display: flex;
-	justify-content: flex-end;
+	align-items: flex-start;
+	justify-content: center;
+	margin-top: $desplazamiento-quitar;
+	width: $boton-quitar;
 }
 
-.gridPair {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+.agregar:global(.ms-Button).agregar {
+	min-height: 24px;
+	padding: 2px 8px;
+	font-size: 12px;
+	line-height: 16px;
 }
 
 .bloques > *,
-.bloque > *,
-.gridPair > * {
+.fila > :not(.accion) {
 	width: 100%;
 	box-sizing: border-box;
 }

@@ -5,8 +5,14 @@ export type { ICecoInput, IFilaIssues, IPresupuestoTarea } from './presupuestoRe
 
 export interface IEjecucionInput {
 	tareaId: number;
+	cecoId: number;
 	monto: number;
 	comentario?: string;
+}
+
+export interface IMontoEdicion {
+	cecoId: number;
+	aporte: number;
 }
 
 export interface IEjecucionRegistrada {
@@ -14,7 +20,7 @@ export interface IEjecucionRegistrada {
 	repartoGuardado: boolean;
 }
 
-export type PresupuestoCampo = 'monto' | 'comentario' | 'tarea' | 'aprobado';
+export type PresupuestoCampo = 'monto' | 'comentario' | 'tarea' | 'aprobado' | 'ceco' | 'tope';
 
 export class PresupuestoValidationError extends Error {
 	public readonly campos: Partial<Record<PresupuestoCampo, PresupuestoRegla>>;
@@ -53,6 +59,7 @@ export default interface IPresupuestoService {
 	tienePresupuesto(tareaId: number): Promise<boolean>;
 	cargarAprobado(tareaId: number, aprobado: number): Promise<void>;
 	crearCecos(tareaId: number, filas: ICecoInput[]): Promise<IPresupuestoTarea>;
+	editarMontos(tareaId: number, ediciones: IMontoEdicion[]): Promise<IPresupuestoTarea>;
 	registrarEjecucion(input: IEjecucionInput): Promise<IEjecucionRegistrada>;
 	eliminarCecos(tareaId: number): Promise<void>;
 

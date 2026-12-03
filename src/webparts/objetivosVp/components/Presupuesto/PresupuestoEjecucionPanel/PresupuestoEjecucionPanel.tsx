@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { Button, Input, Multiline } from '../../../../../core/ui/components';
+import { Button, Dropdown, Input, Multiline } from '../../../../../core/ui/components';
 import { MessageBar, Panel } from '../../../../../core/ui/patterns';
 import { spacing } from '../../../../../core/ui/foundations';
 import { PresupuestoValidationError } from '../../../../../core/api/PresupuestoTarea/IPresupuestoService';
@@ -42,17 +42,20 @@ const ruleMessage = (regla: PresupuestoRegla | undefined): string | undefined =>
 
 const PresupuestoEjecucionPanel: React.FC<IPresupuestoEjecucionPanelProps> = ({ tarea, accountable, presupuesto, onSaved, onCancel }) => {
 	const { verificar } = usePermisos();
+	const [cecoId, setCecoId] = React.useState<string>('');
 	const [monto, setMonto] = React.useState<string>('');
 	const [comentario, setComentario] = React.useState<string>('');
 	const [submitted, setSubmitted] = React.useState<boolean>(false);
 	const [isSaving, setIsSaving] = React.useState<boolean>(false);
 	const [saveFailed, setSaveFailed] = React.useState<boolean>(false);
 	const [permisoDenegado, setPermisoDenegado] = React.useState<boolean>(false);
-	const [serviceIssues, setServiceIssues] = React.useState<{ monto?: string; comentario?: string; tarea?: string }>({});
+	const [serviceIssues, setServiceIssues] = React.useState<{ ceco?: string; monto?: string; comentario?: string; tarea?: string }>({});
 
+	const cecoOptions = presupuesto.cecos.map((ceco) => ({ key: String(ceco.item.Id), text: ceco.item.CECO ?? '' }));
 	const montoIssue = getMontoIssue(monto);
 	const supera = montoIssue === undefined && superaAprobado(presupuesto, Number(monto.trim()));
 	const issues = {
+		ceco: cecoId === '' ? getPresupuestoRuleMessage(PresupuestoRegla.CecoNoElegido) : undefined,
 		monto: ruleMessage(montoIssue),
 		comentario: ruleMessage(getComentarioIssue(comentario, supera))
 	};
@@ -61,6 +64,7 @@ const PresupuestoEjecucionPanel: React.FC<IPresupuestoEjecucionPanelProps> = ({ 
 	const invalid = (issue: string | undefined, extra?: string): string | undefined =>
 		[issue ? styles.invalid : undefined, extra].filter(Boolean).join(' ') || undefined;
 
+	const cecoError = shown(issues.ceco, serviceIssues.ceco);
 	const montoError = shown(issues.monto, serviceIssues.monto);
 	const comentarioError = shown(issues.comentario, serviceIssues.comentario);
 
@@ -75,13 +79,14 @@ const PresupuestoEjecucionPanel: React.FC<IPresupuestoEjecucionPanelProps> = ({ 
 		setServiceIssues({});
 		try {
 			assertPermiso((await verificar()).canManagePresupuesto(tarea.Responsable, accountable));
-			await getPresupuestoService().registrarEjecucion({ tareaId: tarea.Id as number, monto: Number(monto.trim()), comentario });
+			await getPresupuestoService().registrarEjecucion({ tareaId: tarea.Id as number, cecoId: Number(cecoId), monto: Number(monto.trim()), comentario });
 			onSaved(Number(monto.trim()));
 		}
 		catch (error) {
 			setIsSaving(false);
 			if (error instanceof PresupuestoValidationError) {
 				setServiceIssues({
+					ceco: ruleMessage(error.campos.ceco),
 					monto: ruleMessage(error.campos.monto),
 					comentario: ruleMessage(error.campos.comentario),
 					tarea: ruleMessage(error.campos.tarea)
@@ -103,11 +108,24 @@ const PresupuestoEjecucionPanel: React.FC<IPresupuestoEjecucionPanelProps> = ({ 
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
 				<Button variant="primary" disabled={isSaving} onClick={save}>
-					{strings.Save}
+					{strings.PresupuestoRegisterExecution}
 				</Button>
 			}
 		>
 			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
+				<Dropdown
+					label={strings.PresupuestoColumnCeco}
+					required
+					placeholder={strings.ObjetivoFormSelect}
+					options={cecoOptions}
+					value={cecoId}
+					className={invalid(cecoError)}
+					errorMessage={cecoError}
+					onChange={(value) => {
+						setCecoId(Array.isArray(value) ? value[0] : value);
+						setServiceIssues({});
+					}}
+				/>
 				<Input
 					type="number"
 					step={AMOUNT_STEP}

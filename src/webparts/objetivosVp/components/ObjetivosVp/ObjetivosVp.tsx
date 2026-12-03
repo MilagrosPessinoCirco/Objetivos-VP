@@ -18,8 +18,13 @@ import type { ITareasBandejaState } from '../Tarea/TareasBandeja/TareasBandeja';
 import { EMPTY_TAREAS_FILTROS } from '../Tarea/tareaUtils';
 import { EstadoTarea } from '../../../../core/utils/Constants';
 import type { ObjetivosFiltro } from '../Objetivo/objetivoUtils';
-import { HOME_PATH, INICIATIVAS_PATH, INICIATIVA_DETAIL_PATH, OBJETIVO_DETAIL_PATH, PALANCAS_PATH, PALANCA_DETAIL_PATH, TAREAS_PATH, TAREA_DETAIL_PATH } from './routes';
+import { Spinner } from '../../../../core/ui/patterns';
+import * as strings from 'ObjetivosVpWebPartStrings';
+import { HOME_PATH, INICIATIVAS_PATH, INICIATIVA_DETAIL_PATH, isManualPath, MANUAL_ROUTE_PATH, OBJETIVO_DETAIL_PATH, PALANCAS_PATH, PALANCA_DETAIL_PATH, TAREAS_PATH, TAREA_DETAIL_PATH } from './routes';
 import styles from './ObjetivosVp.module.scss';
+
+// El manual (contenido y referencias a sus capturas) va en un chunk aparte: solo se descarga al abrirlo.
+const ManualUsuario = React.lazy(() => import(/* webpackChunkName: 'manual-usuario' */ '../ManualUsuario/ManualUsuario'));
 
 export interface IObjetivosVpProps {
 	description: string;
@@ -38,7 +43,7 @@ const ObjetivosVpRoutes: React.FC = () => {
 
 	return (
 		<>
-			{pathname !== HOME_PATH && <AppHeader />}
+			{pathname !== HOME_PATH && !isManualPath(pathname) && <AppHeader />}
 			<Routes>
 				<Route path={HOME_PATH} element={<Home />} />
 				<Route path={PALANCAS_PATH} element={<Palancas canManage={permisos.canManagePalancas} canCreateObjetivo={permisos.canCreateObjetivo} filtro={filtro} onFiltroChange={setFiltro} />} />
@@ -48,6 +53,7 @@ const ObjetivosVpRoutes: React.FC = () => {
 				<Route path={TAREAS_PATH} element={<TareasBandeja canCreate={permisos.canCreateTarea} state={tareasBandejaState} onStateChange={setTareasBandejaState} />} />
 				<Route path={TAREA_DETAIL_PATH} element={<TareaDetalle canEdit={permisos.canUpdateTarea} canRegisterProgress={permisos.canUpdateTarea} canManagePresupuesto={permisos.canManagePresupuesto} canCreateRiesgo={permisos.canUpdateTarea} canEditRiesgo={permisos.canUpdateTarea} />} />
 				<Route path={OBJETIVO_DETAIL_PATH} element={<ObjetivoDetalle canEditObjetivo={permisos.canEditObjetivo} canCreateIniciativa={permisos.canCreateIniciativa} canLoadResultadosClave={permisos.canLoadResultadosClave} canViewPesos={permisos.canViewPesos} />} />
+				<Route path={MANUAL_ROUTE_PATH} element={<React.Suspense fallback={<Spinner text={strings.ManualLoading} />}><ManualUsuario /></React.Suspense>} />
 			</Routes>
 		</>
 	);

@@ -1,10 +1,16 @@
 import * as React from 'react';
 
+import { Icon } from '@fluentui/react';
+
 import { spacing } from '../../../../core/ui/foundations';
+import { Utils } from '../../../../core/utils';
 import AccessList from './AccessList/AccessList';
 import styles from './Home.module.scss';
 import HomeFooter from './HomeFooter/HomeFooter';
 import WelcomeCard from './WelcomeCard/WelcomeCard';
+
+// Versión de la solución, tal como figura en config/package-solution.json.
+const VERSION: string = String(Utils.getVersion());
 
 const SCROLLABLE_OVERFLOW = /(auto|scroll)/;
 const HOME_HEIGHT_VARIABLE = '--home-height';
@@ -76,18 +82,24 @@ const Home: React.FC = () => {
 	useFitToViewport(containerRef);
 
 	return (
-		<div ref={containerRef} className={styles.container}>
-			<div className={styles.home} style={{ columnGap: spacing.xxxl }}>
-				<div className={styles.welcome}>
-					<WelcomeCard />
-				</div>
-				<div className={styles.access}>
-					<AccessList />
-				</div>
-				<div className={styles.footer}>
-					<HomeFooter />
+		<div className={styles.root}>
+			<div ref={containerRef} className={styles.container}>
+				<div className={styles.home} style={{ columnGap: spacing.xxxl }}>
+					<div className={styles.welcome}>
+						<WelcomeCard />
+					</div>
+					<div className={styles.access}>
+						<AccessList />
+					</div>
+					<div className={styles.footer}>
+						<HomeFooter />
+					</div>
 				</div>
 			</div>
+			<span className={styles.version}>
+				<Icon iconName="CloudUpload" className={styles.versionIcon} />
+				<span className={styles.versionText}>{VERSION}</span>
+			</span>
 		</div>
 	);
 };

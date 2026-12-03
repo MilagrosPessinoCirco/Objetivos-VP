@@ -5,7 +5,8 @@ import { MessageBar, Panel, Picker } from '../../../../../core/ui/patterns';
 import type { IPersonOption } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
 import { PresupuestoGuardadoError, PresupuestoValidationError } from '../../../../../core/api/PresupuestoTarea/IPresupuestoService';
-import { getAprobadoIssue, getFilasIssues, recortarCeco } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
+import type { IMontoEdicion } from '../../../../../core/api/PresupuestoTarea/IPresupuestoService';
+import { PresupuestoRegla, getAporteIssue, getAprobadoIssue, getFilasIssues, montosSuperanAprobado, recortarCeco, toCentavos } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
 import type { ICecoInput, IPresupuestoTarea } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
 import { Area, Iniciativa, Objetivo, Tarea, Usuario } from '../../../../../core/entities';
 import { EstadoIniciativa, EstadoTarea, Prioridad } from '../../../../../core/utils/Constants';
@@ -34,11 +35,12 @@ export interface ITareaFormBodyProps {
 	iniciativaFijaId?: number;
 	tarea?: Tarea;
 	presupuesto?: IPresupuestoTarea;
-	onSave: (tarea: Tarea, cecos: ICecoInput[]) => Promise<void>;
+	onSave: (tarea: Tarea, cecos: ICecoInput[], montosEditados: IMontoEdicion[]) => Promise<void>;
 	onCancel: () => void;
 }
 
 const PEOPLE_LOCALE = 'es';
+const CENTAVOS_POR_UNIDAD = 100;
 const NO_PRIORITY_KEY = '';
 const INVERSION_SI_KEY = 'true';
 const INVERSION_NO_KEY = 'false';
@@ -89,6 +91,7 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 	const [prioridad, setPrioridad] = React.useState<string>(tarea?.Prioridad ?? NO_PRIORITY_KEY);
 	const [requiereInversion, setRequiereInversion] = React.useState<string>(tarea?.RequiereInversion === true ? INVERSION_SI_KEY : INVERSION_NO_KEY);
 	const [cecoDrafts, setCecoDrafts] = React.useState<ICecoDraft[]>([]);
+	const [montosEditados, setMontosEditados] = React.useState<Record<number, string>>({});
 	const [aprobado, setAprobado] = React.useState<string>('');
 	const [fechaInicio, setFechaInicio] = React.useState<string>(toDateInput(tarea?.FechaInicio));
 	const [fechaCompromiso, setFechaCompromiso] = React.useState<string>(toDateInput(tarea?.FechaCompromiso));
@@ -100,6 +103,8 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 	const [topeIssue, setTopeIssue] = React.useState<string | undefined>(undefined);
 	const [inversionIssue, setInversionIssue] = React.useState<string | undefined>(undefined);
 	const [cecosFailed, setCecosFailed] = React.useState<boolean>(false);
+	const [servicioTope, setServicioTope] = React.useState<PresupuestoRegla | undefined>(undefined);
+	const [servicioAprobado, setServicioAprobado] = React.useState<PresupuestoRegla | undefined>(undefined);
 
 	const personas = uniquePeople([
 		...usuarios.filter((usuario) => usuario.Activo === true && usuario.Usuario).map((usuario) => usuario.Usuario as IPersonValue),
@@ -143,7 +148,30 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		? getFilasIssues(cecoDrafts.map((draft) => ({ ceco: draft.ceco, aporte: draft.aporte })), guardados.map((guardado) => guardado.item.CECO ?? ''))
 		: [];
 	const aprobadoGuardado = presupuesto?.aprobadoCargado ? presupuesto.aprobado : undefined;
-	const aprobadoIssue = editaPresupuesto && aprobadoGuardado === undefined ? getAprobadoIssue(aprobado) : undefined;
+	const montosGuardados = guardados.map((guardado) => ({ cecoId: guardado.item.Id as number, aporte: guardado.aporte }));
+	const montosCambiados = editaPresupuesto
+		? montosGuardados.filter((monto) => montosEditados[monto.cecoId] !== undefined)
+		: [];
+	const montoEditadoIssues: Record<number, PresupuestoRegla | undefined> = {};
+	montosCambiados.forEach((monto) => {
+		montoEditadoIssues[monto.cecoId] = getAporteIssue(montosEditados[monto.cecoId]);
+	});
+	const montosFinales = [
+		...montosGuardados.map((monto) => {
+			const editado = montosEditados[monto.cecoId];
+			return editaPresupuesto && editado !== undefined && getAporteIssue(editado) === undefined ? Number(editado.trim()) : monto.aporte;
+		}),
+		...(editaPresupuesto ? cecoDrafts.filter((draft) => getAporteIssue(draft.aporte) === undefined).map((draft) => Number(draft.aporte.trim())) : [])
+	];
+	const sumaGuardada = montosGuardados.reduce((suma, monto) => suma + toCentavos(monto.aporte), 0) / CENTAVOS_POR_UNIDAD;
+	const hayMontosCambiados = montosCambiados.length > 0 || (editaPresupuesto && cecoDrafts.length > 0);
+	const topeSuperado = editaPresupuesto && aprobadoGuardado !== undefined && hayMontosCambiados
+		&& montosSuperanAprobado(aprobadoGuardado, montosFinales, sumaGuardada);
+	const aprobadoEscrito = editaPresupuesto && aprobadoGuardado === undefined ? getAprobadoIssue(aprobado) : undefined;
+	const aprobadoMenor = editaPresupuesto && aprobadoGuardado === undefined && aprobado.trim() !== '' && aprobadoEscrito === undefined
+		&& montosSuperanAprobado(Number(aprobado.trim()), montosFinales);
+	const aprobadoIssue = aprobadoEscrito ?? (aprobadoMenor ? PresupuestoRegla.AprobadoMenorQueMontos : undefined);
+	const topeRegla = topeSuperado ? PresupuestoRegla.MontosSuperanAprobado : undefined;
 
 	const issues = {
 		iniciativa: iniciativaId === '' ? strings.RequiredField : undefined,
@@ -157,7 +185,8 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		fechaInicio: fechasIssues.inicio,
 		fechaCompromiso: fechasIssues.compromiso,
 		aprobado: aprobadoIssue === undefined ? undefined : strings.RequiredField,
-		cecos: filasIssues.some((fila) => fila.ceco !== undefined || fila.aporte !== undefined) ? strings.RequiredField : undefined
+		cecos: filasIssues.some((fila) => fila.ceco !== undefined || fila.aporte !== undefined || (topeRegla !== undefined && cecoDrafts.length > 0)) ? strings.RequiredField : undefined,
+		montos: Object.values(montoEditadoIssues).some((issue) => issue !== undefined) || topeRegla !== undefined ? strings.RequiredField : undefined
 	};
 	const hasIssues = Object.values(issues).some((issue) => issue !== undefined);
 	const shown = (issue: string | undefined): string | undefined => (submitted ? issue : undefined);
@@ -166,8 +195,34 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 
 	const cecosIssues = filasIssues.map((fila) => ({
 		ceco: submitted && fila.ceco ? getPresupuestoRuleMessage(fila.ceco) : undefined,
-		aporte: submitted && fila.aporte ? getPresupuestoRuleMessage(fila.aporte) : undefined
+		aporte: submitted && (fila.aporte ?? topeRegla ?? servicioTope) ? getPresupuestoRuleMessage((fila.aporte ?? topeRegla ?? servicioTope) as PresupuestoRegla) : undefined
 	}));
+	const montoIssues: Record<number, string | undefined> = {};
+	montosCambiados.forEach((monto) => {
+		const regla = montoEditadoIssues[monto.cecoId] ?? topeRegla ?? servicioTope;
+		montoIssues[monto.cecoId] = submitted && regla ? getPresupuestoRuleMessage(regla) : undefined;
+	});
+
+	const clearServicioIssues = (): void => {
+		setServicioTope(undefined);
+		setServicioAprobado(undefined);
+	};
+
+	const changeMonto = (cecoId: number, valor: string): void => {
+		clearServicioIssues();
+		const guardado = montosGuardados.filter((monto) => monto.cecoId === cecoId)[0];
+		const sinCambio = guardado !== undefined && getAporteIssue(valor) === undefined && toCentavos(Number(valor.trim())) === toCentavos(guardado.aporte);
+		setMontosEditados((actuales) => {
+			const siguientes = { ...actuales };
+			if (sinCambio) {
+				delete siguientes[cecoId];
+			}
+			else {
+				siguientes[cecoId] = valor;
+			}
+			return siguientes;
+		});
+	};
 
 	const iniciativaError = shown(issues.iniciativa) ?? topeIssue;
 
@@ -202,6 +257,9 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		return toSave;
 	};
 
+	const buildMontos = (): IMontoEdicion[] =>
+		montosCambiados.map((monto) => ({ cecoId: monto.cecoId, aporte: Number(montosEditados[monto.cecoId].trim()) }));
+
 	const buildCecos = (): ICecoInput[] =>
 		editaPresupuesto ? cecoDrafts.map((draft) => ({ ceco: recortarCeco(draft.ceco), aporte: Number(draft.aporte.trim()) })) : [];
 
@@ -212,8 +270,9 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		setTopeIssue(undefined);
 		setInversionIssue(undefined);
 		setCecosFailed(false);
+		clearServicioIssues();
 		try {
-			await onSave(buildTarea(), buildCecos());
+			await onSave(buildTarea(), buildCecos(), buildMontos());
 		}
 		catch (saveError) {
 			setIsSaving(false);
@@ -223,6 +282,10 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 			}
 			else if (isInversionError(saveError)) {
 				setInversionIssue(saveError.message);
+			}
+			else if (saveError instanceof PresupuestoValidationError && (saveError.campos.tope || saveError.campos.aprobado)) {
+				setServicioTope(saveError.campos.tope);
+				setServicioAprobado(saveError.campos.aprobado);
 			}
 			else if (saveError instanceof PresupuestoGuardadoError || saveError instanceof PresupuestoValidationError) {
 				setCecosFailed(true);
@@ -358,11 +421,20 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 					drafts={cecoDrafts}
 					issues={cecosIssues}
 					guardados={guardados}
+					montosEditados={montosEditados}
+					montoIssues={montoIssues}
+					onMontoChange={changeMonto}
 					aprobado={aprobado}
 					aprobadoGuardado={aprobadoGuardado}
-					aprobadoIssue={submitted && aprobadoIssue ? getPresupuestoRuleMessage(aprobadoIssue) : undefined}
-					onAprobadoChange={setAprobado}
-					onChange={setCecoDrafts}
+					aprobadoIssue={submitted && (aprobadoIssue ?? servicioAprobado) ? getPresupuestoRuleMessage((aprobadoIssue ?? servicioAprobado) as PresupuestoRegla) : undefined}
+					onAprobadoChange={(valor) => {
+						clearServicioIssues();
+						setAprobado(valor);
+					}}
+					onChange={(nuevos) => {
+						clearServicioIssues();
+						setCecoDrafts(nuevos);
+					}}
 				/>
 				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : cecosFailed ? strings.PresupuestoCecosSaveError : strings.TareaSaveError} />}
 			</div>

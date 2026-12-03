@@ -32,6 +32,9 @@ export interface IPresupuestoCecosBloqueProps {
 	drafts: ICecoDraft[];
 	issues: ICecoDraftIssues[];
 	guardados: ICecoPresupuesto[];
+	montosEditados: Record<number, string>;
+	montoIssues: Record<number, string | undefined>;
+	onMontoChange: (cecoId: number, valor: string) => void;
 	aprobado: string;
 	aprobadoGuardado: number | undefined;
 	aprobadoIssue?: string;
@@ -46,7 +49,7 @@ const IMPORTE_STEP = 0.01;
 
 export const createEmptyCecoDraft = (key: number): ICecoDraft => ({ key, ceco: '', aporte: '' });
 
-const PresupuestoCecosBloque: React.FC<IPresupuestoCecosBloqueProps> = ({ requiereInversion, soloLectura, campoInversion, drafts, issues, guardados, aprobado, aprobadoGuardado, aprobadoIssue, onAprobadoChange, onChange }) => {
+const PresupuestoCecosBloque: React.FC<IPresupuestoCecosBloqueProps> = ({ requiereInversion, soloLectura, campoInversion, drafts, issues, guardados, montosEditados, montoIssues, onMontoChange, aprobado, aprobadoGuardado, aprobadoIssue, onAprobadoChange, onChange }) => {
 	const nextKey = drafts.length === 0 ? 0 : Math.max(...drafts.map((draft) => draft.key)) + 1;
 
 	const update = (key: number, field: DraftField, value: string): void =>
@@ -55,26 +58,63 @@ const PresupuestoCecosBloque: React.FC<IPresupuestoCecosBloqueProps> = ({ requie
 	const invalid = (issue: string | undefined): string | undefined => (issue ? formStyles.invalid : undefined);
 
 	const addAction = (
-		<Button variant="secondary" size="small" iconLeft={<FigmaIcon name="addPrimary" />} onClick={() => onChange([...drafts, createEmptyCecoDraft(nextKey)])}>
+		<Button variant="secondary" size="small" className={styles.agregar} iconLeft={<FigmaIcon name="addPrimary" />} onClick={() => onChange([...drafts, createEmptyCecoDraft(nextKey)])}>
 			{strings.PresupuestoAddCeco}
 		</Button>
 	);
 
 	const renderGuardados = (): React.ReactNode =>
-		guardados.map((guardado, index) => (
-			<div key={guardado.item.Id} className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
-				<Field label={Utils.replaceAll(strings.PresupuestoFieldCeco, '{0}', String(index + 1))} value={guardado.item.CECO ?? ''} />
-				<Field label={strings.PresupuestoColumnContribution} value={formatMonto(guardado.aporte)} />
-			</div>
-		));
+		guardados.map((guardado, index) => {
+			const cecoId = guardado.item.Id as number;
+			const issue = montoIssues[cecoId];
+			return (
+				<div key={cecoId} className={styles.fila} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+					<Field label={Utils.replaceAll(strings.PresupuestoFieldCeco, '{0}', String(index + 1))} value={guardado.item.CECO ?? ''} />
+					{soloLectura
+						? <Field label={strings.PresupuestoColumnAmount} value={formatMonto(guardado.aporte)} />
+						: (
+							<Input
+								type="number"
+								step={IMPORTE_STEP}
+								label={strings.PresupuestoFieldAmount}
+								required
+								value={montosEditados[cecoId] ?? String(guardado.aporte)}
+								className={invalid(issue)}
+								errorMessage={issue}
+								onChange={(event) => onMontoChange(cecoId, event.target.value)}
+							/>
+						)}
+				</div>
+			);
+		});
 
 	const renderDrafts = (): React.ReactNode =>
 		drafts.map((draft, index) => {
 			const draftIssues = issues[index] ?? {};
 			const numero = String(guardados.length + index + 1);
 			return (
-				<div key={draft.key} className={styles.bloque} style={{ gap: spacing.md }}>
-					<div className={styles.bloqueHeader}>
+				<div key={draft.key} className={styles.fila} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+					<Input
+						label={Utils.replaceAll(strings.PresupuestoFieldCeco, '{0}', numero)}
+						required
+						maxLength={PRESUPUESTO_MAX_LENGTH.ceco}
+						placeholder={strings.PresupuestoFieldCecoPlaceholder}
+						value={draft.ceco}
+						className={invalid(draftIssues.ceco)}
+						errorMessage={draftIssues.ceco}
+						onChange={(event) => update(draft.key, 'ceco', event.target.value)}
+					/>
+					<Input
+						type="number"
+						step={IMPORTE_STEP}
+						label={strings.PresupuestoFieldAmount}
+						required
+						value={draft.aporte}
+						className={invalid(draftIssues.aporte)}
+						errorMessage={draftIssues.aporte}
+						onChange={(event) => update(draft.key, 'aporte', event.target.value)}
+					/>
+					<div className={styles.accion}>
 						<Tooltip content={Utils.replaceAll(strings.PresupuestoRemoveCeco, '{0}', numero)}>
 							<Button
 								iconOnly
@@ -86,28 +126,6 @@ const PresupuestoCecosBloque: React.FC<IPresupuestoCecosBloqueProps> = ({ requie
 								onClick={() => onChange(drafts.filter((item) => item.key !== draft.key))}
 							/>
 						</Tooltip>
-					</div>
-					<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
-						<Input
-							label={Utils.replaceAll(strings.PresupuestoFieldCeco, '{0}', numero)}
-							required
-							maxLength={PRESUPUESTO_MAX_LENGTH.ceco}
-							placeholder={strings.PresupuestoFieldCecoPlaceholder}
-							value={draft.ceco}
-							className={invalid(draftIssues.ceco)}
-							errorMessage={draftIssues.ceco}
-							onChange={(event) => update(draft.key, 'ceco', event.target.value)}
-						/>
-						<Input
-							type="number"
-							step={IMPORTE_STEP}
-							label={strings.PresupuestoFieldContribution}
-							required
-							value={draft.aporte}
-							className={invalid(draftIssues.aporte)}
-							errorMessage={draftIssues.aporte}
-							onChange={(event) => update(draft.key, 'aporte', event.target.value)}
-						/>
 					</div>
 				</div>
 			);

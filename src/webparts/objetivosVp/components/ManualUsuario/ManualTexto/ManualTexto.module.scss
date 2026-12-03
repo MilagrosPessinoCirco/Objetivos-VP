@@ -1,0 +1,27 @@
+.link {
+	color: var(--accent);
+}
+
+// Etiquetas de color del avance (rojo, amarillo, verde).
+.badge {
+	display: inline-block;
+	padding: 0 8px;
+	border-radius: 4px;
+	font-weight: 600;
+	font-size: 13.5px;
+}
+
+.rojo {
+	background: var(--redbg);
+	color: var(--red);
+}
+
+.amarillo {
+	background: var(--warnbg);
+	color: var(--warn);
+}
+
+.verde {
+	background: var(--greenbg);
+	color: var(--green);
+}

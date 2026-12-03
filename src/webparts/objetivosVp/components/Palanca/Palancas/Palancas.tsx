@@ -227,9 +227,9 @@ const Palancas: React.FC<IPalancasProps> = ({ canManage, canCreateObjetivo, filt
 					ariaLabel={strings.ObjetivosFilterAriaLabel}
 					items={[
 						{ key: 'todos', label: `${strings.ObjetivosFilterAll} (${activePalancasCount})` },
+						{ key: 'todosObjetivos', label: `${strings.ObjetivosFilterTodos} (${objetivos.length})` },
 						{ key: 'delVp', label: `${strings.ObjetivosFilterVp} (${vpObjetivos.length})` },
-						{ key: 'otrasVp', label: `${strings.OtherVpObjectivesSection} (${otrasVpObjetivos.length})` },
-						{ key: 'todosObjetivos', label: `${strings.ObjetivosFilterTodos} (${objetivos.length})` }
+						{ key: 'otrasVp', label: `${strings.OtherVpObjectivesSection} (${otrasVpObjetivos.length})` }
 					]}
 					value={filtro}
 					onChange={(key) => {
