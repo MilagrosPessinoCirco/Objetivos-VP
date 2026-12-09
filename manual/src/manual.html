@@ -163,12 +163,12 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <h3>Riesgo</h3>
 <p>Activo (al cargarse), Escalado y Resuelto. Un riesgo Activo puede pasar a Escalado o a Resuelto; uno Escalado, solo a Resuelto. No hay reaperturas: un riesgo Resuelto queda en solo lectura.</p>
 <h3>Resultado clave</h3>
-<div class="tablewrap"><table><thead><tr><th>Estado</th><th>Cuándo</th></tr></thead><tbody>
-<tr><td>Sin dato</td><td>No tiene valor actual cargado.</td></tr>
-<tr><td>No cumple</td><td>Valor actual menor que el mínimo.</td></tr>
-<tr><td>Mínimo</td><td>Valor actual entre el mínimo y la meta (sin llegar a la meta).</td></tr>
-<tr><td>Meta</td><td>Valor actual entre la meta y el máximo (sin llegar al máximo).</td></tr>
-<tr><td>Máximo</td><td>Valor actual igual o mayor que el máximo.</td></tr>
+<div class="tablewrap"><table><thead><tr><th>Estado</th><th>Cuándo</th><th>Aporte al avance</th></tr></thead><tbody>
+<tr><td>Sin dato</td><td>No tiene valor actual cargado.</td><td>0 %</td></tr>
+<tr><td>No cumple</td><td>Valor actual menor que el mínimo.</td><td>0 %</td></tr>
+<tr><td>Mínimo</td><td>Valor actual entre el mínimo y la meta (sin llegar a la meta).</td><td>60 %</td></tr>
+<tr><td>Meta</td><td>Valor actual entre la meta y el máximo (sin llegar al máximo).</td><td>80 %</td></tr>
+<tr><td>Máximo</td><td>Valor actual igual o mayor que el máximo.</td><td>100 %</td></tr>
 </tbody></table></div>
 
 <h2 id="c2-s4">2.4 Cómo se calcula el avance</h2>
@@ -455,6 +455,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <h2 id="c7-s2">7.2 Reglas del seguimiento</h2>
 <ul>
 <li>Si borrás el valor actual, el resultado clave vuelve a “Sin dato” y aporta 0 %.</li>
+<li>El aporte cambia solo cuando el valor cruza un nivel (mínimo, meta o máximo). Si el nuevo valor queda en el mismo tramo que el anterior, el avance no se mueve aunque el valor haya mejorado.</li>
 <li>La evidencia es un link de hasta 255 caracteres, solo de sharepoint.com, office.com, microsoft.com, powerbi.com, outlook.com u onedrive.com. Si no: «Ingresá un link de SharePoint u Office 365.».</li>
 <li>El comentario viene precargado con el último, con su fecha y autor.</li>
 <li>Se puede registrar seguimiento en cualquier estado de la iniciativa.</li>
@@ -623,6 +624,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <details class="faq"><summary>No veo el botón para cargar o editar algo. ¿Por qué?</summary><div><p>Tu rol no tiene permiso para esa acción, o no sos el Accountable o el responsable del elemento. Revisá la <a href="#a1">matriz de permisos</a>.</p></div></details>
 <details class="faq"><summary>¿Por qué el botón “Cargar tarea” está deshabilitado?</summary><div><p>La iniciativa ya tiene 10 tareas no canceladas, o está Finalizada o Cancelada.</p></div></details>
 <details class="faq"><summary>¿Por qué el avance de la iniciativa no cambió después de actualizar una tarea?</summary><div><p>El avance de la iniciativa se calcula solo con sus resultados clave. Registrá el seguimiento del resultado clave (capítulo 7).</p></div></details>
+<details class="faq"><summary>Cargué un valor mejor en un resultado clave y el avance no cambió.</summary><div><p>El aporte no se prorratea: solo cambia cuando el valor alcanza el mínimo, la meta o el máximo. Por ejemplo, con mínimo 8 y meta 10, pasar de 8 a 9 sigue aportando 60 %; al llegar a 10 pasa a 80 % (ver 2.4).</p></div></details>
 <details class="faq"><summary>¿Cómo elimino una iniciativa, una tarea o un objetivo?</summary><div><p>No se eliminan. Las iniciativas y tareas se cancelan; las palancas se inactivan. Los objetivos se pueden pasar a “Finalizado incumplido”.</p></div></details>
 <details class="faq"><summary>Me equivoqué de objetivo al cargar una iniciativa.</summary><div><p>Una iniciativa no puede cambiar de objetivo. Cancelala y cargala de nuevo en el objetivo correcto.</p></div></details>
 <details class="faq"><summary>Una iniciativa aporta a dos objetivos. ¿Cómo la cargo?</summary><div><p>Cargala dos veces, una en cada objetivo.</p></div></details>
@@ -658,7 +660,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <h1>Anexo B. Glosario</h1>
 <div class="tablewrap"><table><thead><tr><th>Término</th><th>Definición</th></tr></thead><tbody>
 <tr><td>Accountable</td><td>Persona que rinde cuentas por una iniciativa. Hay uno solo por iniciativa.</td></tr>
-<tr><td>Aporte</td><td>Porcentaje con que un resultado clave contribuye al avance de su iniciativa (0 % a 100 %).</td></tr>
+<tr><td>Aporte</td><td>Porcentaje con que un resultado clave contribuye al avance de su iniciativa: 0 %, 60 %, 80 % o 100 %, según el nivel que alcanzó.</td></tr>
 <tr><td>Avance</td><td>Porcentaje de progreso. En iniciativas, objetivos y palancas se calcula con los resultados clave; en tareas se carga a mano.</td></tr>
 <tr><td>CECO</td><td>Centro de costo que financia parte del presupuesto de una tarea, con un monto propio.</td></tr>
 <tr><td>Comentario ejecutivo</td><td>Resumen de la situación de una iniciativa o tarea. Se muestra el último.</td></tr>
