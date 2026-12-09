@@ -248,6 +248,7 @@ declare interface IObjetivosVpWebPartStrings {
 	ResultadoClaveColumnCompliance: string;
 	ResultadoClaveColumnStatus: string;
 	ResultadoClaveColumnAction: string;
+	ResultadoClaveColumnFollowUp: string;
 	ResultadoClaveSource: string;
 	ResultadoClaveEmpty: string;
 	ResultadoClaveStatusNoData: string;

@@ -8,7 +8,7 @@ import { Tarea } from '../../../../../core/entities';
 import { Utils } from '../../../../../core/utils';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import { buildPanelTitle } from '../../shared/panelTitle';
-import { formatDate } from '../../Objetivo/objetivoUtils';
+import { formatDateTime } from '../../Objetivo/objetivoUtils';
 import { formatIdNombre } from '../../Iniciativa/iniciativaUtils';
 import { formatTareaId } from '../tareaUtils';
 import styles from './TareaHistorialPanel.module.scss';
@@ -28,7 +28,7 @@ const TareaHistorialPanel: React.FC<ITareaHistorialPanelProps> = ({ tarea, onClo
 		verb: strings.TareaHistoryVerb,
 		subject: Utils.replaceAll(Utils.replaceAll(strings.TareaHistorySubject, '{0}', entrada.Estado ?? ''), '{1}', String(entrada.Avance ?? 0)),
 		description: entrada.Comentario,
-		time: formatDate(entrada.Created)
+		time: formatDateTime(entrada.Created)
 	}));
 
 	const renderBody = (): React.ReactNode => {

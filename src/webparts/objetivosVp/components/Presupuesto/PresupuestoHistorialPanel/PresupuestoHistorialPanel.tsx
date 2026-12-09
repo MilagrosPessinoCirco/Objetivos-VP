@@ -8,7 +8,7 @@ import { EjecucionPresupuesto, Tarea } from '../../../../../core/entities';
 import { Utils } from '../../../../../core/utils';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import { buildPanelTitle } from '../../shared/panelTitle';
-import { formatDate } from '../../Objetivo/objetivoUtils';
+import { formatDateTime } from '../../Objetivo/objetivoUtils';
 import { formatIdNombre } from '../../Iniciativa/iniciativaUtils';
 import { formatTareaId } from '../../Tarea/tareaUtils';
 import { formatMonto } from '../presupuestoUtils';
@@ -37,7 +37,7 @@ const PresupuestoHistorialPanel: React.FC<IPresupuestoHistorialPanelProps> = ({ 
 		verb: strings.PresupuestoHistoryVerb,
 		subject: getSubject(ejecucion),
 		description: ejecucion.Comentario,
-		time: formatDate(ejecucion.Created)
+		time: formatDateTime(ejecucion.Created)
 	}));
 
 	return (

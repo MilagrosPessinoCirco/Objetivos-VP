@@ -343,22 +343,23 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <h3>Aporte de cada resultado clave</h3>
 <div class="tablewrap"><table><thead><tr><th>Valor actual</th><th>Aporte</th></tr></thead><tbody>
 <tr><td>Sin valor, o menor que el mínimo</td><td>0 %</td></tr>
-<tr><td>Entre el mínimo y la meta</td><td>De 60 % a 80 %, en proporción a lo recorrido</td></tr>
-<tr><td>Entre la meta y el máximo</td><td>De 80 % a 100 %, en proporción a lo recorrido</td></tr>
-<tr><td>Igual o mayor que el máximo</td><td>100 % (tope)</td></tr>
+<tr><td>Igual o mayor que el mínimo, sin llegar a la meta</td><td>60 %</td></tr>
+<tr><td>Igual o mayor que la meta, sin llegar al máximo</td><td>80 %</td></tr>
+<tr><td>Igual o mayor que el máximo</td><td>100 %</td></tr>
 </tbody></table></div>
-<p><strong>Ejemplo:</strong> con mínimo 8, meta 10 y máximo 12, los valores 7, 8, 9, 10, 11, 12 y 15 aportan 0 %, 60 %, 70 %, 80 %, 90 %, 100 % y 100 %.</p>
+<p>El aporte no se prorratea entre niveles: solo puede ser 0 %, 60 %, 80 % o 100 %. El mismo criterio se aplica al valor proyectado.</p>
+<p><strong>Ejemplo:</strong> con mínimo 8, meta 10 y máximo 12, los valores 7, 8, 9, 10, 11, 12 y 15 aportan 0 %, 60 %, 60 %, 80 %, 80 %, 100 % y 100 %.</p>
 <h3>Avance de la iniciativa y del objetivo</h3>
 <ul>
 <li><strong>Iniciativa:</strong> promedio simple del aporte de sus resultados clave (todos pesan igual). Una iniciativa de la VP RRII sin resultados clave muestra 0 %.</li>
 <li><strong>Objetivo:</strong> promedio simple del avance de sus iniciativas no canceladas. Sin iniciativas no canceladas, 0 %.</li>
 </ul>
-<p><strong>Ejemplo:</strong> una iniciativa con dos resultados clave que aportan 90 % y 100 % tiene 95 %. Si su objetivo tiene además iniciativas con 70 % y 60 %, el objetivo tiene 75 %.</p>
+<p><strong>Ejemplo:</strong> una iniciativa con dos resultados clave que aportan 80 % y 100 % tiene 90 %. Si su objetivo tiene además iniciativas con 80 % y 70 %, el objetivo tiene 80 %.</p>
 <h3>Colores</h3>
 <p><span class="av r">Menos de 60 %</span> rojo · <span class="av a">De 60 % a menos de 80 %</span> amarillo · <span class="av v">80 % o más</span> verde. Los mismos colores se usan para el avance de las tareas.</p>
 <aside class="callout nota"><div class="ct">Nota</div><p>Los porcentajes se muestran como números enteros, pero el color se decide con el valor exacto. Por eso un avance de 59,6 % se ve como “60 %” en rojo.</p></aside>
 <h3>% de cumplimiento</h3>
-<p>La columna “Cumplim.” de los resultados clave es el valor actual dividido el máximo. Es informativa: puede superar 100 % y no interviene en el avance.</p>
+<p>La columna “Cumplim.” de los resultados clave muestra el aporte de cada uno al avance: 0 %, 60 %, 80 % o 100 %, según el nivel que alcanzó su valor actual.</p>
 
 <h2 id="c2-s5">2.5 Pesos</h2>
 <ul>
@@ -460,7 +461,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 </div>
 <ul>
 <li><strong>“Información de la iniciativa”:</strong> objetivo, Accountable, áreas, estado, fechas, peso en el objetivo y en el departamento, y descripción.</li>
-<li><strong>“Resultados clave”:</strong> mínimo, meta, máximo, peso, valor actual, proyectado, cumplimiento y estado de cada uno. El lápiz de la columna Acción registra el seguimiento.</li>
+<li><strong>“Resultados clave”:</strong> mínimo, meta, máximo, peso, valor actual, proyectado, cumplimiento y estado de cada uno. El lápiz de la columna Seguimiento registra el seguimiento.</li>
 <li><strong>“Comentario ejecutivo”:</strong> el último comentario de la iniciativa.</li>
 <li><strong>“Indicadores de las tareas”:</strong> cuántas tareas hay en cada estado, riesgos activos y escalados, y decisiones pendientes.</li>
 <li><strong>“Presupuesto”:</strong> totales y desglose por CECO de sus tareas no canceladas.</li>
@@ -611,7 +612,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <aside class="callout nota"><div class="ct">Nota — Resumen</div><p><strong>Quién actúa:</strong> el Accountable de la iniciativa, CargadorObjetivo y Administrador.</p><p><strong>Cuándo:</strong> cada vez que hay un nuevo valor del indicador.</p><p><strong>Resultado:</strong> se actualizan el estado del resultado clave y el avance de la iniciativa, del objetivo y de la palanca.</p></aside>
 <h2 id="c7-s1">7.1 Registrar el seguimiento</h2>
 <ol class="steps">
-<li>En el detalle de la iniciativa, sección “Resultados clave”, presioná el lápiz de la columna <strong>Acción</strong> (“Registrar seguimiento”).</li>
+<li>En el detalle de la iniciativa, sección “Resultados clave”, presioná el lápiz de la columna <strong>Seguimiento</strong> (“Registrar seguimiento”).</li>
 <li>Revisá los datos de referencia: “Unidad · tipo” y “Mínimo · Meta · Máximo”.</li>
 <li>Cargá el <strong>Valor actual</strong> y el <strong>Valor proyectado al 31/12</strong> (obligatorio).</li>
 <li>Opcionalmente, completá <strong>Fuente</strong> (hasta 100 caracteres), <strong>Evidencia (link)</strong> y <strong>Comentario</strong> (hasta 500 caracteres).</li>
@@ -828,7 +829,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <tr><td>Avance</td><td>Porcentaje de progreso. En iniciativas, objetivos y palancas se calcula con los resultados clave; en tareas se carga a mano.</td></tr>
 <tr><td>CECO</td><td>Centro de costo que financia parte del presupuesto de una tarea, con un monto propio.</td></tr>
 <tr><td>Comentario ejecutivo</td><td>Resumen de la situación de una iniciativa o tarea. Se muestra el último.</td></tr>
-<tr><td>Cumplimiento</td><td>Valor actual dividido el máximo de un resultado clave. Es informativo.</td></tr>
+<tr><td>Cumplimiento</td><td>Aporte de un resultado clave al avance según el nivel que alcanzó: 0 %, 60 %, 80 % o 100 %.</td></tr>
 <tr><td>Decisión pendiente</td><td>Riesgo que requiere una decisión y todavía no está Resuelto.</td></tr>
 <tr><td>Iniciativa</td><td>Unidad principal de gestión que lleva adelante un objetivo.</td></tr>
 <tr><td>Mínimo, Meta, Máximo</td><td>Umbrales de un resultado clave que definen su estado y su aporte.</td></tr>

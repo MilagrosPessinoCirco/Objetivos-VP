@@ -11,7 +11,6 @@ const AVANCE_UMBRAL_VERDE = 80;
 const FULL_PERCENT = 100;
 const APORTE_BASE_MINIMO = 60;
 const APORTE_BASE_META = 80;
-const APORTE_AMPLITUD_TRAMO = 20;
 const NORMALIZE_FACTOR = 1000000;
 const NUMBER_LOCALE = 'es-AR';
 const NUMBER_MAX_DECIMALS = 4;
@@ -53,14 +52,6 @@ const normalizeAvance = (valor: number): number => Math.round(valor * NORMALIZE_
 
 export const hasValorActual = (resultado: ResultadoClave): boolean =>
 	resultado.ValorActual !== undefined && resultado.ValorActual !== null;
-
-export const getCumplimiento = (resultado: ResultadoClave): number => {
-	const maximo = resultado.Maximo;
-	if (!hasValorActual(resultado) || maximo === undefined || !(maximo > 0)) {
-		return 0;
-	}
-	return normalizeAvance((resultado.ValorActual as number) * FULL_PERCENT / maximo);
-};
 
 export const getEstadoResultadoClave = (resultado: ResultadoClave): EstadoResultadoClave => {
 	if (!hasValorActual(resultado)) {
@@ -119,9 +110,6 @@ type ValorResultadoClave = (resultado: ResultadoClave) => number | null | undefi
 const getValorActual: ValorResultadoClave = (resultado) => resultado.ValorActual;
 const getValorProyectado: ValorResultadoClave = (resultado) => resultado.ValorProyectado;
 
-const interpolarTramo = (valor: number, desde: number, hasta: number, base: number): number =>
-	normalizeAvance(base + (valor - desde) / (hasta - desde) * APORTE_AMPLITUD_TRAMO);
-
 const getAportePorValor = (resultado: ResultadoClave, valor: number | null | undefined): number => {
 	const { Minimo: minimo, Meta: meta, Maximo: maximo } = resultado;
 	if (valor === undefined || valor === null || minimo === undefined || meta === undefined || maximo === undefined) {
@@ -131,13 +119,15 @@ const getAportePorValor = (resultado: ResultadoClave, valor: number | null | und
 		return 0;
 	}
 	if (valor < meta) {
-		return interpolarTramo(valor, minimo, meta, APORTE_BASE_MINIMO);
+		return APORTE_BASE_MINIMO;
 	}
 	if (valor < maximo) {
-		return interpolarTramo(valor, meta, maximo, APORTE_BASE_META);
+		return APORTE_BASE_META;
 	}
 	return FULL_PERCENT;
 };
+
+export const getCumplimiento = (resultado: ResultadoClave): number => getAportePorValor(resultado, resultado.ValorActual);
 
 const getAvanceIniciativaPorValor = (resultados: ResultadoClave[], getValor: ValorResultadoClave): number => {
 	if (resultados.length === 0) {
