@@ -6,6 +6,14 @@
 	min-height: 0;
 }
 
+.items article > div > div:first-child {
+	flex-wrap: wrap;
+}
+
+.items article > div > div:first-child > span:nth-child(3) {
+	flex-basis: 100%;
+}
+
 .items p {
 	height: auto;
 }

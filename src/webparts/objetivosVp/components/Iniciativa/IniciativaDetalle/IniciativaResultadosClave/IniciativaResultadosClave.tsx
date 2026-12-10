@@ -44,7 +44,7 @@ type ResultadoClaveRow = {
 
 const NUMBER_WIDTH = 72;
 const STATUS_WIDTH = 104;
-const ACTIONS_WIDTH = 64;
+const ACTIONS_WIDTH = 104;
 const SOURCE_SEPARATOR = ' · ';
 const ACTION_BUTTON_STYLE: CSSProperties = { ...ICON_BUTTON_STYLE, width: 24, minWidth: 24, padding: 0 };
 const SUBTEXT_STYLE: CSSProperties = {
@@ -119,7 +119,7 @@ const IniciativaResultadosClave: React.FC<IIniciativaResultadosClaveProps> = ({ 
 		{ key: 'proyectado', header: strings.ResultadoClaveColumnProjected, width: NUMBER_WIDTH },
 		{ key: 'cumplimiento', header: strings.ResultadoClaveColumnCompliance, width: NUMBER_WIDTH },
 		{ key: 'estado', header: strings.ResultadoClaveColumnStatus, width: STATUS_WIDTH, render: (_value, row) => renderEstado(row) },
-		{ key: 'accion', header: strings.ResultadoClaveColumnAction, width: ACTIONS_WIDTH, render: (_value, row) => renderAction(row) }
+		{ key: 'accion', header: strings.ResultadoClaveColumnFollowUp, width: ACTIONS_WIDTH, render: (_value, row) => renderAction(row) }
 	];
 
 	return (

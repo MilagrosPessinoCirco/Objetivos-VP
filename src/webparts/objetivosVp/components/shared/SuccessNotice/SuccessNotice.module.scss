@@ -1,4 +1,6 @@
 $notice-z-index: 1000;
+$notice-padding-left: 2rem;
+$notice-padding-vertical: 0.5rem;
 
 .notice {
 	position: sticky;
@@ -10,4 +12,5 @@ $notice-z-index: 1000;
 
 .notice .noticeBar {
 	width: 100%;
+	padding: $notice-padding-vertical 0 $notice-padding-vertical $notice-padding-left;
 }

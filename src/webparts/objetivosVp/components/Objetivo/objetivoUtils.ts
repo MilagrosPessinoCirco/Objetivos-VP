@@ -48,3 +48,6 @@ export const fromDateInput = (value: string): Date | undefined => {
 
 export const formatDate = (date: Date | null | undefined): string =>
 	date ? date.toLocaleDateString(DATE_LOCALE) : '';
+
+export const formatDateTime = (date: Date | null | undefined): string =>
+	date ? `${formatDate(date)} ${date.toLocaleTimeString(DATE_LOCALE, { hour: '2-digit', minute: '2-digit' })}` : '';
