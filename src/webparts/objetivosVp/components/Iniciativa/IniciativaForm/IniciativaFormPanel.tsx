@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button } from '../../../../../core/ui/components';
-import { MessageBar, Panel, Spinner } from '../../../../../core/ui/patterns';
+import { MessageBar, Panel } from '../../../../../core/ui/patterns';
 import useIniciativaDataSource from '../../../../../core/api/Iniciativa/useIniciativaDataSource';
 import useResultadoClaveDataSource from '../../../../../core/api/ResultadoClave/useResultadoClaveDataSource';
 import { Iniciativa, ResultadoClave } from '../../../../../core/entities';
@@ -15,6 +15,7 @@ import { IResultadoClaveDraft, isDraftChanged } from '../resultadoClaveUtils';
 import { IniciativaFormBody } from './IniciativaForm';
 import useIniciativaFormMasters from './useIniciativaFormMasters';
 import styles from './IniciativaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IIniciativaFormPanelProps {
 	iniciativa?: Iniciativa;
@@ -124,7 +125,7 @@ const IniciativaFormPanel: React.FC<IIniciativaFormPanelProps> = ({ iniciativa, 
 				primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 				secondaryAction={<Button variant="primary" disabled>{iniciativa ? strings.SaveChanges : strings.IniciativaNew}</Button>}
 			>
-				{masters.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <Spinner />}
+				{masters.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <SpinnerCentrado />}
 			</Panel>
 		);
 	}

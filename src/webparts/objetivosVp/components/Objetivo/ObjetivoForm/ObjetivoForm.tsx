@@ -16,6 +16,8 @@ import ConfirmacionModal from '../../Iniciativa/ConfirmacionModal/ConfirmacionMo
 import { formatObjetivoId, fromDateInput, isVpRrii, toDateInput } from '../objetivoUtils';
 import NombreAyuda from './NombreAyuda/NombreAyuda';
 import styles from './ObjetivoForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface IObjetivoFormBodyProps {
 	vps: Vicepresidencia[];
@@ -399,11 +401,13 @@ export const ObjetivoFormBody: React.FC<IObjetivoFormBodyProps> = ({ vps, depart
 			title={title}
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
-			secondaryAction={<Button variant="primary" disabled={isSaving} onClick={requestSave}>{strings.Save}</Button>}
+			secondaryAction={<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={requestSave}>{strings.Save}</Button></>}
 		>
-			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
-				{content}
-			</div>
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
+					{content}
+				</div>
+			</OcultarAlGuardar>
 			{isConfirmOpen && (
 				<ConfirmacionModal
 					title={isEdit ? strings.ObjetivoConfirmEditTitle : strings.ObjetivoNew}

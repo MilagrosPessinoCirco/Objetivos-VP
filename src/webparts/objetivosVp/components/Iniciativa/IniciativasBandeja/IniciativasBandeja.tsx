@@ -2,7 +2,7 @@ import * as React from 'react';
 import type { CSSProperties } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { MessageBar, Spinner, Tabs } from '../../../../../core/ui/patterns';
+import { MessageBar, Tabs } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
 import useDepartamentoDataSource from '../../../../../core/api/Departamento/useDepartamentoDataSource';
 import useIniciativaDataSource from '../../../../../core/api/Iniciativa/useIniciativaDataSource';
@@ -24,6 +24,7 @@ import IniciativasFiltros from './IniciativasFiltros/IniciativasFiltros';
 import IniciativasHeader from './IniciativasHeader/IniciativasHeader';
 import IniciativasPaginador from './IniciativasPaginador/IniciativasPaginador';
 import styles from './IniciativasBandeja.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IIniciativasBandejaState {
 	searchText: string;
@@ -143,7 +144,7 @@ const IniciativasBandeja: React.FC<IIniciativasBandejaProps> = ({ canCreate, can
 			return <MessageBar type="error" message={strings.IniciativasLoadError} />;
 		}
 		if (!ready || !names.ready) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<>

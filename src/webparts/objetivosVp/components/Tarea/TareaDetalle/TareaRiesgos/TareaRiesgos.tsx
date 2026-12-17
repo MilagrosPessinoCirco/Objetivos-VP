@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button } from '../../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../../core/ui/patterns';
 import { IRiesgoConDecision } from '../../../../../../core/api/Riesgo/IRiesgoService';
 import { isRiesgoEditable } from '../../../../../../core/api/Riesgo/riesgoReglas';
 import { Tarea } from '../../../../../../core/entities';
@@ -9,6 +9,7 @@ import { Utils } from '../../../../../../core/utils';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import SectionBand from '../../../shared/SectionBand/SectionBand';
 import RiesgosTable from '../../../Riesgo/RiesgosTable/RiesgosTable';
+import SpinnerCentrado from '../../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface ITareaRiesgosProps {
 	items: IRiesgoConDecision[];
@@ -32,7 +33,7 @@ const TareaRiesgos: React.FC<ITareaRiesgosProps> = ({ items, isLoading, error, o
 			);
 		}
 		if (isLoading) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<RiesgosTable

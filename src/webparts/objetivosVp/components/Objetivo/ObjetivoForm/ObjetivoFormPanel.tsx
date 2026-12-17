@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button } from '../../../../../core/ui/components';
-import { MessageBar, Panel, Spinner } from '../../../../../core/ui/patterns';
+import { MessageBar, Panel } from '../../../../../core/ui/patterns';
 import useObjetivoDataSource from '../../../../../core/api/Objetivo/useObjetivoDataSource';
 import { Objetivo } from '../../../../../core/entities';
 import { assertPermiso } from '../../../../../core/utils/Permisos';
@@ -10,6 +10,7 @@ import { usePermisos } from '../../shared/PermisosProvider';
 import { ObjetivoFormBody } from './ObjetivoForm';
 import useObjetivoFormMasters from './useObjetivoFormMasters';
 import styles from './ObjetivoForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IObjetivoFormPanelProps {
 	initialPalancaId?: number;
@@ -44,7 +45,7 @@ const ObjetivoFormPanel: React.FC<IObjetivoFormPanelProps> = ({ initialPalancaId
 				onClose={onCancel}
 				primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			>
-				{masters.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <Spinner />}
+				{masters.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <SpinnerCentrado />}
 			</Panel>
 		);
 	}

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button } from '../../../../../core/ui/components';
-import { MessageBar, Panel, Spinner } from '../../../../../core/ui/patterns';
+import { MessageBar, Panel } from '../../../../../core/ui/patterns';
 import { getPresupuestoService } from '../../../../../core/api/PresupuestoTarea/getPresupuestoService';
 import type { IMontoEdicion } from '../../../../../core/api/PresupuestoTarea/IPresupuestoService';
 import type { ICecoInput } from '../../../../../core/api/PresupuestoTarea/presupuestoReglas';
@@ -20,6 +20,7 @@ import { createInversionError, createTopeError, formatTareaId, getTopeIssue } fr
 import { TareaFormBody } from './TareaForm';
 import useTareaFormMasters from './useTareaFormMasters';
 import styles from './TareaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface ITareaFormPanelProps {
 	tarea?: Tarea;
@@ -162,7 +163,7 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 				primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 				secondaryAction={<Button variant="primary" disabled>{tarea ? strings.SaveChanges : strings.TareaNew}</Button>}
 			>
-				{masters.error || presupuesto.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <Spinner />}
+				{masters.error || presupuesto.error ? <MessageBar type="error" message={strings.ObjetivoFormLoadError} /> : <SpinnerCentrado />}
 			</Panel>
 		);
 	}

@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
 import useAreaDataSource from '../../../../../core/api/Area/useAreaDataSource';
 import useIniciativaDataSource from '../../../../../core/api/Iniciativa/useIniciativaDataSource';
@@ -42,6 +42,7 @@ import TareaInfo from './TareaInfo/TareaInfo';
 import TareaPresupuesto from './TareaPresupuesto/TareaPresupuesto';
 import TareaRiesgos from './TareaRiesgos/TareaRiesgos';
 import styles from './TareaDetalle.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface ITareaDetalleProps {
 	canEdit: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
@@ -194,7 +195,7 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 			);
 		}
 		if (!loaded || !tarea || !iniciativa || !objetivo) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<>

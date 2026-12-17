@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { Button, Tooltip } from '../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../core/ui/patterns';
 import { FigmaIcon, spacing } from '../../../../../core/ui/foundations';
 import usePalancaDataSource from '../../../../../core/api/Palanca/usePalancaDataSource';
 import useObjetivoDataSource from '../../../../../core/api/Objetivo/useObjetivoDataSource';
@@ -32,6 +32,7 @@ import PalancaForm from '../PalancaForm/PalancaForm';
 import PalancaBreadcrumb from '../PalancaBreadcrumb/PalancaBreadcrumb';
 import PalancaInfo from './PalancaInfo/PalancaInfo';
 import styles from './PalancaDetalle.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IPalancaDetalleProps {
 	canManage: boolean;
@@ -117,7 +118,7 @@ const PalancaDetalle: React.FC<IPalancaDetalleProps> = ({ canManage, canCreateOb
 			return <MessageBar type="error" message={strings.PalancaLoadError} />;
 		}
 		if (!palanca) {
-			return state.isLoading ? <Spinner /> : null;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<>
@@ -141,7 +142,7 @@ const PalancaDetalle: React.FC<IPalancaDetalleProps> = ({ canManage, canCreateOb
 					{objetivoState.error || names.error || avanceError ? (
 						<MessageBar type="error" message={strings.ObjetivosLoadError} />
 					) : avanceLoading ? (
-						<Spinner />
+						<SpinnerCentrado />
 					) : (
 						<ObjetivosTable
 							objetivos={palancaObjetivos}

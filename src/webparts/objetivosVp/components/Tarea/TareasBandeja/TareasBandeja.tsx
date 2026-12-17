@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '../../../../../core/ui/components';
-import { MessageBar, Spinner, Tabs } from '../../../../../core/ui/patterns';
+import { MessageBar, Tabs } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
 import useDepartamentoDataSource from '../../../../../core/api/Departamento/useDepartamentoDataSource';
 import useIniciativaDataSource from '../../../../../core/api/Iniciativa/useIniciativaDataSource';
@@ -27,6 +27,7 @@ import TareasTable from '../TareasTable/TareasTable';
 import { FIRST_PAGE, TAREAS_PAGE_SIZE, paginarTareas } from '../tareaPaginado';
 import { ITareasFiltros, EMPTY_TAREAS_FILTROS, TareasVista, getAniosObjetivo, matchesTareaSearch, matchesTareasFiltros } from '../tareaUtils';
 import styles from './TareasBandeja.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface ITareasBandejaState {
 	searchText: string;
@@ -154,7 +155,7 @@ const TareasBandeja: React.FC<ITareasBandejaProps> = ({ canCreate, state, onStat
 			);
 		}
 		if (!ready || !names.ready) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<>

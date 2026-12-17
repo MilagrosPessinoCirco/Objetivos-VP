@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button, Tooltip } from '../../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../../core/ui/patterns';
 import { FigmaIcon, spacing } from '../../../../../../core/ui/foundations';
 import { canCargarPresupuesto } from '../../../../../../core/api/PresupuestoTarea/presupuestoReglas';
 import type { IPresupuestoTarea } from '../../../../../../core/api/PresupuestoTarea/presupuestoReglas';
@@ -13,6 +13,7 @@ import SectionBand from '../../../shared/SectionBand/SectionBand';
 import PresupuestoTable from '../../../Presupuesto/PresupuestoTable/PresupuestoTable';
 import { SALDO_NEGATIVO_COLOR, buildCecoRows, formatMonto } from '../../../Presupuesto/presupuestoUtils';
 import styles from './TareaPresupuesto.module.scss';
+import SpinnerCentrado from '../../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface ITareaPresupuestoProps {
 	tarea: Tarea;
@@ -85,7 +86,7 @@ const TareaPresupuesto: React.FC<ITareaPresupuestoProps> = ({
 			);
 		}
 		if (isLoading) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		return <PresupuestoTable rows={buildCecoRows(presupuesto)} emptyText={strings.PresupuestoSectionEmpty} toolbar={toolbar} />;
 	};

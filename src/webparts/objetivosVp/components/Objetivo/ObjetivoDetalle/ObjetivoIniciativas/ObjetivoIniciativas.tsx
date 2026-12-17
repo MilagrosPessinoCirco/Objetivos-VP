@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { Button, Tooltip } from '../../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../../core/ui/patterns';
 import { FigmaIcon } from '../../../../../../core/ui/foundations';
 import { Iniciativa, Objetivo, ResultadoClave } from '../../../../../../core/entities';
 import { Utils } from '../../../../../../core/utils';
@@ -12,6 +12,7 @@ import { ICON_BUTTON_STYLE } from '../../../shared/iconButtonStyle';
 import SectionBand from '../../../shared/SectionBand/SectionBand';
 import IniciativaFormPanel from '../../../Iniciativa/IniciativaForm/IniciativaFormPanel';
 import IniciativasTable from '../../../Iniciativa/IniciativasTable/IniciativasTable';
+import SpinnerCentrado from '../../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IObjetivoIniciativasProps {
 	objetivo: Objetivo;
@@ -68,7 +69,7 @@ const ObjetivoIniciativas: React.FC<IObjetivoIniciativasProps> = ({
 		<>
 			<SectionBand title={Utils.replaceAll(strings.ObjetivoInitiativesSection, '{0}', String(delObjetivo.length))} action={addAction} collapsible>
 				{error && <MessageBar type="error" message={strings.IniciativasLoadError} />}
-				{!error && !ready && <Spinner />}
+				{!error && !ready && <SpinnerCentrado />}
 				{!error && ready && (
 					<IniciativasTable
 						iniciativas={delObjetivo}

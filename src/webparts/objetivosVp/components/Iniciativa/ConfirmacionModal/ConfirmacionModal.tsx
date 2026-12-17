@@ -12,25 +12,30 @@ export interface IConfirmacionModalProps {
 	onCancel: () => void;
 }
 
-const ConfirmacionModal: React.FC<IConfirmacionModalProps> = ({ title, message, isSaving, onAccept, onCancel }) => (
-	<Modal
-		open
-		variant="default"
-		title={title}
-		description={message}
-		closeOnOverlayClick={false}
-		onClose={onCancel}
-		primaryAction={
-			<Button variant="primary" disabled={isSaving} onClick={onAccept}>
-				{strings.Accept}
-			</Button>
-		}
-		secondaryAction={
-			<Button variant="secondary" onClick={onCancel}>
-				{strings.Cancel}
-			</Button>
-		}
-	/>
-);
+const ConfirmacionModal: React.FC<IConfirmacionModalProps> = ({ title, message, isSaving, onAccept, onCancel }) => {
+	if (isSaving) {
+		return null;
+	}
+	return (
+		<Modal
+			open
+			variant="default"
+			title={title}
+			description={message}
+			closeOnOverlayClick={false}
+			onClose={onCancel}
+			primaryAction={
+				<Button variant="primary" onClick={onAccept}>
+					{strings.Accept}
+				</Button>
+			}
+			secondaryAction={
+				<Button variant="secondary" onClick={onCancel}>
+					{strings.Cancel}
+				</Button>
+			}
+		/>
+	);
+};
 
 export default ConfirmacionModal;

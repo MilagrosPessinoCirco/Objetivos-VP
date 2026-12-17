@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
 import useIniciativaDataSource from '../../../../../core/api/Iniciativa/useIniciativaDataSource';
 import useObjetivoDataSource from '../../../../../core/api/Objetivo/useObjetivoDataSource';
@@ -27,6 +27,7 @@ import ObjetivoFormPanel from '../ObjetivoForm/ObjetivoFormPanel';
 import ObjetivoIniciativas from './ObjetivoIniciativas/ObjetivoIniciativas';
 import ObjetivoInfo from './ObjetivoInfo/ObjetivoInfo';
 import styles from './ObjetivoDetalle.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IObjetivoDetalleProps {
 	canEditObjetivo: boolean;
@@ -100,7 +101,7 @@ const ObjetivoDetalle: React.FC<IObjetivoDetalleProps> = ({ canEditObjetivo, can
 			return <MessageBar type="error" message={strings.ObjetivoLoadError} />;
 		}
 		if (!objetivo) {
-			return state.isLoading ? <Spinner /> : null;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<>

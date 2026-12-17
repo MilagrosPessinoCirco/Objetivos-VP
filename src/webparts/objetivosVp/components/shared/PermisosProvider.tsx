@@ -1,11 +1,11 @@
 import * as React from 'react';
 
-import { Spinner } from '../../../../core/ui/patterns';
 import useCurrentRol from '../../../../core/api/Usuario/useCurrentRol';
 import useCurrentUser from '../../../../core/api/Usuario/useCurrentUser';
 import { getPermisos, IPermisos, PermisoDenegadoError } from '../../../../core/utils/Permisos';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import AccesoDenegado from '../Permisos/AccesoDenegado/AccesoDenegado';
+import SpinnerCentrado from './SpinnerCentrado/SpinnerCentrado';
 
 export interface IPermisosContext {
 	permisos: IPermisos;
@@ -22,7 +22,7 @@ export const PermisosProvider: React.FC = ({ children }) => {
 		return <AccesoDenegado message={strings.PermisosLoadError} />;
 	}
 	if (!user || isLoading) {
-		return <Spinner />;
+		return <SpinnerCentrado />;
 	}
 	if (!rol) {
 		return <AccesoDenegado message={strings.AccesoDenegado} />;

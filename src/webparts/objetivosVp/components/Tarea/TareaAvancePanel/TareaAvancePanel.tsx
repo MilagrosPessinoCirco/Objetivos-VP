@@ -27,6 +27,8 @@ import {
 	requiereConfirmacion
 } from '../tareaUtils';
 import styles from '../TareaForm/TareaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface ITareaAvancePanelProps {
 	tarea: Tarea;
@@ -152,50 +154,52 @@ const TareaAvancePanel: React.FC<ITareaAvancePanelProps> = ({ tarea, accountable
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
-				<Button variant="primary" disabled={isSaving} onClick={requestSave}>
+				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={requestSave}>
 					{strings.Accept}
-				</Button>
+				</Button></>
 			}
 		>
-			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
-				<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
-					<Dropdown
-						label={strings.ObjetivoFormStatus}
-						required
-						options={estadoOptions}
-						value={estado}
-						disabled={isLocked}
-						onChange={(value) => setEstado(Object.values(EstadoTarea).filter((item) => item === toKey(value))[0] ?? estado)}
-					/>
-					<Input
-						type="number"
-						step={AVANCE_STEP}
-						label={strings.TareaProgressField}
-						required
-						value={avanceValue}
-						disabled={isLocked || finaliza}
-						className={invalid(issues.avance)}
-						errorMessage={shown(issues.avance)}
-						onChange={(event) => setAvance(event.target.value)}
-					/>
-				</div>
-				{finaliza && (
-					<div className={invalid(issues.fechaFinalizacion, styles.field)} style={{ gap: spacing.xs }}>
-						<Picker mode="date" label={strings.TareaFinishDate} required value={fechaFinalizacion} onChange={setFechaFinalizacion} />
-						{shown(issues.fechaFinalizacion) && <span role="alert" style={ERROR_STYLE}>{issues.fechaFinalizacion}</span>}
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
+					<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+						<Dropdown
+							label={strings.ObjetivoFormStatus}
+							required
+							options={estadoOptions}
+							value={estado}
+							disabled={isLocked}
+							onChange={(value) => setEstado(Object.values(EstadoTarea).filter((item) => item === toKey(value))[0] ?? estado)}
+						/>
+						<Input
+							type="number"
+							step={AVANCE_STEP}
+							label={strings.TareaProgressField}
+							required
+							value={avanceValue}
+							disabled={isLocked || finaliza}
+							className={invalid(issues.avance)}
+							errorMessage={shown(issues.avance)}
+							onChange={(event) => setAvance(event.target.value)}
+						/>
 					</div>
-				)}
-				<Multiline
-					label={strings.IniciativaCommentSection}
-					placeholder={strings.TareaCommentPlaceholder}
-					value={comentario}
-					disabled={isLocked}
-					className={invalid(issues.comentario, styles.multiline)}
-					errorMessage={shown(issues.comentario)}
-					onChange={(event) => setComentario(event.target.value)}
-				/>
-				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.TareaProgressSaveError} />}
-			</div>
+					{finaliza && (
+						<div className={invalid(issues.fechaFinalizacion, styles.field)} style={{ gap: spacing.xs }}>
+							<Picker mode="date" label={strings.TareaFinishDate} required value={fechaFinalizacion} onChange={setFechaFinalizacion} />
+							{shown(issues.fechaFinalizacion) && <span role="alert" style={ERROR_STYLE}>{issues.fechaFinalizacion}</span>}
+						</div>
+					)}
+					<Multiline
+						label={strings.IniciativaCommentSection}
+						placeholder={strings.TareaCommentPlaceholder}
+						value={comentario}
+						disabled={isLocked}
+						className={invalid(issues.comentario, styles.multiline)}
+						errorMessage={shown(issues.comentario)}
+						onChange={(event) => setComentario(event.target.value)}
+					/>
+					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.TareaProgressSaveError} />}
+				</div>
+			</OcultarAlGuardar>
 			{isConfirmOpen && (
 				<ConfirmacionModal
 					title={confirmTitle}

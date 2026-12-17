@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button } from '../../../../../core/ui/components';
-import { ActivityItems, MessageBar, Panel, Spinner } from '../../../../../core/ui/patterns';
+import { ActivityItems, MessageBar, Panel } from '../../../../../core/ui/patterns';
 import type { IActivityItem } from '../../../../../core/ui/patterns';
 import useAvancesTarea from '../../../../../core/api/AvanceTarea/useAvancesTarea';
 import { Tarea } from '../../../../../core/entities';
@@ -12,6 +12,7 @@ import { formatDateTime } from '../../Objetivo/objetivoUtils';
 import { formatIdNombre } from '../../Iniciativa/iniciativaUtils';
 import { formatTareaId } from '../tareaUtils';
 import styles from './TareaHistorialPanel.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface ITareaHistorialPanelProps {
 	tarea: Tarea;
@@ -36,7 +37,7 @@ const TareaHistorialPanel: React.FC<ITareaHistorialPanelProps> = ({ tarea, onClo
 			return <MessageBar type="error" message={strings.TareaHistoryLoadError} />;
 		}
 		if (avances.isLoading) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		return <ActivityItems className={styles.items} items={items} title={strings.TareaHistory} emptyMessage={strings.TareaHistoryEmpty} />;
 	};

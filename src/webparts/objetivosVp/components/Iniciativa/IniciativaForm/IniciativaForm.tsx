@@ -18,6 +18,8 @@ import { formatIniciativaId, formatObjetivoLabel } from '../iniciativaUtils';
 import { IResultadoClaveDraft, IResultadoClaveIssues, createEmptyDraft, getDraftIssues, hasDraftIssues, toDraft } from '../resultadoClaveUtils';
 import ResultadosClaveBloque from './ResultadosClaveBloque/ResultadosClaveBloque';
 import styles from './IniciativaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface IIniciativaFormBodyProps {
 	objetivos: Objetivo[];
@@ -194,76 +196,78 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
-				<Button variant="primary" disabled={isSaving} onClick={requestSave}>
+				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={requestSave}>
 					{isEdit ? strings.SaveChanges : strings.IniciativaNew}
-				</Button>
+				</Button></>
 			}
 		>
-			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
-				<Dropdown
-					label={strings.ObjetivoColumnName}
-					required
-					placeholder={strings.ObjetivoFormSelect}
-					options={objetivoOptions}
-					value={objetivoId}
-					disabled={isEdit}
-					className={invalid(issues.objetivo)}
-					errorMessage={shown(issues.objetivo)}
-					onChange={(value) => setObjetivoId(toKey(value))}
-				/>
-				<Input
-					label={strings.IniciativaFormName}
-					required
-					maxLength={NAME_MAX_LENGTH}
-					placeholder={strings.IniciativaFormNamePlaceholder}
-					value={nombre}
-					className={invalid(issues.nombre)}
-					errorMessage={shown(issues.nombre)}
-					onChange={(event) => setNombre(event.target.value)}
-				/>
-				<Multiline
-					label={strings.IniciativaDescription}
-					required
-					placeholder={strings.IniciativaFormDescriptionPlaceholder}
-					value={descripcion}
-					className={invalid(issues.descripcion, styles.multiline)}
-					errorMessage={shown(issues.descripcion)}
-					onChange={(event) => setDescripcion(event.target.value)}
-				/>
-				<div className={invalid(issues.accountable, styles.field)} style={{ gap: spacing.xs }}>
-					<Picker
-						mode="people"
-						label={strings.IniciativaAccountable}
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
+					<Dropdown
+						label={strings.ObjetivoColumnName}
 						required
-						people={peopleOptions}
-						selectedPeople={accountable}
-						onSelectedPeopleChange={(next) => setAccountable(next.slice(-1))}
+						placeholder={strings.ObjetivoFormSelect}
+						options={objetivoOptions}
+						value={objetivoId}
+						disabled={isEdit}
+						className={invalid(issues.objetivo)}
+						errorMessage={shown(issues.objetivo)}
+						onChange={(value) => setObjetivoId(toKey(value))}
 					/>
-					{renderFieldError(issues.accountable)}
-				</div>
-				<Dropdown
-					label={strings.IniciativaAreas}
-					multiple
-					placeholder={strings.ObjetivoFormSelect}
-					options={areaOptions}
-					value={areaIds}
-					onChange={(value) => setAreaIds(toKeys(value))}
-				/>
-				<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
-					<div className={invalid(issues.fechaInicio, styles.field)} style={{ gap: spacing.xs }}>
-						<Picker mode="date" label={strings.ObjetivoFormStartDate} required value={fechaInicio} onChange={setFechaInicio} />
-						{renderFieldError(issues.fechaInicio)}
+					<Input
+						label={strings.IniciativaFormName}
+						required
+						maxLength={NAME_MAX_LENGTH}
+						placeholder={strings.IniciativaFormNamePlaceholder}
+						value={nombre}
+						className={invalid(issues.nombre)}
+						errorMessage={shown(issues.nombre)}
+						onChange={(event) => setNombre(event.target.value)}
+					/>
+					<Multiline
+						label={strings.IniciativaDescription}
+						required
+						placeholder={strings.IniciativaFormDescriptionPlaceholder}
+						value={descripcion}
+						className={invalid(issues.descripcion, styles.multiline)}
+						errorMessage={shown(issues.descripcion)}
+						onChange={(event) => setDescripcion(event.target.value)}
+					/>
+					<div className={invalid(issues.accountable, styles.field)} style={{ gap: spacing.xs }}>
+						<Picker
+							mode="people"
+							label={strings.IniciativaAccountable}
+							required
+							people={peopleOptions}
+							selectedPeople={accountable}
+							onSelectedPeopleChange={(next) => setAccountable(next.slice(-1))}
+						/>
+						{renderFieldError(issues.accountable)}
 					</div>
-					<div className={invalid(issues.fechaCompromiso, styles.field)} style={{ gap: spacing.xs }}>
-						<Picker mode="date" label={strings.ObjetivoFormCommitmentDate} required value={fechaCompromiso} onChange={setFechaCompromiso} />
-						{renderFieldError(issues.fechaCompromiso)}
+					<Dropdown
+						label={strings.IniciativaAreas}
+						multiple
+						placeholder={strings.ObjetivoFormSelect}
+						options={areaOptions}
+						value={areaIds}
+						onChange={(value) => setAreaIds(toKeys(value))}
+					/>
+					<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+						<div className={invalid(issues.fechaInicio, styles.field)} style={{ gap: spacing.xs }}>
+							<Picker mode="date" label={strings.ObjetivoFormStartDate} required value={fechaInicio} onChange={setFechaInicio} />
+							{renderFieldError(issues.fechaInicio)}
+						</div>
+						<div className={invalid(issues.fechaCompromiso, styles.field)} style={{ gap: spacing.xs }}>
+							<Picker mode="date" label={strings.ObjetivoFormCommitmentDate} required value={fechaCompromiso} onChange={setFechaCompromiso} />
+							{renderFieldError(issues.fechaCompromiso)}
+						</div>
 					</div>
+					{showResultadosClave && (
+						<ResultadosClaveBloque drafts={drafts} issues={submitted ? draftIssues : []} onChange={setDrafts} />
+					)}
+					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.IniciativaSaveError} />}
 				</div>
-				{showResultadosClave && (
-					<ResultadosClaveBloque drafts={drafts} issues={submitted ? draftIssues : []} onChange={setDrafts} />
-				)}
-				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.IniciativaSaveError} />}
-			</div>
+			</OcultarAlGuardar>
 			{isConfirmOpen && (
 				<ConfirmacionModal
 					title={isEdit ? strings.SaveChanges : strings.IniciativaNew}

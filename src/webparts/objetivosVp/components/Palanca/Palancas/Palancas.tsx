@@ -2,7 +2,7 @@ import * as React from 'react';
 import type { CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import { MessageBar, Spinner, Tabs } from '../../../../../core/ui/patterns';
+import { MessageBar, Tabs } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
 import { Objetivo, Palanca } from '../../../../../core/entities';
 import usePalancaDataSource from '../../../../../core/api/Palanca/usePalancaDataSource';
@@ -28,6 +28,7 @@ import { formatPalancaId } from '../formatPalancaId';
 import PalancasHeader from './PalancasHeader/PalancasHeader';
 import PalancasTable from './PalancasTable/PalancasTable';
 import styles from './Palancas.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IPalancasProps {
 	canManage: boolean;
@@ -73,6 +74,7 @@ const Palancas: React.FC<IPalancasProps> = ({ canManage, canCreateObjetivo, filt
 	const [filtros, setFiltros] = React.useState<IObjetivosFiltros>(EMPTY_OBJETIVOS_FILTROS);
 	const [isFiltersOpen, setIsFiltersOpen] = React.useState<boolean>(false);
 	const [requestedPage, setPage] = React.useState<number>(FIRST_PAGE);
+	const [palancasReady, setPalancasReady] = React.useState<boolean>(false);
 
 	const loadObjetivos = (): void => {
 		getObjetivos();
@@ -81,7 +83,7 @@ const Palancas: React.FC<IPalancasProps> = ({ canManage, canCreateObjetivo, filt
 	};
 
 	React.useEffect(() => {
-		getItems();
+		getItems().then(() => setPalancasReady(true));
 		loadObjetivos();
 	}, []);
 
@@ -162,15 +164,15 @@ const Palancas: React.FC<IPalancasProps> = ({ canManage, canCreateObjetivo, filt
 		'{1}', String(objetivos.length));
 
 	const renderBody = (): React.ReactNode => {
-		if (state.isLoading && state.items.length === 0) {
-			return <Spinner />;
+		if (!state.error && state.items.length === 0 && (state.isLoading || !palancasReady)) {
+			return <SpinnerCentrado />;
 		}
 		if (state.error && lastOperation === 'load') {
 			return <MessageBar type="error" message={strings.PalancasLoadError} />;
 		}
 		if (filtro !== 'todos') {
 			if (!objetivosReady) {
-				return objetivosError ? null : <Spinner />;
+				return objetivosError ? null : <SpinnerCentrado />;
 			}
 			const objetivosVista = filtro === 'delVp'
 				? { items: vpObjetivos, variant: 'delVp' as const, emptyText: strings.ObjetivosVpEmpty }

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button } from '../../../../../../core/ui/components';
-import { MessageBar, Panel, Spinner } from '../../../../../../core/ui/patterns';
+import { MessageBar, Panel } from '../../../../../../core/ui/patterns';
 import type { TipoEntidad } from '../../../../../../core/api/UbicacionEstrategia/useUbicacionEstrategia';
 import { Utils } from '../../../../../../core/utils';
 import * as strings from 'ObjetivosVpWebPartStrings';
@@ -10,6 +10,7 @@ import UbicacionNivel, { UBICACION_COLOR_VARS } from '../UbicacionNivel/Ubicacio
 import { formatEntidadId } from '../ubicacionUtils';
 import type { INivel } from '../ubicacionUtils';
 import styles from './UbicacionEstrategiaPanel.module.scss';
+import SpinnerCentrado from '../../SpinnerCentrado/SpinnerCentrado';
 
 export interface IUbicacionEstrategiaPanelProps {
 	tipo: TipoEntidad;
@@ -33,7 +34,7 @@ const UbicacionEstrategiaPanel: React.FC<IUbicacionEstrategiaPanelProps> = ({ ti
 			);
 		}
 		if (!niveles) {
-			return <Spinner text={strings.UbicacionCargando} />;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<ol className={styles.ubi} style={UBICACION_COLOR_VARS}>

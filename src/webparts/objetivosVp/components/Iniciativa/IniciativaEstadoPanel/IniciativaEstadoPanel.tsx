@@ -15,6 +15,8 @@ import { buildPanelTitle } from '../../shared/panelTitle';
 import ConfirmacionModal from '../ConfirmacionModal/ConfirmacionModal';
 import { formatIdNombre, formatIniciativaId } from '../iniciativaUtils';
 import styles from '../IniciativaForm/IniciativaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface IIniciativaEstadoPanelProps {
 	iniciativa: Iniciativa;
@@ -87,28 +89,30 @@ const IniciativaEstadoPanel: React.FC<IIniciativaEstadoPanelProps> = ({ iniciati
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
-				<Button variant="primary" disabled={isSaving} onClick={() => setIsConfirmOpen(true)}>
+				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={() => setIsConfirmOpen(true)}>
 					{strings.IniciativaChangeStatus}
-				</Button>
+				</Button></>
 			}
 		>
-			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg }}>
-				<Dropdown
-					label={strings.ObjetivoFormStatus}
-					required
-					options={estadoOptions}
-					value={estado}
-					onChange={(value) => setEstado(Object.values(EstadoIniciativa).filter((item) => item === toKey(value))[0] ?? estado)}
-				/>
-				<Multiline
-					label={strings.IniciativaCommentSection}
-					placeholder={strings.IniciativaCommentPlaceholder}
-					value={comentario}
-					className={styles.multiline}
-					onChange={(event) => setComentario(event.target.value)}
-				/>
-				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.IniciativaStatusSaveError} />}
-			</div>
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg }}>
+					<Dropdown
+						label={strings.ObjetivoFormStatus}
+						required
+						options={estadoOptions}
+						value={estado}
+						onChange={(value) => setEstado(Object.values(EstadoIniciativa).filter((item) => item === toKey(value))[0] ?? estado)}
+					/>
+					<Multiline
+						label={strings.IniciativaCommentSection}
+						placeholder={strings.IniciativaCommentPlaceholder}
+						value={comentario}
+						className={styles.multiline}
+						onChange={(event) => setComentario(event.target.value)}
+					/>
+					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.IniciativaStatusSaveError} />}
+				</div>
+			</OcultarAlGuardar>
 			{isConfirmOpen && (
 				<ConfirmacionModal
 					title={strings.IniciativaChangeStatus}

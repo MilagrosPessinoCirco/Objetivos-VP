@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { Button } from '../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../core/ui/patterns';
 import { spacing, typography } from '../../../../../core/ui/foundations';
 import useAreaDataSource from '../../../../../core/api/Area/useAreaDataSource';
 import useComentariosIniciativa from '../../../../../core/api/ComentarioIniciativa/useComentariosIniciativa';
@@ -44,6 +44,7 @@ import IniciativaRiesgos from './IniciativaRiesgos/IniciativaRiesgos';
 import IniciativaTareas from './IniciativaTareas/IniciativaTareas';
 import IniciativaTareasIndicadores from './IniciativaTareasIndicadores/IniciativaTareasIndicadores';
 import styles from './IniciativaDetalle.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IIniciativaDetalleProps {
 	canEdit: (accountable?: IPersonValue) => boolean;
@@ -168,7 +169,7 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 			return <MessageBar type="error" message={strings.IniciativaLoadError} />;
 		}
 		if (!loaded || !iniciativa) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		return (
 			<>
@@ -180,9 +181,13 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 					onEdit={puedeEditar ? () => setIsFormOpen(true) : undefined}
 				/>
 				{isRrii && <IniciativaResultadosClave resultados={resultados} onTrack={puedeSeguir ? setTrackingResultado : undefined} />}
-				<IniciativaComentario comentario={ultimoComentario} onEdit={puedeCambiarEstado ? () => setIsEstadoOpen(true) : undefined} />
+				{comentarios.isLoading
+					? <SpinnerCentrado />
+					: <IniciativaComentario comentario={ultimoComentario} onEdit={puedeCambiarEstado ? () => setIsEstadoOpen(true) : undefined} />}
 				{tareas.error
 					? <MessageBar type="error" message={strings.TareasLoadError} actions={<Button variant="secondary" onClick={() => { tareas.reload(); }}>{strings.TareasRetry}</Button>} />
+					: tareas.isLoading
+					? <SpinnerCentrado />
 					: (
 						<>
 							<IniciativaTareasIndicadores tareas={tareas.items} riesgos={riesgos.isLoading || riesgos.error ? undefined : riesgos.indicadores} />
@@ -195,7 +200,7 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 								onRetry={() => { presupuesto.reload(); }}
 							/>
 							<IniciativaTareas tareas={tareas.items} onView={openTarea} />
-							{riesgos.isLoading && <Spinner />}
+							{riesgos.isLoading && <SpinnerCentrado />}
 							{!riesgos.isLoading && riesgos.error && (
 								<MessageBar type="error" message={strings.RiesgosLoadError} actions={<Button variant="secondary" onClick={() => { riesgos.reload(); }}>{strings.TareasRetry}</Button>} />
 							)}

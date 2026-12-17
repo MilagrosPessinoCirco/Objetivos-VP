@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { Button } from '../../../../../../core/ui/components';
-import { MessageBar, Spinner } from '../../../../../../core/ui/patterns';
+import { MessageBar } from '../../../../../../core/ui/patterns';
 import { spacing } from '../../../../../../core/ui/foundations';
 import type { IDesglosePresupuesto, IPresupuestoTarea, ITotalesPresupuesto } from '../../../../../../core/api/PresupuestoTarea/presupuestoReglas';
 import * as strings from 'ObjetivosVpWebPartStrings';
@@ -10,6 +10,7 @@ import SectionBand from '../../../shared/SectionBand/SectionBand';
 import PresupuestoTable from '../../../Presupuesto/PresupuestoTable/PresupuestoTable';
 import { SALDO_NEGATIVO_COLOR, buildDesgloseRows, formatMonto } from '../../../Presupuesto/presupuestoUtils';
 import styles from './IniciativaPresupuesto.module.scss';
+import SpinnerCentrado from '../../../shared/SpinnerCentrado/SpinnerCentrado';
 
 export interface IIniciativaPresupuestoProps {
 	items: IPresupuestoTarea[];
@@ -34,7 +35,7 @@ const IniciativaPresupuesto: React.FC<IIniciativaPresupuestoProps> = ({ items, t
 			);
 		}
 		if (isLoading) {
-			return <Spinner />;
+			return <SpinnerCentrado />;
 		}
 		if (items.length === 0) {
 			return <PresupuestoTable rows={[]} emptyText={strings.PresupuestoIniciativaEmpty} />;

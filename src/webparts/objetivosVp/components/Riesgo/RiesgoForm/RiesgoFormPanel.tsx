@@ -18,6 +18,8 @@ import { formatRiesgoId, getRiesgoRuleMessage } from '../riesgoUtils';
 import RiesgoForm from './RiesgoForm';
 import type { IRiesgoFormIssues, IRiesgoFormValues } from './RiesgoForm';
 import styles from './RiesgoForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface IRiesgoFormPanelProps {
 	tarea: Tarea;
@@ -135,22 +137,24 @@ const RiesgoFormPanel: React.FC<IRiesgoFormPanelProps> = ({ tarea, item, onSaved
 			)}
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
-			secondaryAction={<Button variant="primary" disabled={isSaving} onClick={save}>{strings.Save}</Button>}
+			secondaryAction={<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={save}>{strings.Save}</Button></>}
 		>
-			<RiesgoForm
-				values={values}
-				issues={issues}
-				isLocked={isLocked}
-				isEdit={item !== undefined}
-				estadosDisponibles={getEstadosDisponibles(item?.riesgo.Estado)}
-				isRequiereDecisionFijo={isRequiereDecisionFijo(item?.decision)}
-				onChange={setValues}
-			/>
-			<div style={{ paddingRight: spacing.lg, paddingTop: spacing.lg }}>
-				{saveFailure === 'simple' && <MessageBar type="error" message={strings.RiesgoSaveError} />}
-				{saveFailure === 'incompleto' && <MessageBar type="error" message={strings.RiesgoSaveIncompleteError} />}
-				{ruleError && <MessageBar type="error" message={strings.RiesgoRuleError} />}
-			</div>
+			<OcultarAlGuardar isSaving={isSaving}>
+				<RiesgoForm
+					values={values}
+					issues={issues}
+					isLocked={isLocked}
+					isEdit={item !== undefined}
+					estadosDisponibles={getEstadosDisponibles(item?.riesgo.Estado)}
+					isRequiereDecisionFijo={isRequiereDecisionFijo(item?.decision)}
+					onChange={setValues}
+				/>
+				<div style={{ paddingRight: spacing.lg, paddingTop: spacing.lg }}>
+					{saveFailure === 'simple' && <MessageBar type="error" message={strings.RiesgoSaveError} />}
+					{saveFailure === 'incompleto' && <MessageBar type="error" message={strings.RiesgoSaveIncompleteError} />}
+					{ruleError && <MessageBar type="error" message={strings.RiesgoRuleError} />}
+				</div>
+			</OcultarAlGuardar>
 		</Panel>
 	);
 };

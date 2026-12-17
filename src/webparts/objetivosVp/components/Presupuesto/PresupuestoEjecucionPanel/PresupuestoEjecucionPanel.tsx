@@ -24,6 +24,8 @@ import { formatIdNombre } from '../../Iniciativa/iniciativaUtils';
 import { formatTareaId } from '../../Tarea/tareaUtils';
 import { getPresupuestoRuleMessage } from '../presupuestoUtils';
 import styles from '../../Tarea/TareaForm/TareaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface IPresupuestoEjecucionPanelProps {
 	tarea: Tarea;
@@ -107,53 +109,55 @@ const PresupuestoEjecucionPanel: React.FC<IPresupuestoEjecucionPanelProps> = ({ 
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
-				<Button variant="primary" disabled={isSaving} onClick={save}>
+				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={save}>
 					{strings.PresupuestoRegisterExecution}
-				</Button>
+				</Button></>
 			}
 		>
-			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
-				<Dropdown
-					label={strings.PresupuestoColumnCeco}
-					required
-					placeholder={strings.ObjetivoFormSelect}
-					options={cecoOptions}
-					value={cecoId}
-					className={invalid(cecoError)}
-					errorMessage={cecoError}
-					onChange={(value) => {
-						setCecoId(Array.isArray(value) ? value[0] : value);
-						setServiceIssues({});
-					}}
-				/>
-				<Input
-					type="number"
-					step={AMOUNT_STEP}
-					label={strings.PresupuestoFieldAmount}
-					required
-					value={monto}
-					className={invalid(montoError)}
-					errorMessage={montoError}
-					onChange={(event) => {
-						setMonto(event.target.value);
-						setServiceIssues({});
-					}}
-				/>
-				<Multiline
-					label={strings.PresupuestoFieldComment}
-					required={supera}
-					maxLength={PRESUPUESTO_MAX_LENGTH.comentario}
-					value={comentario}
-					className={invalid(comentarioError, styles.multiline)}
-					errorMessage={comentarioError}
-					onChange={(event) => {
-						setComentario(event.target.value);
-						setServiceIssues({});
-					}}
-				/>
-				{serviceIssues.tarea && <MessageBar type="error" message={serviceIssues.tarea} />}
-				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.PresupuestoEjecucionSaveError} />}
-			</div>
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
+					<Dropdown
+						label={strings.PresupuestoColumnCeco}
+						required
+						placeholder={strings.ObjetivoFormSelect}
+						options={cecoOptions}
+						value={cecoId}
+						className={invalid(cecoError)}
+						errorMessage={cecoError}
+						onChange={(value) => {
+							setCecoId(Array.isArray(value) ? value[0] : value);
+							setServiceIssues({});
+						}}
+					/>
+					<Input
+						type="number"
+						step={AMOUNT_STEP}
+						label={strings.PresupuestoFieldAmount}
+						required
+						value={monto}
+						className={invalid(montoError)}
+						errorMessage={montoError}
+						onChange={(event) => {
+							setMonto(event.target.value);
+							setServiceIssues({});
+						}}
+					/>
+					<Multiline
+						label={strings.PresupuestoFieldComment}
+						required={supera}
+						maxLength={PRESUPUESTO_MAX_LENGTH.comentario}
+						value={comentario}
+						className={invalid(comentarioError, styles.multiline)}
+						errorMessage={comentarioError}
+						onChange={(event) => {
+							setComentario(event.target.value);
+							setServiceIssues({});
+						}}
+					/>
+					{serviceIssues.tarea && <MessageBar type="error" message={serviceIssues.tarea} />}
+					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.PresupuestoEjecucionSaveError} />}
+				</div>
+			</OcultarAlGuardar>
 		</Panel>
 	);
 };

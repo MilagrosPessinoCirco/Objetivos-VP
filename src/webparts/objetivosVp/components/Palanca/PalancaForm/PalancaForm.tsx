@@ -11,6 +11,8 @@ import { buildPanelTitle } from '../../shared/panelTitle';
 import ConfirmacionModal from '../../Iniciativa/ConfirmacionModal/ConfirmacionModal';
 import { formatPalancaId } from '../formatPalancaId';
 import styles from './PalancaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface IPalancaFormProps {
 	palanca?: Palanca;
@@ -83,39 +85,41 @@ const PalancaForm: React.FC<IPalancaFormProps> = ({ palanca, onSave, onCancel })
 				</Button>
 			}
 			secondaryAction={
-				<Button variant="primary" disabled={isSaving} onClick={requestSave}>
+				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={requestSave}>
 					{strings.Save}
-				</Button>
+				</Button></>
 			}
 		>
-			<div className={styles.fields} style={{ gap: spacing.lg }}>
-				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.PalancaSaveError} />}
-				<Input
-					label={strings.PalancaFormName}
-					required
-					value={nombre}
-					onChange={(event) => setNombre(event.target.value)}
-					errorMessage={nombreError}
-				/>
-				<Multiline
-					className={styles.description}
-					label={strings.PalancaFormDescription}
-					required
-					value={descripcion}
-					onChange={(event) => setDescripcion(event.target.value)}
-					errorMessage={descripcionError}
-				/>
-				<Dropdown
-					label={strings.PalancaFormActive}
-					required
-					options={[
-						{ key: ACTIVE_KEY, text: strings.Yes },
-						{ key: INACTIVE_KEY, text: strings.No }
-					]}
-					value={activa ? ACTIVE_KEY : INACTIVE_KEY}
-					onChange={onActivaChange}
-				/>
-			</div>
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.fields} style={{ gap: spacing.lg }}>
+					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.PalancaSaveError} />}
+					<Input
+						label={strings.PalancaFormName}
+						required
+						value={nombre}
+						onChange={(event) => setNombre(event.target.value)}
+						errorMessage={nombreError}
+					/>
+					<Multiline
+						className={styles.description}
+						label={strings.PalancaFormDescription}
+						required
+						value={descripcion}
+						onChange={(event) => setDescripcion(event.target.value)}
+						errorMessage={descripcionError}
+					/>
+					<Dropdown
+						label={strings.PalancaFormActive}
+						required
+						options={[
+							{ key: ACTIVE_KEY, text: strings.Yes },
+							{ key: INACTIVE_KEY, text: strings.No }
+						]}
+						value={activa ? ACTIVE_KEY : INACTIVE_KEY}
+						onChange={onActivaChange}
+					/>
+				</div>
+			</OcultarAlGuardar>
 			{isConfirmOpen && (
 				<ConfirmacionModal
 					title={palanca ? strings.SaveChanges : strings.PalancaNew}

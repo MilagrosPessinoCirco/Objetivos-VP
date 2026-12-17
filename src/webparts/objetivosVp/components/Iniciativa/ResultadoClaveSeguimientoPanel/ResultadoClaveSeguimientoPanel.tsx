@@ -24,6 +24,8 @@ import {
 	parseNumero
 } from '../resultadoClaveUtils';
 import styles from '../IniciativaForm/IniciativaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface IResultadoClaveSeguimientoPanelProps {
 	resultado: ResultadoClave;
@@ -155,68 +157,71 @@ const ResultadoClaveSeguimientoPanel: React.FC<IResultadoClaveSeguimientoPanelPr
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
-				<Button variant="primary" disabled={isSaving} onClick={save}>
+				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={save}>
 					{strings.Save}
-				</Button>
+				</Button></>
 			}
 		>
-			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg }}>
-				<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
-					<Field label={strings.ResultadoClaveTrackUnitType} value={unidadTipo} />
-					<Field label={strings.ResultadoClaveTrackRange} value={rango} />
-				</div>
-				<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg }}>
+					<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+						<Field label={strings.ResultadoClaveTrackUnitType} value={unidadTipo} />
+						<Field label={strings.ResultadoClaveTrackRange} value={rango} />
+					</div>
+					<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+						<Input
+							type="number"
+							step={NUMBER_STEP}
+							label={strings.ResultadoClaveFieldCurrent}
+							value={actual}
+							className={invalid(issues.actual)}
+							errorMessage={shown(issues.actual)}
+							onChange={(event) => setActual(event.target.value)}
+						/>
+						<Input
+							type="number"
+							step={NUMBER_STEP}
+							label={strings.ResultadoClaveFieldProjected}
+							required
+							value={proyectado}
+							className={invalid(issues.proyectado)}
+							errorMessage={shown(issues.proyectado)}
+							onChange={(event) => setProyectado(event.target.value)}
+						/>
+					</div>
 					<Input
-						type="number"
-						step={NUMBER_STEP}
-						label={strings.ResultadoClaveFieldCurrent}
-						value={actual}
-						className={invalid(issues.actual)}
-						errorMessage={shown(issues.actual)}
-						onChange={(event) => setActual(event.target.value)}
+						label={strings.ResultadoClaveFieldSource}
+						placeholder={strings.ResultadoClaveFieldSourcePlaceholder}
+						value={fuente}
+						className={invalid(issues.fuente)}
+						errorMessage={shown(issues.fuente)}
+						onChange={(event) => setFuente(event.target.value)}
 					/>
 					<Input
-						type="number"
-						step={NUMBER_STEP}
-						label={strings.ResultadoClaveFieldProjected}
-						required
-						value={proyectado}
-						className={invalid(issues.proyectado)}
-						errorMessage={shown(issues.proyectado)}
-						onChange={(event) => setProyectado(event.target.value)}
+						type="url"
+						label={strings.ResultadoClaveFieldEvidence}
+						placeholder={strings.ResultadoClaveFieldEvidencePlaceholder}
+						value={evidencia}
+						className={invalid(issues.evidencia)}
+						errorMessage={shown(issues.evidencia)}
+						onChange={(event) => setEvidencia(event.target.value)}
 					/>
+					<div className={styles.field} style={{ gap: spacing.xs }}>
+						{comentarios.isLoading && <SpinnerCentrado />}
+						<Multiline
+							label={strings.ResultadoClaveFieldComment}
+							placeholder={strings.ResultadoClaveFieldCommentPlaceholder}
+							value={comentario}
+							disabled={comentarios.isLoading}
+							className={invalid(issues.comentario, styles.multiline)}
+							errorMessage={shown(issues.comentario)}
+							onChange={(event) => setComentarioEditado(event.target.value)}
+						/>
+						{ultimoMeta && <span style={LAST_COMMENT_STYLE}>{ultimoMeta}</span>}
+					</div>
+					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.ResultadoClaveSaveError} />}
 				</div>
-				<Input
-					label={strings.ResultadoClaveFieldSource}
-					placeholder={strings.ResultadoClaveFieldSourcePlaceholder}
-					value={fuente}
-					className={invalid(issues.fuente)}
-					errorMessage={shown(issues.fuente)}
-					onChange={(event) => setFuente(event.target.value)}
-				/>
-				<Input
-					type="url"
-					label={strings.ResultadoClaveFieldEvidence}
-					placeholder={strings.ResultadoClaveFieldEvidencePlaceholder}
-					value={evidencia}
-					className={invalid(issues.evidencia)}
-					errorMessage={shown(issues.evidencia)}
-					onChange={(event) => setEvidencia(event.target.value)}
-				/>
-				<div className={styles.field} style={{ gap: spacing.xs }}>
-					<Multiline
-						label={strings.ResultadoClaveFieldComment}
-						placeholder={strings.ResultadoClaveFieldCommentPlaceholder}
-						value={comentario}
-						disabled={comentarios.isLoading}
-						className={invalid(issues.comentario, styles.multiline)}
-						errorMessage={shown(issues.comentario)}
-						onChange={(event) => setComentarioEditado(event.target.value)}
-					/>
-					{ultimoMeta && <span style={LAST_COMMENT_STYLE}>{ultimoMeta}</span>}
-				</div>
-				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.ResultadoClaveSaveError} />}
-			</div>
+			</OcultarAlGuardar>
 		</Panel>
 	);
 };

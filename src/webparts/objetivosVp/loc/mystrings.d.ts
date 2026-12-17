@@ -33,7 +33,8 @@ declare interface IObjetivosVpWebPartStrings {
 	ManualAllRoles: string;
 	ManualYourChapters: string;
 	ManualVersion: string;
-	ManualLoading: string;
+	Loading: string;
+	Saving: string;
 	BrandLogoAlt: string;
 	Back: string;
 	Cancel: string;
@@ -293,7 +294,6 @@ declare interface IObjetivosVpWebPartStrings {
 	UbicacionVerMenos: string;
 	UbicacionVacio: string;
 	UbicacionErrorCarga: string;
-	UbicacionCargando: string;
 	TareasAllTitle: string;
 	TareasTabsAriaLabel: string;
 	TareasStateTabsAriaLabel: string;

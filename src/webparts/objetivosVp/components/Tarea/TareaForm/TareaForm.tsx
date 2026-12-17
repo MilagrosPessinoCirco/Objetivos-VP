@@ -25,6 +25,8 @@ import type { ICecoDraft } from '../../Presupuesto/PresupuestoCecosBloque/Presup
 import { getPresupuestoRuleMessage } from '../../Presupuesto/presupuestoUtils';
 import { TAREA_MAX_LENGTH, formatTareaId, getFechasIssues, getLengthIssue, isInversionError, isTopeError } from '../tareaUtils';
 import styles from './TareaForm.module.scss';
+import SpinnerCentrado from '../../shared/SpinnerCentrado/SpinnerCentrado';
+import OcultarAlGuardar from '../../shared/OcultarAlGuardar/OcultarAlGuardar';
 
 export interface ITareaFormBodyProps {
 	iniciativas: Iniciativa[];
@@ -309,135 +311,137 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 			onClose={onCancel}
 			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
-				<Button variant="primary" disabled={isSaving} onClick={requestSave}>
+				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={requestSave}>
 					{tarea ? strings.SaveChanges : strings.TareaNew}
-				</Button>
+				</Button></>
 			}
 		>
-			<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
-				<Dropdown
-					label={strings.IniciativaColumnName}
-					required
-					placeholder={strings.ObjetivoFormSelect}
-					options={iniciativaOptions}
-					value={iniciativaId}
-					disabled={iniciativaInicialId !== undefined}
-					className={iniciativaError ? styles.invalid : undefined}
-					errorMessage={iniciativaError}
-					onChange={(value) => {
-						setIniciativaId(toKey(value));
-						setTopeIssue(undefined);
-					}}
-				/>
-				<Input
-					label={strings.ObjetivoColumnName}
-					disabled
-					value={objetivo ? formatObjetivoLabel(objetivo) : ''}
-				/>
-				<Input
-					label={strings.TareaFormName}
-					required
-					maxLength={TAREA_MAX_LENGTH.nombre}
-					placeholder={strings.TareaFormNamePlaceholder}
-					value={nombre}
-					className={invalid(issues.nombre)}
-					errorMessage={shown(issues.nombre)}
-					onChange={(event) => setNombre(event.target.value)}
-				/>
-				<div className={invalid(issues.responsable, styles.field)} style={{ gap: spacing.xs }}>
-					<Picker
-						mode="people"
-						label={strings.TareaColumnResponsible}
+			<OcultarAlGuardar isSaving={isSaving}>
+				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
+					<Dropdown
+						label={strings.IniciativaColumnName}
 						required
-						people={peopleOptions}
-						selectedPeople={responsable}
-						onSelectedPeopleChange={(next) => setResponsable(next.slice(-1))}
+						placeholder={strings.ObjetivoFormSelect}
+						options={iniciativaOptions}
+						value={iniciativaId}
+						disabled={iniciativaInicialId !== undefined}
+						className={iniciativaError ? styles.invalid : undefined}
+						errorMessage={iniciativaError}
+						onChange={(value) => {
+							setIniciativaId(toKey(value));
+							setTopeIssue(undefined);
+						}}
 					/>
-					{renderFieldError(issues.responsable)}
-				</div>
-				<Multiline
-					label={strings.ObjetivoFormDescription}
-					required
-					placeholder={strings.TareaFormDescriptionPlaceholder}
-					value={descripcion}
-					className={invalid(issues.descripcion, styles.multiline)}
-					errorMessage={shown(issues.descripcion)}
-					onChange={(event) => setDescripcion(event.target.value)}
-				/>
-				<Multiline
-					label={strings.TareaEnables}
-					required
-					placeholder={strings.TareaEnablesPlaceholder}
-					value={queHabilita}
-					className={invalid(issues.queHabilita, styles.multiline)}
-					errorMessage={shown(issues.queHabilita)}
-					onChange={(event) => setQueHabilita(event.target.value)}
-				/>
-				<Dropdown
-					label={strings.IniciativaAreas}
-					required
-					multiple
-					placeholder={strings.ObjetivoFormSelect}
-					options={areaOptions}
-					value={areaIds}
-					className={invalid(issues.areas)}
-					errorMessage={shown(issues.areas)}
-					onChange={(value) => setAreaIds(toKeys(value))}
-				/>
-				<Dropdown
-					label={strings.TareaPriority}
-					options={prioridadOptions}
-					value={prioridad}
-					onChange={(value) => setPrioridad(toKey(value))}
-				/>
-				<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
-					<div className={invalid(issues.fechaInicio, styles.field)} style={{ gap: spacing.xs }}>
-						<Picker mode="date" label={strings.ObjetivoFormStartDate} required value={fechaInicio} onChange={setFechaInicio} />
-						{renderFieldError(issues.fechaInicio)}
-					</div>
-					<div className={invalid(issues.fechaCompromiso, styles.field)} style={{ gap: spacing.xs }}>
-						<Picker mode="date" label={strings.ObjetivoFormCommitmentDate} required value={fechaCompromiso} onChange={setFechaCompromiso} />
-						{renderFieldError(issues.fechaCompromiso)}
-					</div>
-				</div>
-				<PresupuestoCecosBloque
-					requiereInversion={muestraCecos}
-					soloLectura={!canPresupuesto}
-					campoInversion={
-						<Dropdown
-							label={strings.PresupuestoFieldInvestment}
+					<Input
+						label={strings.ObjetivoColumnName}
+						disabled
+						value={objetivo ? formatObjetivoLabel(objetivo) : ''}
+					/>
+					<Input
+						label={strings.TareaFormName}
+						required
+						maxLength={TAREA_MAX_LENGTH.nombre}
+						placeholder={strings.TareaFormNamePlaceholder}
+						value={nombre}
+						className={invalid(issues.nombre)}
+						errorMessage={shown(issues.nombre)}
+						onChange={(event) => setNombre(event.target.value)}
+					/>
+					<div className={invalid(issues.responsable, styles.field)} style={{ gap: spacing.xs }}>
+						<Picker
+							mode="people"
+							label={strings.TareaColumnResponsible}
 							required
-							options={inversionOptions}
-							value={inversionEfectiva}
-							disabled={!canPresupuesto}
-							className={inversionIssue ? styles.invalid : undefined}
-							errorMessage={inversionIssue}
-							onChange={(value) => {
-								setRequiereInversion(toKey(value));
-								setInversionIssue(undefined);
-							}}
+							people={peopleOptions}
+							selectedPeople={responsable}
+							onSelectedPeopleChange={(next) => setResponsable(next.slice(-1))}
 						/>
-					}
-					drafts={cecoDrafts}
-					issues={cecosIssues}
-					guardados={guardados}
-					montosEditados={montosEditados}
-					montoIssues={montoIssues}
-					onMontoChange={changeMonto}
-					aprobado={aprobado}
-					aprobadoGuardado={aprobadoGuardado}
-					aprobadoIssue={submitted && (aprobadoIssue ?? servicioAprobado) ? getPresupuestoRuleMessage((aprobadoIssue ?? servicioAprobado) as PresupuestoRegla) : undefined}
-					onAprobadoChange={(valor) => {
-						clearServicioIssues();
-						setAprobado(valor);
-					}}
-					onChange={(nuevos) => {
-						clearServicioIssues();
-						setCecoDrafts(nuevos);
-					}}
-				/>
-				{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : cecosFailed ? strings.PresupuestoCecosSaveError : strings.TareaSaveError} />}
-			</div>
+						{renderFieldError(issues.responsable)}
+					</div>
+					<Multiline
+						label={strings.ObjetivoFormDescription}
+						required
+						placeholder={strings.TareaFormDescriptionPlaceholder}
+						value={descripcion}
+						className={invalid(issues.descripcion, styles.multiline)}
+						errorMessage={shown(issues.descripcion)}
+						onChange={(event) => setDescripcion(event.target.value)}
+					/>
+					<Multiline
+						label={strings.TareaEnables}
+						required
+						placeholder={strings.TareaEnablesPlaceholder}
+						value={queHabilita}
+						className={invalid(issues.queHabilita, styles.multiline)}
+						errorMessage={shown(issues.queHabilita)}
+						onChange={(event) => setQueHabilita(event.target.value)}
+					/>
+					<Dropdown
+						label={strings.IniciativaAreas}
+						required
+						multiple
+						placeholder={strings.ObjetivoFormSelect}
+						options={areaOptions}
+						value={areaIds}
+						className={invalid(issues.areas)}
+						errorMessage={shown(issues.areas)}
+						onChange={(value) => setAreaIds(toKeys(value))}
+					/>
+					<Dropdown
+						label={strings.TareaPriority}
+						options={prioridadOptions}
+						value={prioridad}
+						onChange={(value) => setPrioridad(toKey(value))}
+					/>
+					<div className={styles.gridPair} style={{ columnGap: spacing.lg, rowGap: spacing.md }}>
+						<div className={invalid(issues.fechaInicio, styles.field)} style={{ gap: spacing.xs }}>
+							<Picker mode="date" label={strings.ObjetivoFormStartDate} required value={fechaInicio} onChange={setFechaInicio} />
+							{renderFieldError(issues.fechaInicio)}
+						</div>
+						<div className={invalid(issues.fechaCompromiso, styles.field)} style={{ gap: spacing.xs }}>
+							<Picker mode="date" label={strings.ObjetivoFormCommitmentDate} required value={fechaCompromiso} onChange={setFechaCompromiso} />
+							{renderFieldError(issues.fechaCompromiso)}
+						</div>
+					</div>
+					<PresupuestoCecosBloque
+						requiereInversion={muestraCecos}
+						soloLectura={!canPresupuesto}
+						campoInversion={
+							<Dropdown
+								label={strings.PresupuestoFieldInvestment}
+								required
+								options={inversionOptions}
+								value={inversionEfectiva}
+								disabled={!canPresupuesto}
+								className={inversionIssue ? styles.invalid : undefined}
+								errorMessage={inversionIssue}
+								onChange={(value) => {
+									setRequiereInversion(toKey(value));
+									setInversionIssue(undefined);
+								}}
+							/>
+						}
+						drafts={cecoDrafts}
+						issues={cecosIssues}
+						guardados={guardados}
+						montosEditados={montosEditados}
+						montoIssues={montoIssues}
+						onMontoChange={changeMonto}
+						aprobado={aprobado}
+						aprobadoGuardado={aprobadoGuardado}
+						aprobadoIssue={submitted && (aprobadoIssue ?? servicioAprobado) ? getPresupuestoRuleMessage((aprobadoIssue ?? servicioAprobado) as PresupuestoRegla) : undefined}
+						onAprobadoChange={(valor) => {
+							clearServicioIssues();
+							setAprobado(valor);
+						}}
+						onChange={(nuevos) => {
+							clearServicioIssues();
+							setCecoDrafts(nuevos);
+						}}
+					/>
+					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : cecosFailed ? strings.PresupuestoCecosSaveError : strings.TareaSaveError} />}
+				</div>
+			</OcultarAlGuardar>
 			{isConfirmOpen && (
 				<ConfirmacionModal
 					title={tarea ? strings.SaveChanges : strings.TareaNew}
