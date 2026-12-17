@@ -51,6 +51,7 @@ define([], function () {
 		"PalancasRefresh": "Actualizar",
 		"PalancasFilters": "Filtros",
 		"PalancaNew": "Nueva palanca",
+		"PalancaLoad": "Cargar palanca",
 		"PalancaColumnId": "ID",
 		"PalancaColumnName": "Palanca",
 		"PalancaColumnDescription": "Descripción",

@@ -50,6 +50,7 @@ declare interface IObjetivosVpWebPartStrings {
 	PalancasRefresh: string;
 	PalancasFilters: string;
 	PalancaNew: string;
+	PalancaLoad: string;
 	PalancaColumnId: string;
 	PalancaColumnName: string;
 	PalancaColumnDescription: string;

@@ -86,7 +86,7 @@ const PalancaForm: React.FC<IPalancaFormProps> = ({ palanca, onSave, onCancel })
 			}
 			secondaryAction={
 				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={requestSave}>
-					{strings.Save}
+					{palanca ? strings.Save : strings.PalancaLoad}
 				</Button></>
 			}
 		>
