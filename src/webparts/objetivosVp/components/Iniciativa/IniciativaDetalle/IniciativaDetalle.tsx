@@ -183,7 +183,7 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 				{comentarios.isLoading
 					? <SpinnerCentrado />
 					: <IniciativaComentario comentario={ultimoComentario} onEdit={puedeCambiarEstado ? () => setIsEstadoOpen(true) : undefined} />}
-				{isRrii && <IniciativaResultadosClave resultados={resultados} onTrack={puedeSeguir ? setTrackingResultado : undefined} />}
+				{isRrii && <IniciativaResultadosClave resultados={resultados} onTrack={puedeSeguir ? setTrackingResultado : undefined} onAdd={puedeEditar && canLoadResultadosClave ? () => setIsFormOpen(true) : undefined} />}
 				{tareas.error
 					? <MessageBar type="error" message={strings.TareasLoadError} actions={<Button variant="secondary" onClick={() => { tareas.reload(); }}>{strings.TareasRetry}</Button>} />
 					: tareas.isLoading

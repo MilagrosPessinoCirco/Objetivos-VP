@@ -25,6 +25,7 @@ import {
 export interface IIniciativaResultadosClaveProps {
 	resultados: ResultadoClave[];
 	onTrack?: (resultado: ResultadoClave) => void;
+	onAdd?: () => void;
 }
 
 type ResultadoClaveRow = {
@@ -57,7 +58,7 @@ const CURRENT_STYLE: CSSProperties = { fontWeight: typography.weight.bold };
 
 const byId = (a: ResultadoClave, b: ResultadoClave): number => (a.Id ?? 0) - (b.Id ?? 0);
 
-const IniciativaResultadosClave: React.FC<IIniciativaResultadosClaveProps> = ({ resultados, onTrack }) => {
+const IniciativaResultadosClave: React.FC<IIniciativaResultadosClaveProps> = ({ resultados, onTrack, onAdd }) => {
 	const peso = resultados.length === 0 ? '' : `${formatAvance(getPesoResultadoClave(resultados.length))}%`;
 
 	const rows: ResultadoClaveRow[] = resultados.slice().sort(byId).map((resultado) => ({
@@ -122,8 +123,22 @@ const IniciativaResultadosClave: React.FC<IIniciativaResultadosClaveProps> = ({ 
 		{ key: 'accion', header: strings.ResultadoClaveColumnFollowUp, width: ACTIONS_WIDTH, render: (_value, row) => renderAction(row) }
 	];
 
+	const addAction = onAdd && (
+		<Tooltip content={strings.ResultadoClaveAddTooltip}>
+			<Button
+				iconOnly
+				variant="secondary"
+				size="small"
+				style={ICON_BUTTON_STYLE}
+				iconLeft={<FigmaIcon name="editPrimary" />}
+				aria-label={strings.ResultadoClaveAddTooltip}
+				onClick={onAdd}
+			/>
+		</Tooltip>
+	);
+
 	return (
-		<SectionBand title={Utils.replaceAll(strings.ResultadoClaveSection, '{0}', String(resultados.length))} collapsible defaultCollapsed>
+		<SectionBand title={Utils.replaceAll(strings.ResultadoClaveSection, '{0}', String(resultados.length))} action={addAction} collapsible defaultCollapsed>
 			<Table<ResultadoClaveRow> columns={columns} rows={rows} getRowKey={(row) => row.id} emptyText={strings.ResultadoClaveEmpty} />
 		</SectionBand>
 	);
