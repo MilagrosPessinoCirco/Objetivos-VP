@@ -321,7 +321,7 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 					<Dropdown
 						label={strings.IniciativaColumnName}
 						required
-						placeholder={strings.ObjetivoFormSelect}
+						placeholder={strings.TareaIniciativaPlaceholder}
 						options={iniciativaOptions}
 						value={iniciativaId}
 						disabled={iniciativaInicialId !== undefined}
@@ -334,6 +334,7 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 					/>
 					<Input
 						label={strings.ObjetivoColumnName}
+						placeholder={strings.TareaObjetivoPlaceholder}
 						disabled
 						value={objetivo ? formatObjetivoLabel(objetivo) : ''}
 					/>
@@ -380,7 +381,7 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 						label={strings.IniciativaAreas}
 						required
 						multiple
-						placeholder={strings.ObjetivoFormSelect}
+						placeholder={strings.TareaAreasPlaceholder}
 						options={areaOptions}
 						value={areaIds}
 						className={invalid(issues.areas)}
@@ -389,6 +390,7 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 					/>
 					<Dropdown
 						label={strings.TareaPriority}
+						placeholder={strings.TareaPriorityPlaceholder}
 						options={prioridadOptions}
 						value={prioridad}
 						onChange={(value) => setPrioridad(toKey(value))}

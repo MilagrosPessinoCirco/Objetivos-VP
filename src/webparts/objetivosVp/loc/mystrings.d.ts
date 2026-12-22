@@ -323,6 +323,10 @@ declare interface IObjetivosVpWebPartStrings {
 	TareaFormDescriptionPlaceholder: string;
 	TareaEnables: string;
 	TareaEnablesPlaceholder: string;
+	TareaIniciativaPlaceholder: string;
+	TareaObjetivoPlaceholder: string;
+	TareaAreasPlaceholder: string;
+	TareaPriorityPlaceholder: string;
 	TareaPriority: string;
 	TareaNoPriority: string;
 	TareaConfirmCreate: string;
@@ -413,6 +417,8 @@ declare interface IObjetivosVpWebPartStrings {
 	PresupuestoRemoveCeco: string;
 	PresupuestoFieldCeco: string;
 	PresupuestoFieldCecoPlaceholder: string;
+	PresupuestoFieldApprovedPlaceholder: string;
+	PresupuestoFieldAmountPlaceholder: string;
 	PresupuestoFieldAmount: string;
 	PresupuestoFieldComment: string;
 	PresupuestoCecosSaveError: string;

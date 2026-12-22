@@ -108,6 +108,7 @@ const PresupuestoCecosBloque: React.FC<IPresupuestoCecosBloqueProps> = ({ requie
 						type="number"
 						step={IMPORTE_STEP}
 						label={strings.PresupuestoFieldAmount}
+						placeholder={strings.PresupuestoFieldAmountPlaceholder}
 						required
 						value={draft.aporte}
 						className={invalid(draftIssues.aporte)}
@@ -139,6 +140,7 @@ const PresupuestoCecosBloque: React.FC<IPresupuestoCecosBloqueProps> = ({ requie
 					type="number"
 					step={IMPORTE_STEP}
 					label={strings.PresupuestoFieldApproved}
+					placeholder={strings.PresupuestoFieldApprovedPlaceholder}
 					value={aprobado}
 					className={invalid(aprobadoIssue)}
 					errorMessage={aprobadoIssue}
