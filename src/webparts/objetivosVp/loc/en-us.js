@@ -82,6 +82,8 @@ define([], function () {
 		"PalancaFormNote": "Las palancas no se eliminan: se marcan como inactivas.",
 		"PalancaFormName": "Nombre",
 		"PalancaFormDescription": "Descripción",
+		"PalancaFormNamePlaceholder": "Ej. Experiencia del cliente",
+		"PalancaFormDescriptionPlaceholder": "Ej. Mejorar la experiencia del cliente en todos los puntos de contacto",
 		"PalancaFormActive": "Activa",
 		"PalancaSaveError": "No se pudo guardar la palanca.",
 		"PalancaCreated": "La palanca \"{0}\" se ha cargado correctamente.",

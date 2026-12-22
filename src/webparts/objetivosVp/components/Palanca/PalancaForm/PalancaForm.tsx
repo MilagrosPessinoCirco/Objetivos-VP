@@ -95,6 +95,7 @@ const PalancaForm: React.FC<IPalancaFormProps> = ({ palanca, onSave, onCancel })
 					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.PalancaSaveError} />}
 					<Input
 						label={strings.PalancaFormName}
+						placeholder={strings.PalancaFormNamePlaceholder}
 						required
 						value={nombre}
 						onChange={(event) => setNombre(event.target.value)}
@@ -103,6 +104,7 @@ const PalancaForm: React.FC<IPalancaFormProps> = ({ palanca, onSave, onCancel })
 					<Multiline
 						className={styles.description}
 						label={strings.PalancaFormDescription}
+						placeholder={strings.PalancaFormDescriptionPlaceholder}
 						required
 						value={descripcion}
 						onChange={(event) => setDescripcion(event.target.value)}

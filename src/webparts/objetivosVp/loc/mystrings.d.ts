@@ -81,6 +81,8 @@ declare interface IObjetivosVpWebPartStrings {
 	PalancaFormNote: string;
 	PalancaFormName: string;
 	PalancaFormDescription: string;
+	PalancaFormNamePlaceholder: string;
+	PalancaFormDescriptionPlaceholder: string;
 	PalancaFormActive: string;
 	PalancaSaveError: string;
 	PalancaCreated: string;
