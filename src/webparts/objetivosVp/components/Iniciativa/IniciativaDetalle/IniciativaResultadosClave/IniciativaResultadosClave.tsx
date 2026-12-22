@@ -123,7 +123,7 @@ const IniciativaResultadosClave: React.FC<IIniciativaResultadosClaveProps> = ({ 
 	];
 
 	return (
-		<SectionBand title={Utils.replaceAll(strings.ResultadoClaveSection, '{0}', String(resultados.length))} collapsible>
+		<SectionBand title={Utils.replaceAll(strings.ResultadoClaveSection, '{0}', String(resultados.length))} collapsible defaultCollapsed>
 			<Table<ResultadoClaveRow> columns={columns} rows={rows} getRowKey={(row) => row.id} emptyText={strings.ResultadoClaveEmpty} />
 		</SectionBand>
 	);

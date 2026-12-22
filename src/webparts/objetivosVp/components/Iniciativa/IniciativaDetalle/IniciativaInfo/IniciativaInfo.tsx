@@ -43,7 +43,7 @@ const IniciativaInfo: React.FC<IIniciativaInfoProps> = ({ iniciativa, objetivo, 
 	);
 
 	return (
-		<SectionBand title={strings.IniciativaInfoSection} action={editAction} collapsible>
+		<SectionBand title={strings.IniciativaInfoSection} action={editAction} collapsible defaultCollapsed>
 			<div className={styles.content} style={{ gap: spacing.lg }}>
 				<div className={styles.grid4} style={GRID_STYLE}>
 					<Field label={strings.ObjetivoColumnName} value={objetivoText} />

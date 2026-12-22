@@ -180,10 +180,10 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 					pesos={canViewPesos ? pesos : {}}
 					onEdit={puedeEditar ? () => setIsFormOpen(true) : undefined}
 				/>
-				{isRrii && <IniciativaResultadosClave resultados={resultados} onTrack={puedeSeguir ? setTrackingResultado : undefined} />}
 				{comentarios.isLoading
 					? <SpinnerCentrado />
 					: <IniciativaComentario comentario={ultimoComentario} onEdit={puedeCambiarEstado ? () => setIsEstadoOpen(true) : undefined} />}
+				{isRrii && <IniciativaResultadosClave resultados={resultados} onTrack={puedeSeguir ? setTrackingResultado : undefined} />}
 				{tareas.error
 					? <MessageBar type="error" message={strings.TareasLoadError} actions={<Button variant="secondary" onClick={() => { tareas.reload(); }}>{strings.TareasRetry}</Button>} />
 					: tareas.isLoading
@@ -191,6 +191,7 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 					: (
 						<>
 							<IniciativaTareasIndicadores tareas={tareas.items} riesgos={riesgos.isLoading || riesgos.error ? undefined : riesgos.indicadores} />
+							<IniciativaTareas tareas={tareas.items} onView={openTarea} />
 							<IniciativaPresupuesto
 								items={presupuesto.items}
 								totales={presupuesto.totales}
@@ -199,7 +200,6 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 								error={presupuesto.error}
 								onRetry={() => { presupuesto.reload(); }}
 							/>
-							<IniciativaTareas tareas={tareas.items} onView={openTarea} />
 							{riesgos.isLoading && <SpinnerCentrado />}
 							{!riesgos.isLoading && riesgos.error && (
 								<MessageBar type="error" message={strings.RiesgosLoadError} actions={<Button variant="secondary" onClick={() => { riesgos.reload(); }}>{strings.TareasRetry}</Button>} />
