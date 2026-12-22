@@ -223,7 +223,7 @@ export const ObjetivoFormBody: React.FC<IObjetivoFormBodyProps> = ({ vps, depart
 						<Dropdown
 							label={strings.ObjetivoFormVp}
 							required
-							placeholder={strings.ObjetivoFormSelect}
+							placeholder={strings.ObjetivoFormVpPlaceholder}
 							options={vpOptions}
 							value={vpId}
 							disabled={isEdit}
@@ -234,7 +234,7 @@ export const ObjetivoFormBody: React.FC<IObjetivoFormBodyProps> = ({ vps, depart
 						<Dropdown
 							label={isRrii || vpId === '' ? strings.ObjetivoFormDepartment : strings.ObjetivoFormDepartmentCollab}
 							required
-							placeholder={strings.ObjetivoFormSelect}
+							placeholder={strings.ObjetivoFormDepartmentPlaceholder}
 							options={departamentoOptions}
 							value={departamentoId}
 							className={invalid(issues.departamento)}
@@ -244,7 +244,7 @@ export const ObjetivoFormBody: React.FC<IObjetivoFormBodyProps> = ({ vps, depart
 						<Dropdown
 							label={strings.ObjetivoFormManagement}
 							required
-							placeholder={strings.ObjetivoFormSelect}
+							placeholder={strings.ObjetivoFormManagementPlaceholder}
 							options={gerenciaOptions}
 							value={gerenciaId}
 							className={invalid(issues.gerencia)}

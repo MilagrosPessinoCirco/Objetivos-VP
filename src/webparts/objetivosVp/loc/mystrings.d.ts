@@ -153,6 +153,9 @@ declare interface IObjetivosVpWebPartStrings {
 	ObjetivoFormCommitmentDate: string;
 	ObjetivoFormStatus: string;
 	ObjetivoFormSelect: string;
+	ObjetivoFormVpPlaceholder: string;
+	ObjetivoFormDepartmentPlaceholder: string;
+	ObjetivoFormManagementPlaceholder: string;
 	ObjetivoGuideAriaLabel: string;
 	ObjetivoGuideTitle: string;
 	ObjetivoGuideText: string;
