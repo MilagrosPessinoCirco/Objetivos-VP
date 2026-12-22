@@ -206,7 +206,7 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 					<Dropdown
 						label={strings.ObjetivoColumnName}
 						required
-						placeholder={strings.ObjetivoFormSelect}
+						placeholder={strings.IniciativaObjetivoPlaceholder}
 						options={objetivoOptions}
 						value={objetivoId}
 						disabled={isEdit}
@@ -247,7 +247,7 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 					<Dropdown
 						label={strings.IniciativaAreas}
 						multiple
-						placeholder={strings.ObjetivoFormSelect}
+						placeholder={strings.IniciativaAreasPlaceholder}
 						options={areaOptions}
 						value={areaIds}
 						onChange={(value) => setAreaIds(toKeys(value))}

@@ -49,11 +49,12 @@ const ResultadosClaveBloque: React.FC<IResultadosClaveBloqueProps> = ({ drafts, 
 		</Tooltip>
 	);
 
-	const renderNumero = (draft: IResultadoClaveDraft, field: 'minimo' | 'meta' | 'maximo', label: string, issue: string | undefined): React.ReactNode => (
+	const renderNumero = (draft: IResultadoClaveDraft, field: 'minimo' | 'meta' | 'maximo', label: string, placeholder: string, issue: string | undefined): React.ReactNode => (
 		<Input
 			type="number"
 			step={NUMBER_STEP}
 			label={label}
+			placeholder={placeholder}
 			required
 			value={draft[field]}
 			className={invalid(issue)}
@@ -117,9 +118,9 @@ const ResultadosClaveBloque: React.FC<IResultadosClaveBloqueProps> = ({ drafts, 
 								/>
 							</div>
 							<div className={styles.gridTriple} style={{ columnGap: spacing.md, rowGap: spacing.md }}>
-								{renderNumero(draft, 'minimo', strings.ResultadoClaveFieldMin, draftIssues.minimo)}
-								{renderNumero(draft, 'meta', strings.ResultadoClaveFieldGoal, draftIssues.meta)}
-								{renderNumero(draft, 'maximo', strings.ResultadoClaveFieldMax, draftIssues.maximo)}
+								{renderNumero(draft, 'minimo', strings.ResultadoClaveFieldMin, strings.ResultadoClaveFieldMinPlaceholder, draftIssues.minimo)}
+								{renderNumero(draft, 'meta', strings.ResultadoClaveFieldGoal, strings.ResultadoClaveFieldGoalPlaceholder, draftIssues.meta)}
+								{renderNumero(draft, 'maximo', strings.ResultadoClaveFieldMax, strings.ResultadoClaveFieldMaxPlaceholder, draftIssues.maximo)}
 							</div>
 						</div>
 					);

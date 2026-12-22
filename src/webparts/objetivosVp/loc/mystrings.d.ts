@@ -230,6 +230,11 @@ declare interface IObjetivosVpWebPartStrings {
 	ResultadoClaveFieldGoal: string;
 	ResultadoClaveFieldMax: string;
 	ResultadoClaveSelect: string;
+	IniciativaObjetivoPlaceholder: string;
+	IniciativaAreasPlaceholder: string;
+	ResultadoClaveFieldMinPlaceholder: string;
+	ResultadoClaveFieldGoalPlaceholder: string;
+	ResultadoClaveFieldMaxPlaceholder: string;
 	ResultadoClaveAddTooltip: string;
 	ResultadoClaveRemoveTooltip: string;
 	ResultadoClaveTooLong: string;
