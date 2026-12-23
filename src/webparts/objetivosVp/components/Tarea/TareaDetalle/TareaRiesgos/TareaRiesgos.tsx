@@ -7,6 +7,7 @@ import { isRiesgoEditable } from '../../../../../../core/api/Riesgo/riesgoReglas
 import { Tarea } from '../../../../../../core/entities';
 import { Utils } from '../../../../../../core/utils';
 import * as strings from 'ObjetivosVpWebPartStrings';
+import AddActionButton from '../../../shared/AddActionButton/AddActionButton';
 import SectionBand from '../../../shared/SectionBand/SectionBand';
 import RiesgosTable from '../../../Riesgo/RiesgosTable/RiesgosTable';
 import SpinnerCentrado from '../../../shared/SpinnerCentrado/SpinnerCentrado';
@@ -19,9 +20,10 @@ export interface ITareaRiesgosProps {
 	tarea: Tarea;
 	canEdit?: boolean;
 	onEdit?: (item: IRiesgoConDecision) => void;
+	onAdd?: () => void;
 }
 
-const TareaRiesgos: React.FC<ITareaRiesgosProps> = ({ items, isLoading, error, onRetry, tarea, canEdit, onEdit }) => {
+const TareaRiesgos: React.FC<ITareaRiesgosProps> = ({ items, isLoading, error, onRetry, tarea, canEdit, onEdit, onAdd }) => {
 	const renderContent = (): React.ReactNode => {
 		if (error) {
 			return (
@@ -48,7 +50,7 @@ const TareaRiesgos: React.FC<ITareaRiesgosProps> = ({ items, isLoading, error, o
 	};
 
 	return (
-		<SectionBand title={Utils.replaceAll(strings.RiesgoSection, '{0}', String(items.length))} collapsible>
+		<SectionBand title={Utils.replaceAll(strings.RiesgoSection, '{0}', String(items.length))} action={onAdd && <AddActionButton label={strings.RiesgoNew} onClick={onAdd} />} collapsible>
 			{renderContent()}
 		</SectionBand>
 	);
