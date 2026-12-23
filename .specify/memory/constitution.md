@@ -1,19 +1,3 @@
-<!--
-Sync Impact Report
-- Versión: 0.4.0 → 0.5.0
-- Principios modificados: III. Datos desacoplados (sin cambio de título). La regla "Cada
-  servicio DEBE tener una implementación mock" pasa a: mock opcional durante la etapa de
-  pruebas, eliminación obligatoria una vez validada la funcionalidad contra la lista real,
-  y se conserva la base de la plantilla (ItemMock.ts y el parámetro entityMock de
-  useDatasource).
-- Secciones agregadas: ninguna.
-- Secciones eliminadas: ninguna.
-- Plantillas y skills revisados: .specify/templates/*, .claude/skills/* (incluido
-  data-source), .github/* y CLAUDE.md. Ninguno menciona mocks ni el principio III: sin
-  cambios necesarios.
-- TODO diferidos: ninguno.
--->
-
 # Constitución · Gestión de Portfolio VP
 
 ## Principios Fundamentales
