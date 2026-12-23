@@ -55,9 +55,6 @@ const TareaInfo: React.FC<ITareaInfoProps> = ({ tarea, iniciativaText, objetivoT
 				<div style={{ padding: `0 ${spacing.xs}` }}>
 					<Field label={strings.ObjetivoFieldDescription} value={orNoValue(tarea.Descripcion)} />
 				</div>
-				<div style={{ padding: `0 ${spacing.xs}` }}>
-					<Field label={strings.TareaEnables} value={orNoValue(tarea.QueHabilita)} />
-				</div>
 			</div>
 		</SectionBand>
 	);

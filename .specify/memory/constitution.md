@@ -1,3 +1,19 @@
+<!--
+Sync Impact Report
+- Versión: 0.4.0 → 0.5.0
+- Principios modificados: III. Datos desacoplados (sin cambio de título). La regla "Cada
+  servicio DEBE tener una implementación mock" pasa a: mock opcional durante la etapa de
+  pruebas, eliminación obligatoria una vez validada la funcionalidad contra la lista real,
+  y se conserva la base de la plantilla (ItemMock.ts y el parámetro entityMock de
+  useDatasource).
+- Secciones agregadas: ninguna.
+- Secciones eliminadas: ninguna.
+- Plantillas y skills revisados: .specify/templates/*, .claude/skills/* (incluido
+  data-source), .github/* y CLAUDE.md. Ninguno menciona mocks ni el principio III: sin
+  cambios necesarios.
+- TODO diferidos: ninguno.
+-->
+
 # Constitución · Gestión de Portfolio VP
 
 ## Principios Fundamentales
@@ -33,8 +49,15 @@
 
 - Los componentes NO acceden a SharePoint directamente: usan servicios con interfaces
   definidas, sobre el Datasource de `core/api` y el contexto de `core/pnp`.
-- Cada servicio DEBE tener una implementación mock, para poder construir pantallas sin
-  depender de las listas ni del tenant.
+- Durante la etapa de pruebas de una funcionalidad, un servicio PUEDE tener una
+  implementación mock para construir pantallas sin depender de las listas ni del tenant.
+- Una vez que la funcionalidad está validada contra la lista real de SharePoint, su mock
+  DEBE eliminarse: el archivo `*Mock.ts` y su uso en los hooks `use*DataSource` /
+  `useItem*DataSource` y en los hooks de lectura que eligen entre mock y datasource real.
+  Los mocks que ya no se usan no se conservan.
+- La base de la plantilla (`src/core/api/ItemMock.ts` y el parámetro opcional `entityMock`
+  de `useDatasource`) se mantiene, para que una feature nueva pueda usar mocks durante sus
+  pruebas.
 - Los tipos de cada entidad se definen una sola vez en `core/entities` y se comparten.
 
 ### IV. Simplicidad y cambios acotados
@@ -73,4 +96,4 @@ YPF para seguir palancas, objetivos, iniciativas, resultados clave y tareas.
 - Revisión de cumplimiento: el plan DEBE verificar su conformidad con estos principios y
   justificar cualquier desvío antes de generar las tareas.
 
-**Versión**: 0.4.0 | **Ratificada**: 2026-11-04 | **Última modificación**: 2026-11-05
+**Versión**: 0.5.0 | **Ratificada**: 2026-11-04 | **Última modificación**: 2026-12-23

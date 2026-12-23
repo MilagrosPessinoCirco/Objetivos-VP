@@ -12,7 +12,7 @@ const AVANCE_MAX = 100;
 
 export const TAREA_MAX_LENGTH = { nombre: 100, comentario: 500 };
 
-export const TAREAS_MAX_NO_CANCELADAS = 10;
+export const TAREAS_MAX_NO_CANCELADAS = 20;
 
 export type TareasVista = 'mis' | 'todas';
 

@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Environment, EnvironmentType } from '@microsoft/sp-core-library';
-import { stringIsNullOrEmpty } from '@pnp/common';
 
 import { ComentarioIniciativa } from '../../entities';
 import ComentarioIniciativaDataSource from './ComentarioIniciativaDataSource';
-import ComentarioIniciativaMock from './ComentarioIniciativaMock';
 import IComentarioIniciativaDataSource from './IComentarioIniciativaDataSource';
 
 export interface IComentariosIniciativaState {
@@ -14,12 +11,7 @@ export interface IComentariosIniciativaState {
 	reload: () => Promise<void>;
 }
 
-const getDatasource = (): IComentarioIniciativaDataSource => {
-	const datasource = new ComentarioIniciativaDataSource();
-	return Environment.type === EnvironmentType.SharePoint && !stringIsNullOrEmpty(datasource.listTitle)
-		? datasource
-		: new ComentarioIniciativaMock();
-};
+const getDatasource = (): IComentarioIniciativaDataSource => new ComentarioIniciativaDataSource();
 
 function useComentariosIniciativa(iniciativaId: number | undefined): IComentariosIniciativaState {
 	const [items, setItems] = useState<ComentarioIniciativa[]>([]);

@@ -15,7 +15,6 @@ export default class TareaDataSource implements ITareaDataSource {
 		'Id', 'Title',
 		'Nombre',
 		'Descripcion',
-		'QueHabilita',
 		'Iniciativa/Id', 'Iniciativa/Title',
 		'Objetivo/Id', 'Objetivo/Title',
 		'Responsable/Id', 'Responsable/Title', 'Responsable/EMail',

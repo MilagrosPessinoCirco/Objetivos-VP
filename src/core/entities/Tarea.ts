@@ -13,7 +13,6 @@ export default class Tarea extends BaseEntity {
 	protected mapItem(item: any): void {
 		this.Nombre = item.Nombre ?? undefined;
 		this.Descripcion = item.Descripcion ?? undefined;
-		this.QueHabilita = item.QueHabilita ?? undefined;
 		this.Iniciativa = toLookupValue(item.Iniciativa);
 		this.Objetivo = toLookupValue(item.Objetivo);
 		this.Responsable = toPersonValue(item.Responsable);
@@ -42,7 +41,6 @@ export default class Tarea extends BaseEntity {
 			Title: this.Nombre,
 			Nombre: this.Nombre,
 			Descripcion: this.Descripcion,
-			QueHabilita: this.QueHabilita,
 			IniciativaId: this.Iniciativa?.Id,
 			ObjetivoId: this.Objetivo?.Id,
 			ResponsableId: this.Responsable?.Id,
@@ -64,7 +62,6 @@ export default class Tarea extends BaseEntity {
 
 	public Nombre?: string | undefined;
 	public Descripcion?: string | undefined;
-	public QueHabilita?: string | undefined;
 	public Iniciativa?: ILookupValue | undefined;
 	public Objetivo?: ILookupValue | undefined;
 	public Responsable?: IPersonValue | undefined;

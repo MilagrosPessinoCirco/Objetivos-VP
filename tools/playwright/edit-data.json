@@ -30,10 +30,10 @@
 		"resultadosClave": [{ "nombre": "Estaciones con pago digital", "unidad": "estaciones" }, { "nombre": "Ingresos por canje digital", "unidad": "MUSD" }] },
 	{ "tipo": "iniciativa", "id": 12, "nombre": "Campaña de adhesión a la app" },
 
-	{ "tipo": "tarea", "id": 1, "nombre": "Firmar el contrato marco", "habilita": "Iniciar la prestación del servicio con el socio." },
+	{ "tipo": "tarea", "id": 1, "nombre": "Firmar el contrato marco" },
 	{ "tipo": "tarea", "id": 3, "nombre": "Definir el cronograma de implementación" },
-	{ "tipo": "tarea", "id": 8, "nombre": "Contratar el proveedor de desarrollo", "descripcion": "Seleccionar y contratar al proveedor que desarrolla la app.", "habilita": "Comenzar el desarrollo de la app." },
-	{ "tipo": "tarea", "id": 9, "nombre": "Cargar las estaciones en la plataforma", "descripcion": "Dar de alta las estaciones adheridas en la plataforma digital.", "habilita": "Habilitar el pago digital en esas estaciones." },
+	{ "tipo": "tarea", "id": 8, "nombre": "Contratar el proveedor de desarrollo", "descripcion": "Seleccionar y contratar al proveedor que desarrolla la app." },
+	{ "tipo": "tarea", "id": 9, "nombre": "Cargar las estaciones en la plataforma", "descripcion": "Dar de alta las estaciones adheridas en la plataforma digital." },
 	{ "tipo": "tarea", "id": 10, "nombre": "Campaña de lanzamiento en medios" },
 
 	{ "tipo": "riesgo", "id": 6, "tarea": 8, "descripcion": "Demora del proveedor en la entrega", "decision": "Aprobar una extensión de plazo con el proveedor" }

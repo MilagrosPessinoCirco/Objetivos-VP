@@ -128,7 +128,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <div class="tablewrap"><table><thead><tr><th>Nivel</th><th>Qué es</th><th>Datos clave</th></tr></thead><tbody>
 <tr><td><strong>Palanca estratégica</strong> (PAL-n)</td><td>Gran línea de la estrategia de la VP RRII. Agrupa objetivos.</td><td>Nombre, descripción, activa o inactiva. No tiene estado ni avance.</td></tr>
 <tr><td><strong>Objetivo</strong> (OBJ-nn)</td><td>Meta aprobada por el comité. Pertenece a una VP, un departamento y una gerencia.</td><td>Si es de la VP RRII: palanca, duración, pesos y fechas. Tiene avance.</td></tr>
-<tr><td><strong>Iniciativa</strong> (INI-nn)</td><td>Principal unidad de gestión. Pertenece a un solo objetivo y tiene un único Accountable.</td><td>Fechas, áreas, estado, comentario ejecutivo. Hasta 10 tareas no canceladas.</td></tr>
+<tr><td><strong>Iniciativa</strong> (INI-nn)</td><td>Principal unidad de gestión. Pertenece a un solo objetivo y tiene un único Accountable.</td><td>Fechas, áreas, estado, comentario ejecutivo. Hasta 20 tareas no canceladas.</td></tr>
 <tr><td><strong>Resultado clave</strong> (KR-nn)</td><td>Indicador que mide la iniciativa. Solo en iniciativas de objetivos de la VP RRII.</td><td>Tipo, unidad, mínimo, meta, máximo, valor actual y proyectado.</td></tr>
 <tr><td><strong>Tarea</strong> (TAR-nn)</td><td>Acción concreta dentro de una iniciativa, asignada a un responsable.</td><td>Avance %, estado, historial de avance, riesgos y presupuesto.</td></tr>
 <tr><td><strong>Riesgo</strong> (RSK-nn)</td><td>Problema que puede afectar una tarea.</td><td>Estado y, si hace falta, una decisión con fecha límite.</td></tr>
@@ -326,7 +326,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <figure data-rol="Visualizador"><img src="../../capturas/visualizador/tarea-detalle-propia.png" alt="Detalle de la tarea TAR-09 con el rol Visualizador: aunque sea su responsable, solo consulta; el pie tiene únicamente “Cancelar” e “Historial de avance”."></figure>
 </div>
 <ul>
-<li><strong>“Información de la tarea”:</strong> iniciativa, objetivo, responsable, áreas, prioridad, fechas, descripción y “¿Qué habilita?”.</li>
+<li><strong>“Información de la tarea”:</strong> iniciativa, objetivo, responsable, áreas, prioridad, fechas y descripción.</li>
 <li><strong>“Comentario ejecutivo”:</strong> el último, con su fecha y autor.</li>
 <li><strong>“Presupuesto”:</strong> aprobado, ejecutado, saldo, CECO y los botones “Registrar ejecución” e “Historial de presupuesto”.</li>
 <li><strong>“Riesgos”:</strong> los riesgos de la tarea, ordenados Escalado, Activo y Resuelto.</li>
@@ -472,14 +472,14 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <ol class="steps">
 <li>Presioná <strong>“Cargar tarea”</strong> en la bandeja de tareas o en el pie del detalle de una iniciativa (la iniciativa ya viene elegida).</li>
 <li>Elegí la <strong>Iniciativa</strong>. Solo se ofrecen las que no están Finalizadas ni Canceladas. El <strong>Objetivo</strong> se completa solo.</li>
-<li>Completá <strong>Nombre de la tarea</strong> (hasta 100 caracteres), <strong>Responsable</strong> (una persona, de cualquier departamento), <strong>Descripción</strong> y <strong>¿Qué habilita?</strong>.</li>
+<li>Completá <strong>Nombre de la tarea</strong> (hasta 100 caracteres), <strong>Responsable</strong> (una persona, de cualquier departamento) y <strong>Descripción</strong>.</li>
 <li>Elegí al menos un área en <strong>Áreas involucradas</strong> y, si querés, la <strong>Prioridad</strong> (Alta, Media o Baja).</li>
 <li>Elegí <strong>Fecha de inicio</strong> y <strong>Fecha de compromiso</strong>, dentro de las fechas de la iniciativa.</li>
 <li>Indicá si <strong>Requiere inversión</strong>. Si elegís “Sí”, se habilita el presupuesto (ver <a href="#c10">capítulo 10</a>).</li>
 <li>Presioná <strong>“Cargar tarea”</strong> y confirmá: «Estás por cargar la tarea y asignarla a [responsable]. ¿Querés continuar?».</li>
 </ol>
 <figure><img src="../../capturas/administrador/tarea-cargar.png" alt="Panel “Cargar tarea” con “Requiere inversión” en Sí y la sección Presupuesto."></figure>
-<aside class="callout importante"><div class="ct">Importante — Tope de 10 tareas</div><p>Una iniciativa admite como máximo <strong>10 tareas no canceladas</strong>. Al llegar al tope, o si la iniciativa está Finalizada o Cancelada, el botón “Cargar tarea” del detalle se deshabilita.</p></aside>
+<aside class="callout importante"><div class="ct">Importante — Tope de 20 tareas</div><p>Una iniciativa admite como máximo <strong>20 tareas no canceladas</strong>. Al llegar al tope, o si la iniciativa está Finalizada o Cancelada, el botón “Cargar tarea” del detalle se deshabilita.</p></aside>
 <p>La tarea nace en “No iniciada” con 0 % de avance, y su historial registra la entrada “Tarea cargada.”.</p>
 
 <h2 id="c8-s2">8.2 Editar una tarea</h2>
@@ -622,7 +622,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 
 <h2 id="c11-s3">11.3 Preguntas frecuentes</h2>
 <details class="faq"><summary>No veo el botón para cargar o editar algo. ¿Por qué?</summary><div><p>Tu rol no tiene permiso para esa acción, o no sos el Accountable o el responsable del elemento. Revisá la <a href="#a1">matriz de permisos</a>.</p></div></details>
-<details class="faq"><summary>¿Por qué el botón “Cargar tarea” está deshabilitado?</summary><div><p>La iniciativa ya tiene 10 tareas no canceladas, o está Finalizada o Cancelada.</p></div></details>
+<details class="faq"><summary>¿Por qué el botón “Cargar tarea” está deshabilitado?</summary><div><p>La iniciativa ya tiene 20 tareas no canceladas, o está Finalizada o Cancelada.</p></div></details>
 <details class="faq"><summary>¿Por qué el avance de la iniciativa no cambió después de actualizar una tarea?</summary><div><p>El avance de la iniciativa se calcula solo con sus resultados clave. Registrá el seguimiento del resultado clave (capítulo 7).</p></div></details>
 <details class="faq"><summary>Cargué un valor mejor en un resultado clave y el avance no cambió.</summary><div><p>El aporte no se prorratea: solo cambia cuando el valor alcanza el mínimo, la meta o el máximo. Por ejemplo, con mínimo 8 y meta 10, pasar de 8 a 9 sigue aportando 60 %; al llegar a 10 pasa a 80 % (ver 2.4).</p></div></details>
 <details class="faq"><summary>¿Cómo elimino una iniciativa, una tarea o un objetivo?</summary><div><p>No se eliminan. Las iniciativas y tareas se cancelan; las palancas se inactivan. Los objetivos se pueden pasar a “Finalizado incumplido”.</p></div></details>
@@ -691,7 +691,7 @@ code{font-family:Consolas,monospace;font-size:.92em;background:var(--soft);paddi
 <tr><td>Alertas</td><td>No hay avisos de tareas vencidas, próximas a vencer o sin actualizar, ni mail por riesgo escalado.</td></tr>
 <tr><td>Avance proyectado</td><td>El valor proyectado de los resultados clave se guarda, pero el avance proyectado no se muestra.</td></tr>
 <tr><td>Historial de seguimientos del resultado clave</td><td>Solo se ve el último comentario de seguimiento.</td></tr>
-<tr><td>Parámetros</td><td>Los umbrales de color y el tope de 10 tareas son fijos.</td></tr>
+<tr><td>Parámetros</td><td>Los umbrales de color y el tope de 20 tareas son fijos.</td></tr>
 <tr><td>Cumplimiento homologado y cierre del período</td><td>Sin pantalla.</td></tr>
 </tbody></table></div>
 </section>

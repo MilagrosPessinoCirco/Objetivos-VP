@@ -75,7 +75,6 @@ const TareaFormPanel: React.FC<ITareaFormPanelProps> = ({ tarea, iniciativaFijaI
 			Id: tarea?.Id,
 			Nombre: toSave.Nombre,
 			Descripcion: toSave.Descripcion,
-			QueHabilita: toSave.QueHabilita,
 			Responsable: toSave.Responsable,
 			Area: toSave.Area,
 			Prioridad: toSave.Prioridad ?? null,

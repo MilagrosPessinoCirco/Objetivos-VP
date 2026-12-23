@@ -1,12 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Environment, EnvironmentType } from '@microsoft/sp-core-library';
-import { stringIsNullOrEmpty } from '@pnp/common';
 
 import { Rol } from '../../utils/Constants';
 import { getRolFromGroups } from '../../utils/Permisos';
 import IUsuarioDataSource from './IUsuarioDataSource';
 import UsuarioDataSource from './UsuarioDataSource';
-import UsuarioMock from './UsuarioMock';
 
 export interface ICurrentRolState {
 	rol?: Rol;
@@ -15,12 +12,7 @@ export interface ICurrentRolState {
 	reload: () => Promise<Rol | undefined>;
 }
 
-const getDatasource = (): IUsuarioDataSource => {
-	const datasource = new UsuarioDataSource();
-	return Environment.type === EnvironmentType.SharePoint && !stringIsNullOrEmpty(datasource.listTitle)
-		? datasource
-		: new UsuarioMock();
-};
+const getDatasource = (): IUsuarioDataSource => new UsuarioDataSource();
 
 const readRol = async (): Promise<Rol | undefined> => getRolFromGroups(await getDatasource().getCurrentUserGroups());
 

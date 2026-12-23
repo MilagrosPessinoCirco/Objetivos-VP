@@ -1,18 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Environment, EnvironmentType } from '@microsoft/sp-core-library';
-import { stringIsNullOrEmpty } from '@pnp/common';
 
 import { Iniciativa, Objetivo, Tarea } from '../../entities';
 import { ILookupValue } from '../../utils/Mappers';
-import IPalancaDataSource from '../Palanca/IPalancaDataSource';
 import PalancaDataSource from '../Palanca/PalancaDataSource';
-import PalancaMock from '../Palanca/PalancaMock';
-import IObjetivoDataSource from '../Objetivo/IObjetivoDataSource';
 import ObjetivoDataSource from '../Objetivo/ObjetivoDataSource';
-import ObjetivoMock from '../Objetivo/ObjetivoMock';
-import IIniciativaDataSource from '../Iniciativa/IIniciativaDataSource';
 import IniciativaDataSource from '../Iniciativa/IniciativaDataSource';
-import IniciativaMock from '../Iniciativa/IniciativaMock';
 import TareaDataSource from '../Tarea/TareaDataSource';
 
 export type TipoEntidad = 'palanca' | 'objetivo' | 'iniciativa' | 'tarea';
@@ -44,9 +36,6 @@ interface ICachedState {
 	error: boolean;
 }
 
-const selectDatasource = <T extends { listTitle: string }>(datasource: T, mock: T): T =>
-	Environment.type === EnvironmentType.SharePoint && !stringIsNullOrEmpty(datasource.listTitle) ? datasource : mock;
-
 const sortById = <T extends { Id?: number }>(items: T[]): T[] =>
 	items.slice().sort((a, b) => (a.Id ?? 0) - (b.Id ?? 0));
 
@@ -66,10 +55,10 @@ const buildData = (data: IUbicacionEstrategiaData): IUbicacionEstrategiaData => 
 const loadTarea = async (id: number, omitirPalanca: boolean | undefined): Promise<IUbicacionEstrategiaData> => {
 	const tarea = await new TareaDataSource().getById(id);
 	const iniciativa = tarea.Iniciativa
-		? await selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getById(tarea.Iniciativa.Id)
+		? await new IniciativaDataSource().getById(tarea.Iniciativa.Id)
 		: undefined;
 	const objetivo = iniciativa?.Objetivo
-		? await selectDatasource<IObjetivoDataSource>(new ObjetivoDataSource(), new ObjetivoMock()).getById(iniciativa.Objetivo.Id)
+		? await new ObjetivoDataSource().getById(iniciativa.Objetivo.Id)
 		: undefined;
 	return buildData({
 		palancas: palancasOf(objetivo, omitirPalanca),
@@ -81,11 +70,11 @@ const loadTarea = async (id: number, omitirPalanca: boolean | undefined): Promis
 
 const loadIniciativa = async (id: number, omitirPalanca: boolean | undefined): Promise<IUbicacionEstrategiaData> => {
 	const [iniciativa, tareas] = await Promise.all([
-		selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getById(id),
+		new IniciativaDataSource().getById(id),
 		new TareaDataSource().getFilteredItems(id)
 	]);
 	const objetivo = iniciativa.Objetivo
-		? await selectDatasource<IObjetivoDataSource>(new ObjetivoDataSource(), new ObjetivoMock()).getById(iniciativa.Objetivo.Id)
+		? await new ObjetivoDataSource().getById(iniciativa.Objetivo.Id)
 		: undefined;
 	return buildData({
 		palancas: palancasOf(objetivo, omitirPalanca),
@@ -97,8 +86,8 @@ const loadIniciativa = async (id: number, omitirPalanca: boolean | undefined): P
 
 const loadObjetivo = async (id: number, omitirPalanca: boolean | undefined): Promise<IUbicacionEstrategiaData> => {
 	const [objetivo, iniciativas] = await Promise.all([
-		selectDatasource<IObjetivoDataSource>(new ObjetivoDataSource(), new ObjetivoMock()).getById(id),
-		selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getFilteredItems(id)
+		new ObjetivoDataSource().getById(id),
+		new IniciativaDataSource().getFilteredItems(id)
 	]);
 	const tareas = await new TareaDataSource().getItemsByIniciativaIds(idsOf(iniciativas));
 	return buildData({
@@ -114,11 +103,11 @@ const loadPalanca = async (
 	filtrarObjetivos: ((objetivos: Objetivo[]) => Objetivo[]) | undefined
 ): Promise<IUbicacionEstrategiaData> => {
 	const [palanca, objetivosDePalanca] = await Promise.all([
-		selectDatasource<IPalancaDataSource>(new PalancaDataSource(), new PalancaMock()).getById(id),
-		selectDatasource<IObjetivoDataSource>(new ObjetivoDataSource(), new ObjetivoMock()).getFilteredItems(id)
+		new PalancaDataSource().getById(id),
+		new ObjetivoDataSource().getFilteredItems(id)
 	]);
 	const objetivos = filtrarObjetivos ? filtrarObjetivos(objetivosDePalanca) : objetivosDePalanca;
-	const iniciativas = await selectDatasource<IIniciativaDataSource>(new IniciativaDataSource(), new IniciativaMock()).getItemsByObjetivoIds(idsOf(objetivos));
+	const iniciativas = await new IniciativaDataSource().getItemsByObjetivoIds(idsOf(objetivos));
 	const tareas = await new TareaDataSource().getItemsByIniciativaIds(idsOf(iniciativas));
 	return buildData({
 		palancas: palanca.Id !== undefined ? [{ Id: palanca.Id, Title: palanca.Nombre ?? '' }] : [],

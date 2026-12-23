@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Environment, EnvironmentType } from '@microsoft/sp-core-library';
-import { stringIsNullOrEmpty } from '@pnp/common';
 
 import { ComentarioResultadoClave } from '../../entities';
 import ComentarioResultadoClaveDataSource from './ComentarioResultadoClaveDataSource';
-import ComentarioResultadoClaveMock from './ComentarioResultadoClaveMock';
 import IComentarioResultadoClaveDataSource from './IComentarioResultadoClaveDataSource';
 
 export interface IComentariosResultadoClaveState {
@@ -14,12 +11,7 @@ export interface IComentariosResultadoClaveState {
 	reload: () => Promise<void>;
 }
 
-const getDatasource = (): IComentarioResultadoClaveDataSource => {
-	const datasource = new ComentarioResultadoClaveDataSource();
-	return Environment.type === EnvironmentType.SharePoint && !stringIsNullOrEmpty(datasource.listTitle)
-		? datasource
-		: new ComentarioResultadoClaveMock();
-};
+const getDatasource = (): IComentarioResultadoClaveDataSource => new ComentarioResultadoClaveDataSource();
 
 function useComentariosResultadoClave(resultadoClaveId: number | undefined): IComentariosResultadoClaveState {
 	const [items, setItems] = useState<ComentarioResultadoClave[]>([]);

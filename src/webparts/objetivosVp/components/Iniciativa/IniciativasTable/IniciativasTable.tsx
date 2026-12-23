@@ -9,10 +9,11 @@ import { Iniciativa, Objetivo, ResultadoClave } from '../../../../../core/entiti
 import { Utils } from '../../../../../core/utils';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import AvanceText from '../../shared/AvanceText/AvanceText';
+import NivelCumplimientoChip from '../../shared/NivelCumplimientoChip/NivelCumplimientoChip';
 import { ICON_BUTTON_STYLE } from '../../shared/iconButtonStyle';
 import { isVpRrii } from '../../Objetivo/objetivoUtils';
 import { formatAccountable, formatIniciativaId, formatObjetivoLabel, formatPeso, getEstadoIniciativaChipColor, getPesosIniciativa } from '../iniciativaUtils';
-import { getAvanceIniciativa } from '../resultadoClaveUtils';
+import { getAvanceIniciativa, getNivelIniciativa, getNivelIniciativaProyectado } from '../resultadoClaveUtils';
 import styles from './IniciativasTable.module.scss';
 
 export interface IIniciativasTableProps {
@@ -40,6 +41,7 @@ type IniciativaRow = {
 const ID_WIDTH = 70;
 const WEIGHT_WIDTH = 70;
 const PROGRESS_WIDTH = 90;
+const NIVEL_WIDTH = 128;
 const STATUS_WIDTH = 104;
 const ACTIONS_WIDTH = 48;
 const ACTION_BUTTON_STYLE: CSSProperties = { ...ICON_BUTTON_STYLE, width: 24, minWidth: 24, padding: 0 };
@@ -64,9 +66,22 @@ const IniciativasTable: React.FC<IIniciativasTableProps> = ({ iniciativas, resul
 	const isRrii = (iniciativa: Iniciativa): boolean =>
 		isVpRrii((variant === 'bandeja' ? findObjetivo(iniciativa) : objetivo)?.VP?.Title);
 
+	const resultadosDe = (iniciativa: Iniciativa): ResultadoClave[] =>
+		resultados.filter((resultado) => resultado.Iniciativa?.Id === iniciativa.Id);
+
 	const renderAvance = (row: IniciativaRow): React.ReactNode =>
 		isRrii(row.iniciativa)
-			? <AvanceText value={getAvanceIniciativa(resultados.filter((resultado) => resultado.Iniciativa?.Id === row.iniciativa.Id))} />
+			? <AvanceText value={getAvanceIniciativa(resultadosDe(row.iniciativa))} />
+			: strings.AvanceNotApplicable;
+
+	const renderNivelActual = (row: IniciativaRow): React.ReactNode =>
+		isRrii(row.iniciativa)
+			? <NivelCumplimientoChip estado={getNivelIniciativa(resultadosDe(row.iniciativa))} />
+			: strings.AvanceNotApplicable;
+
+	const renderNivelProyectado = (row: IniciativaRow): React.ReactNode =>
+		isRrii(row.iniciativa)
+			? <NivelCumplimientoChip estado={getNivelIniciativaProyectado(resultadosDe(row.iniciativa))} />
 			: strings.AvanceNotApplicable;
 
 	const pesoText = (iniciativa: Iniciativa): string => {
@@ -109,6 +124,8 @@ const IniciativasTable: React.FC<IIniciativasTableProps> = ({ iniciativas, resul
 	const objectiveColumn: ITableColumn<IniciativaRow> = { key: 'objetivo', header: canViewPesos ? strings.ObjetivoColumnNameWeight : strings.ObjetivoColumnName };
 	const accountableColumn: ITableColumn<IniciativaRow> = { key: 'accountable', header: strings.IniciativaAccountable };
 	const progressColumn: ITableColumn<IniciativaRow> = { key: 'avance', header: strings.ObjetivoColumnProgress, width: PROGRESS_WIDTH, render: (_value, row) => renderAvance(row) };
+	const currentResultColumn: ITableColumn<IniciativaRow> = { key: 'resultadoActual', header: strings.ObjetivoColumnCurrentResult, width: NIVEL_WIDTH, render: (_value, row) => renderNivelActual(row) };
+	const projectedColumn: ITableColumn<IniciativaRow> = { key: 'proyectado', header: strings.ObjetivoColumnProjected, width: NIVEL_WIDTH, render: (_value, row) => renderNivelProyectado(row) };
 	const weightColumn: ITableColumn<IniciativaRow> = { key: 'peso', header: strings.ObjetivoColumnWeight, width: WEIGHT_WIDTH };
 	const statusColumn: ITableColumn<IniciativaRow> = { key: 'estado', header: strings.ObjetivoColumnStatus, width: STATUS_WIDTH, render: (_value, row) => renderEstado(row) };
 	const actionsColumn: ITableColumn<IniciativaRow> = { key: 'acciones', header: strings.ObjetivoColumnView, width: ACTIONS_WIDTH, render: (_value, row) => renderActions(row) };
@@ -117,8 +134,8 @@ const IniciativasTable: React.FC<IIniciativasTableProps> = ({ iniciativas, resul
 	const columns: ITableColumn<IniciativaRow>[] = variant === 'bandeja'
 		? [idColumn, nameColumn, objectiveColumn, accountableColumn, progressColumn, statusColumn, actionsColumn]
 		: showWeight
-			? [idColumn, nameColumn, accountableColumn, progressColumn, weightColumn, statusColumn, actionsColumn]
-			: [idColumn, nameColumn, accountableColumn, progressColumn, statusColumn, actionsColumn];
+			? [idColumn, nameColumn, accountableColumn, progressColumn, currentResultColumn, projectedColumn, weightColumn, statusColumn, actionsColumn]
+			: [idColumn, nameColumn, accountableColumn, progressColumn, currentResultColumn, projectedColumn, statusColumn, actionsColumn];
 
 	return <Table<IniciativaRow> columns={columns} rows={rows} getRowKey={(row) => row.id} emptyText={emptyText} />;
 };

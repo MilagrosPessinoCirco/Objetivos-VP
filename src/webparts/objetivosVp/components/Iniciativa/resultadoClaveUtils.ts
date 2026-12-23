@@ -19,7 +19,7 @@ const ID_MIN_DIGITS = 2;
 
 export const RESULTADO_CLAVE_MAX_LENGTH = { nombre: 100, unidad: 20, fuente: 100, evidencia: 255, comentario: 500 };
 
-export enum EstadoResultadoClave { SinDato, NoCumple, Minimo, Meta, Maximo }
+export enum EstadoResultadoClave { SinDato, NoCumple, Minimo, Meta, Maximo, SinResultadoClave }
 
 export type AvanceColor = 'rojo' | 'amarillo' | 'verde';
 
@@ -80,6 +80,8 @@ export const getEstadoResultadoClaveLabel = (estado: EstadoResultadoClave): stri
 			return strings.ResultadoClaveStatusGoal;
 		case EstadoResultadoClave.Maximo:
 			return strings.ResultadoClaveStatusMaximum;
+		case EstadoResultadoClave.SinResultadoClave:
+			return strings.ResultadoClaveStatusNoKeyResult;
 		default:
 			return strings.ResultadoClaveStatusNoData;
 	}
@@ -137,13 +139,16 @@ const getAvanceIniciativaPorValor = (resultados: ResultadoClave[], getValor: Val
 	return normalizeAvance(suma / resultados.length);
 };
 
+const getIniciativasVigentes = (objetivoId: number | undefined, iniciativas: Iniciativa[]): Iniciativa[] =>
+	iniciativas.filter((iniciativa) => iniciativa.Objetivo?.Id === objetivoId && iniciativa.Estado !== EstadoIniciativa.Cancelada);
+
 const getAvanceObjetivoPorValor = (
 	objetivoId: number | undefined,
 	iniciativas: Iniciativa[],
 	resultados: ResultadoClave[],
 	getValor: ValorResultadoClave
 ): number => {
-	const vigentes = iniciativas.filter((iniciativa) => iniciativa.Objetivo?.Id === objetivoId && iniciativa.Estado !== EstadoIniciativa.Cancelada);
+	const vigentes = getIniciativasVigentes(objetivoId, iniciativas);
 	if (vigentes.length === 0) {
 		return 0;
 	}
@@ -165,6 +170,53 @@ export const getAvanceObjetivo = (objetivoId: number | undefined, iniciativas: I
 
 export const getAvanceObjetivoProyectado = (objetivoId: number | undefined, iniciativas: Iniciativa[], resultados: ResultadoClave[]): number =>
 	getAvanceObjetivoPorValor(objetivoId, iniciativas, resultados, getValorProyectado);
+
+const tieneValor = (resultado: ResultadoClave, getValor: ValorResultadoClave): boolean => {
+	const valor = getValor(resultado);
+	return valor !== undefined && valor !== null;
+};
+
+const getNivelPorAvance = (avance: number): EstadoResultadoClave => {
+	const valor = normalizeAvance(avance);
+	if (valor < AVANCE_UMBRAL_AMARILLO) {
+		return EstadoResultadoClave.NoCumple;
+	}
+	if (valor < AVANCE_UMBRAL_VERDE) {
+		return EstadoResultadoClave.Minimo;
+	}
+	return valor < FULL_PERCENT ? EstadoResultadoClave.Meta : EstadoResultadoClave.Maximo;
+};
+
+const getNivelIniciativaPorValor = (resultados: ResultadoClave[], getValor: ValorResultadoClave): EstadoResultadoClave =>
+	resultados.some((resultado) => tieneValor(resultado, getValor))
+		? getNivelPorAvance(getAvanceIniciativaPorValor(resultados, getValor))
+		: EstadoResultadoClave.SinResultadoClave;
+
+const getNivelObjetivoPorValor = (
+	objetivoId: number | undefined,
+	iniciativas: Iniciativa[],
+	resultados: ResultadoClave[],
+	getValor: ValorResultadoClave
+): EstadoResultadoClave => {
+	const vigentes = getIniciativasVigentes(objetivoId, iniciativas);
+	const conValor = resultados.some((resultado) =>
+		vigentes.some((iniciativa) => iniciativa.Id === resultado.Iniciativa?.Id) && tieneValor(resultado, getValor));
+	return conValor
+		? getNivelPorAvance(getAvanceObjetivoPorValor(objetivoId, iniciativas, resultados, getValor))
+		: EstadoResultadoClave.SinResultadoClave;
+};
+
+export const getNivelIniciativa = (resultados: ResultadoClave[]): EstadoResultadoClave =>
+	getNivelIniciativaPorValor(resultados, getValorActual);
+
+export const getNivelIniciativaProyectado = (resultados: ResultadoClave[]): EstadoResultadoClave =>
+	getNivelIniciativaPorValor(resultados, getValorProyectado);
+
+export const getNivelObjetivo = (objetivoId: number | undefined, iniciativas: Iniciativa[], resultados: ResultadoClave[]): EstadoResultadoClave =>
+	getNivelObjetivoPorValor(objetivoId, iniciativas, resultados, getValorActual);
+
+export const getNivelObjetivoProyectado = (objetivoId: number | undefined, iniciativas: Iniciativa[], resultados: ResultadoClave[]): EstadoResultadoClave =>
+	getNivelObjetivoPorValor(objetivoId, iniciativas, resultados, getValorProyectado);
 
 export const getAvanceColor = (avance: number): AvanceColor => {
 	const valor = normalizeAvance(avance);

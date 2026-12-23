@@ -88,7 +88,6 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		tarea ? (tarea.Responsable ? [toPersonOption(tarea.Responsable)] : []) : currentUser ? [toPersonOption(currentUser)] : []
 	);
 	const [descripcion, setDescripcion] = React.useState<string>(tarea?.Descripcion ?? '');
-	const [queHabilita, setQueHabilita] = React.useState<string>(tarea?.QueHabilita ?? '');
 	const [areaIds, setAreaIds] = React.useState<string[]>((tarea?.Area ?? []).map((area) => String(area.Id)));
 	const [prioridad, setPrioridad] = React.useState<string>(tarea?.Prioridad ?? NO_PRIORITY_KEY);
 	const [requiereInversion, setRequiereInversion] = React.useState<string>(tarea?.RequiereInversion === true ? INVERSION_SI_KEY : INVERSION_NO_KEY);
@@ -182,7 +181,6 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 			: getLengthIssue(nombre.trim(), TAREA_MAX_LENGTH.nombre, strings.TareaNameTooLong),
 		responsable: responsable.length === 0 ? strings.RequiredField : undefined,
 		descripcion: descripcion.trim() === '' ? strings.RequiredField : undefined,
-		queHabilita: queHabilita.trim() === '' ? strings.RequiredField : undefined,
 		areas: areaIds.length === 0 ? strings.RequiredField : undefined,
 		fechaInicio: fechasIssues.inicio,
 		fechaCompromiso: fechasIssues.compromiso,
@@ -239,7 +237,6 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 		const toSave = new Tarea();
 		toSave.Nombre = nombre.trim();
 		toSave.Descripcion = descripcion.trim();
-		toSave.QueHabilita = queHabilita.trim();
 		toSave.Responsable = [...personas, ...(tarea?.Responsable ? [tarea.Responsable] : [])]
 			.filter((persona) => String(persona.Id) === responsable[0]?.key)[0];
 		toSave.Area = areaIds
@@ -367,15 +364,6 @@ export const TareaFormBody: React.FC<ITareaFormBodyProps> = ({
 						className={invalid(issues.descripcion, styles.multiline)}
 						errorMessage={shown(issues.descripcion)}
 						onChange={(event) => setDescripcion(event.target.value)}
-					/>
-					<Multiline
-						label={strings.TareaEnables}
-						required
-						placeholder={strings.TareaEnablesPlaceholder}
-						value={queHabilita}
-						className={invalid(issues.queHabilita, styles.multiline)}
-						errorMessage={shown(issues.queHabilita)}
-						onChange={(event) => setQueHabilita(event.target.value)}
 					/>
 					<Dropdown
 						label={strings.IniciativaAreas}

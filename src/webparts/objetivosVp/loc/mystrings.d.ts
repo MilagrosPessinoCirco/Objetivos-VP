@@ -104,6 +104,8 @@ declare interface IObjetivosVpWebPartStrings {
 	ObjetivoColumnVpWeight: string;
 	ObjetivoColumnStatus: string;
 	ObjetivoColumnProgress: string;
+	ObjetivoColumnCurrentResult: string;
+	ObjetivoColumnProjected: string;
 	ObjetivoColumnView: string;
 	ObjetivoViewTooltip: string;
 	ObjetivoViewAriaLabel: string;
@@ -268,6 +270,7 @@ declare interface IObjetivosVpWebPartStrings {
 	ResultadoClaveStatusMinimum: string;
 	ResultadoClaveStatusGoal: string;
 	ResultadoClaveStatusMaximum: string;
+	ResultadoClaveStatusNoKeyResult: string;
 	ResultadoClaveTrackTooltip: string;
 	ResultadoClaveTrackPanelTitle: string;
 	ResultadoClaveTrackUnitType: string;
@@ -331,8 +334,6 @@ declare interface IObjetivosVpWebPartStrings {
 	TareaFormName: string;
 	TareaFormNamePlaceholder: string;
 	TareaFormDescriptionPlaceholder: string;
-	TareaEnables: string;
-	TareaEnablesPlaceholder: string;
 	TareaIniciativaPlaceholder: string;
 	TareaObjetivoPlaceholder: string;
 	TareaAreasPlaceholder: string;
