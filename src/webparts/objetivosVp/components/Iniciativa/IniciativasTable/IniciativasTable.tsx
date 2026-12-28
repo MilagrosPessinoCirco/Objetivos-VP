@@ -72,17 +72,17 @@ const IniciativasTable: React.FC<IIniciativasTableProps> = ({ iniciativas, resul
 	const renderAvance = (row: IniciativaRow): React.ReactNode =>
 		isRrii(row.iniciativa)
 			? <AvanceText value={getAvanceIniciativa(resultadosDe(row.iniciativa))} />
-			: strings.AvanceNotApplicable;
+			: strings.ObjetivoNoValue;
 
 	const renderNivelActual = (row: IniciativaRow): React.ReactNode =>
 		isRrii(row.iniciativa)
 			? <NivelCumplimientoChip estado={getNivelIniciativa(resultadosDe(row.iniciativa))} />
-			: strings.AvanceNotApplicable;
+			: strings.ObjetivoNoValue;
 
 	const renderNivelProyectado = (row: IniciativaRow): React.ReactNode =>
 		isRrii(row.iniciativa)
 			? <NivelCumplimientoChip estado={getNivelIniciativaProyectado(resultadosDe(row.iniciativa))} />
-			: strings.AvanceNotApplicable;
+			: strings.ObjetivoNoValue;
 
 	const pesoText = (iniciativa: Iniciativa): string => {
 		const enObjetivo = getPesosIniciativa(iniciativa, iniciativas, objetivo).enObjetivo;

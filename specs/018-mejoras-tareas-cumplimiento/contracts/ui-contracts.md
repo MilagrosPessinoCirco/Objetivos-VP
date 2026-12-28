@@ -28,7 +28,7 @@ Dibuja `Chip` (`core/ui/patterns`) con `size="small"`, `clickable={false}`, `col
 | `todos` | ID, Objetivo, VP, Palanca, Departamento, Gerencia, Peso, Avance, **Resultado actual**, **Proyectado**, Estado, Ver |
 | `otrasVp` | Sin cambios |
 
-Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "No aplica". Ancho fijo 128.
+Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "—". Ancho fijo 128.
 
 ## Columnas de `IniciativasTable`
 
@@ -38,7 +38,7 @@ Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "No aplic
 | `objetivo` sin peso | ID, Iniciativa, Accountable, Avance, **Resultado actual**, **Proyectado**, Estado, Ver |
 | `bandeja` | Sin cambios |
 
-Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "No aplica". Ancho fijo 128.
+Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "—". Ancho fijo 128.
 
 ## Textos (`loc/en-us.js`, `mystrings.d.ts`)
 

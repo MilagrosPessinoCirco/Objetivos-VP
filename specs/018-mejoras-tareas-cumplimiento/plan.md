@@ -46,7 +46,7 @@ Enfoque técnico:
 | H3 | `EstadoResultadoClave { SinDato, NoCumple, Minimo, Meta, Maximo }` con `getEstadoResultadoClaveLabel` y `getEstadoResultadoClaveChip`; el `default` del chip es `neutral`. | **Confirmado** | Se agrega `SinResultadoClave` al final del enum, con su texto; el chip neutro sale del `default` (D1). |
 | H4 | Un avance de iniciativa sin resultados clave, o con resultados clave sin valor, da 0; igual que uno con valores por debajo del mínimo. | **Confirmado** (`getAvanceIniciativaPorValor`, `getAportePorValor`) | "Sin Resultado Clave" no puede salir del porcentaje: se detecta aparte, mirando si algún resultado clave tiene valor (D3). |
 | H5 | `ValorProyectado` se inicializa con la Meta al crear el resultado clave (`IniciativaFormPanel.tsx:40`). | **Confirmado** | En la práctica "Proyectado" casi siempre tiene valor; "Sin Resultado Clave" en Proyectado aparece cuando no hay resultados clave o se vació el proyectado. |
-| H6 | `ObjetivosTable` arma las columnas por variante; `renderAvance` usa `isVpRrii` y muestra `strings.AvanceNotApplicable`. `IniciativasTable` hace lo mismo con `isRrii`. | **Confirmado** | Las columnas nuevas siguen el mismo patrón (D4). |
+| H6 | `ObjetivosTable` arma las columnas por variante; `renderAvance` usa `isVpRrii` y muestra `strings.ObjetivoNoValue`. `IniciativasTable` hace lo mismo con `isRrii`. | **Confirmado** | Las columnas nuevas siguen el mismo patrón (D4). |
 | H7 | `AvanceText` muestra el avance redondeado a entero (`formatAvance`), mientras que el nivel se calcula con el valor exacto. | **Confirmado** | Caso raro: un avance de 79,6 se ve "80 %" con nivel "Mínimo". Ver P1. |
 | H8 | `QueHabilita` está en `Tarea.ts` (mapItem, toListItem, propiedad), `TareaDataSource.ts` (select), `TareaForm.tsx` (estado, validación obligatoria, guardado, campo), `TareaFormPanel.tsx`, `TareaInfo.tsx`; claves `TareaEnables` y `TareaEnablesPlaceholder` en `en-us.js` y `mystrings.d.ts`; textos en `manualContent.ts` (2), `manual/src/manual.html` y el HTML generado; `tools/playwright/edit-data.mjs` (campo `habilita`) y `edit-data.json` (3 filas). | **Confirmado** (búsqueda) | Todos entran en US4 (D6). `validarHabilitacion` de `PresupuestoService` es otra cosa y no se toca. |
 | H9 | Las capturas del manual (`manual/src/...`) pueden mostrar el formulario y el detalle de la tarea con "¿Qué habilita?". | **A verificar** | Recaptura a cargo del usuario con `tools/playwright` (V2): requiere sesión en el tenant. |
@@ -81,7 +81,7 @@ Enfoque técnico:
 |---|---|---|
 | Columnas "Resultado actual" y "Proyectado" | `Table` (`ITableColumn` con `render`) | Ancho fijo `NIVEL_WIDTH = 128` en cada tabla (alcanza para "Sin Resultado Clave" en chip `small`); se verifica en el quickstart (Q6). |
 | Nivel (No cumple, Mínimo, Meta, Máximo, Sin Resultado Clave) | `Chip` `size="small"` `clickable={false}`, vía `NivelCumplimientoChip` | `color` y `style` de `getEstadoResultadoClaveChip`; `label` de `getEstadoResultadoClaveLabel`. Meta conserva el amarillo de la 017. |
-| "No aplica" | Texto plano | Igual que la columna Avance (`strings.AvanceNotApplicable`). |
+| "—" | Texto plano | Igual que la columna Avance (`strings.ObjetivoNoValue`). |
 | Formulario y detalle de la tarea sin "¿Qué habilita?" | Sin componentes nuevos | Se quita el `TextArea`/`Field` existente. |
 
 ### Elementos sin componente en el Design System
@@ -111,8 +111,8 @@ Ninguno. Sin íconos nuevos.
 
 **D4. Tablas (FR-001, FR-002, FR-005, FR-006, FR-008, FR-009, H6).**
 
-- `ObjetivosTable.tsx`: dos columnas nuevas (`resultadoActual`, `proyectado`) con `render` que, si `isVpRrii(row.objetivo.VP?.Title)`, devuelve `<NivelCumplimientoChip estado={getNivelObjetivo…} />`, y si no, `strings.AvanceNotApplicable`. Se insertan después de `progressColumn` en las variantes `palanca`, `delVp` y `todos`; `otrasVp` no cambia.
-- `IniciativasTable.tsx`: las mismas dos columnas, después de `progressColumn`, solo cuando `variant === 'objetivo'` (en las dos ramas, con y sin peso). Usan `isRrii(row.iniciativa)` para "No aplica". `bandeja` no cambia.
+- `ObjetivosTable.tsx`: dos columnas nuevas (`resultadoActual`, `proyectado`) con `render` que, si `isVpRrii(row.objetivo.VP?.Title)`, devuelve `<NivelCumplimientoChip estado={getNivelObjetivo…} />`, y si no, `strings.ObjetivoNoValue`. Se insertan después de `progressColumn` en las variantes `palanca`, `delVp` y `todos`; `otrasVp` no cambia.
+- `IniciativasTable.tsx`: las mismas dos columnas, después de `progressColumn`, solo cuando `variant === 'objetivo'` (en las dos ramas, con y sin peso). Usan `isRrii(row.iniciativa)` para "—". `bandeja` no cambia.
 - Encabezados: claves nuevas `ObjetivoColumnCurrentResult` = "Resultado actual" y `ObjetivoColumnProjected` = "Proyectado" (no se reutiliza `ResultadoClaveColumnProjected` = "Proyectado" de la tabla de resultados clave porque es otro concepto: el valor proyectado de un resultado clave, no un nivel).
 - `NivelCumplimientoChip` (nuevo, `components/shared/NivelCumplimientoChip/NivelCumplimientoChip.tsx`): props `{ estado: EstadoResultadoClave }`; dibuja `Chip` con `getEstadoResultadoClaveChip` y `getEstadoResultadoClaveLabel`. Sin estilos propios (no lleva `.module.scss`).
 

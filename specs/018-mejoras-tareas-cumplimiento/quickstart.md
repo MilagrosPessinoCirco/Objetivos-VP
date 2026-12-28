@@ -15,8 +15,8 @@ Abrir la galería de palancas → "Todos los objetivos". Para un objetivo de la 
 **Q2 · Proyectado (US1)**
 En una iniciativa del objetivo, cambiar el valor proyectado de un resultado clave y comprobar que "Proyectado" cambia sin tocar "Resultado actual".
 
-**Q3 · Sin Resultado Clave y No aplica (US1)**
-Objetivo sin iniciativas vigentes → las dos columnas muestran "Sin Resultado Clave" (chip neutro). Objetivo de otra VP en "Todos los objetivos" → "No aplica" en las dos. "Objetivos de otras VP" → sin columnas nuevas. Comprobar también "Objetivos de la VP RRII", la tabla desplegada en una palanca y el detalle de la palanca.
+**Q3 · Sin Resultado Clave y "—" (US1)**
+Objetivo sin iniciativas vigentes → las dos columnas muestran "Sin Resultado Clave" (chip neutro). Objetivo de otra VP en "Todos los objetivos" → "—" en las dos. "Objetivos de otras VP" → sin columnas nuevas. Comprobar también "Objetivos de la VP RRII", la tabla desplegada en una palanca y el detalle de la palanca.
 
 **Q4 · Detalle del objetivo (US2)**
 Abrir un objetivo de la VP RRII: la tabla de iniciativas muestra "Resultado actual" y "Proyectado" después de Avance (con y sin la columna Peso, según el rol). Una iniciativa sin resultados clave → "Sin Resultado Clave". La bandeja de iniciativas no tiene las columnas.

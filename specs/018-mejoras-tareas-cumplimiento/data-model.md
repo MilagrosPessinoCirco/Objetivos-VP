@@ -34,7 +34,7 @@ Sin listas ni columnas nuevas. Los niveles de cumplimiento son datos derivados e
 - Actual: si ningún resultado clave de las iniciativas vigentes tiene `ValorActual` (incluye "sin iniciativas vigentes") → `SinResultadoClave`; si no → nivel de `getAvanceObjetivo(...)`.
 - Proyectado: ídem con `ValorProyectado` y `getAvanceObjetivoProyectado(...)`.
 
-**Objetivo de otra VP** (`!isVpRrii`): no se calcula; la celda muestra "No aplica".
+**Objetivo de otra VP** (`!isVpRrii`): no se calcula; la celda muestra "—".
 
 ## Tarea (`src/core/entities/Tarea.ts`)
 

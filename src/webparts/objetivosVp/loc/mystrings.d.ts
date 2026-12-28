@@ -296,7 +296,6 @@ declare interface IObjetivosVpWebPartStrings {
 	ObjetivoConfirmEdit: string;
 	ObjetivoConfirmEditTitle: string;
 	FiltersAllFeminine: string;
-	AvanceNotApplicable: string;
 	UbicacionTitulo: string;
 	UbicacionSubtitulo: string;
 	UbicacionNivelPalanca: string;

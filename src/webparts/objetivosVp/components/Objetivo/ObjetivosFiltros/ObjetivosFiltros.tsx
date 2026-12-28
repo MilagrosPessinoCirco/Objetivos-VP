@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { Departamento, Gerencia, Palanca } from '../../../../../core/entities';
+import { Departamento, Gerencia, Palanca, Vicepresidencia } from '../../../../../core/entities';
 import { Estado } from '../../../../../core/utils/Constants';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import FiltrosPanel, { IFiltroField, IFiltroOption } from '../../shared/FiltrosPanel/FiltrosPanel';
@@ -8,6 +8,7 @@ import { IObjetivosFiltros } from '../objetivoFiltros';
 
 export interface IObjetivosFiltrosProps {
 	filtros: IObjetivosFiltros;
+	vps: Vicepresidencia[];
 	palancas: Palanca[];
 	departamentos: Departamento[];
 	gerencias: Gerencia[];
@@ -25,8 +26,9 @@ const withAll = (allText: string, options: IFiltroOption[]): IFiltroOption[] => 
 
 const toOption = (item: { Id?: number; Nombre?: string }): IFiltroOption => ({ key: String(item.Id), text: item.Nombre ?? '' });
 
-const ObjetivosFiltros: React.FC<IObjetivosFiltrosProps> = ({ filtros, palancas, departamentos, gerencias, anios, onApply, onClear, onClose }) => {
+const ObjetivosFiltros: React.FC<IObjetivosFiltrosProps> = ({ filtros, vps, palancas, departamentos, gerencias, anios, onApply, onClear, onClose }) => {
 	const fields = (borrador: IObjetivosFiltros): Array<IFiltroField<IObjetivosFiltros>> => [
+		{ key: 'vpId', label: strings.ObjetivoFieldVp, options: withAll(strings.FiltersAllFeminine, vps.slice().sort(byNombre).map(toOption)) },
 		{ key: 'palancaId', label: strings.PalancaColumnName, options: withAll(strings.FiltersAllFeminine, palancas.slice().sort(byNombre).map(toOption)) },
 		{ key: 'departamentoId', label: strings.ObjetivoFieldDepartment, options: withAll(strings.FiltersAllFeminine, departamentos.slice().sort(byNombre).map(toOption)) },
 		{

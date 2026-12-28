@@ -2,6 +2,7 @@ import { Objetivo } from '../../../../core/entities';
 import { Duracion } from '../../../../core/utils/Constants';
 
 export interface IObjetivosFiltros {
+	vpId: string;
 	palancaId: string;
 	departamentoId: string;
 	gerenciaId: string;
@@ -9,7 +10,7 @@ export interface IObjetivosFiltros {
 	anio: string;
 }
 
-export const EMPTY_OBJETIVOS_FILTROS: IObjetivosFiltros = { palancaId: '', departamentoId: '', gerenciaId: '', estado: '', anio: '' };
+export const EMPTY_OBJETIVOS_FILTROS: IObjetivosFiltros = { vpId: '', palancaId: '', departamentoId: '', gerenciaId: '', estado: '', anio: '' };
 
 const matchesId = (id: number | undefined, selected: string): boolean => selected === '' || (id !== undefined && String(id) === selected);
 
@@ -29,6 +30,7 @@ const matchesAnio = (objetivo: Objetivo, anio: string): boolean => {
 };
 
 export const matchesObjetivoFiltros = (objetivo: Objetivo, filtros: IObjetivosFiltros): boolean =>
+	matchesId(objetivo.VP?.Id, filtros.vpId) &&
 	matchesId(objetivo.Palanca?.Id, filtros.palancaId) &&
 	matchesId(objetivo.Departamento?.Id, filtros.departamentoId) &&
 	matchesId(objetivo.Gerencia?.Id, filtros.gerenciaId) &&
@@ -36,7 +38,7 @@ export const matchesObjetivoFiltros = (objetivo: Objetivo, filtros: IObjetivosFi
 	matchesAnio(objetivo, filtros.anio);
 
 export const hasObjetivoFilter = (filtros: IObjetivosFiltros): boolean =>
-	filtros.departamentoId !== '' || filtros.gerenciaId !== '' || filtros.estado !== '' || filtros.anio !== '';
+	filtros.vpId !== '' || filtros.departamentoId !== '' || filtros.gerenciaId !== '' || filtros.estado !== '' || filtros.anio !== '';
 
 export const getAniosObjetivos = (objetivos: Objetivo[]): number[] => {
 	let min: number | undefined;

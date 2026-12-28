@@ -245,6 +245,7 @@ const Palancas: React.FC<IPalancasProps> = ({ canManage, canCreateObjetivo, filt
 					<ObjetivosFiltros
 						filtros={filtros}
 						palancas={state.items.filter((palanca) => palanca.Activa === true)}
+						vps={names.vps}
 						departamentos={names.departamentos}
 						gerencias={names.gerencias}
 						anios={getAniosObjetivos(objetivos)}

@@ -90,17 +90,17 @@ const ObjetivosTable: React.FC<IObjetivosTableProps> = ({ objetivos, iniciativas
 	const renderAvance = (row: ObjetivoRow): React.ReactNode =>
 		isVpRrii(row.objetivo.VP?.Title)
 			? <AvanceText value={getAvanceObjetivo(row.objetivo.Id, iniciativas, resultados)} />
-			: strings.AvanceNotApplicable;
+			: strings.ObjetivoNoValue;
 
 	const renderNivelActual = (row: ObjetivoRow): React.ReactNode =>
 		isVpRrii(row.objetivo.VP?.Title)
 			? <NivelCumplimientoChip estado={getNivelObjetivo(row.objetivo.Id, iniciativas, resultados)} />
-			: strings.AvanceNotApplicable;
+			: strings.ObjetivoNoValue;
 
 	const renderNivelProyectado = (row: ObjetivoRow): React.ReactNode =>
 		isVpRrii(row.objetivo.VP?.Title)
 			? <NivelCumplimientoChip estado={getNivelObjetivoProyectado(row.objetivo.Id, iniciativas, resultados)} />
-			: strings.AvanceNotApplicable;
+			: strings.ObjetivoNoValue;
 
 	const idColumn: ITableColumn<ObjetivoRow> = { key: 'id', header: strings.ObjetivoColumnId, width: fixedWidths ? ID_WIDTH : undefined };
 	const nameColumn: ITableColumn<ObjetivoRow> = { key: 'nombre', header: strings.ObjetivoColumnName };

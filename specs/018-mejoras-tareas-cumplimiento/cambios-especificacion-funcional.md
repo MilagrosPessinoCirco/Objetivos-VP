@@ -1,6 +1,6 @@
 # Cambios propuestos a docs/especificacion-funcional.md (v1.13 → v1.14)
 
-**Propuesta, sin aplicar.** No se modifica `docs/` hasta que el responsable la apruebe. Refleja los cambios de la feature 018 (`specs/018-mejoras-tareas-cumplimiento/spec.md`): columnas de nivel de cumplimiento "Resultado actual" y "Proyectado" en las tablas de objetivos y en la tabla de iniciativas del objetivo, tope de 20 tareas por iniciativa y eliminación del campo "¿Qué habilita?" de la tarea.
+**Propuesta, sin aplicar.** No se modifica `docs/` hasta que el responsable la apruebe. Refleja los cambios de la feature 018 (`specs/018-mejoras-tareas-cumplimiento/spec.md`): columnas de nivel de cumplimiento "Resultado actual" y "Proyectado" en las tablas de objetivos y en la tabla de iniciativas del objetivo, tope de 20 tareas por iniciativa, eliminación del campo "¿Qué habilita?" de la tarea, filtro VP en la vista de palancas y objetivos y "—" en lugar de "No aplica" para otras VP.
 
 ## Encabezado
 
@@ -11,11 +11,17 @@
 
 Reemplazar el criterio de "Todos los objetivos" por:
 
-> Todos los objetivos reúne en una grilla los de la VP RRII y los de otras VP, con ID, Objetivo, VP, Palanca, Departamento, Gerencia, Peso (en el departamento), Avance, Resultado actual, Proyectado, Estado y Ver. Para un objetivo de otra VP, Palanca y Peso muestran "—", y Avance, Resultado actual y Proyectado muestran "No aplica". Las grillas de objetivos se paginan de a 10.
+> Todos los objetivos reúne en una grilla los de la VP RRII y los de otras VP, con ID, Objetivo, VP, Palanca, Departamento, Gerencia, Peso (en el departamento), Avance, Resultado actual, Proyectado, Estado y Ver. Para un objetivo de otra VP, Palanca, Peso, Avance, Resultado actual y Proyectado muestran "—". Las grillas de objetivos se paginan de a 10.
 
 Agregar el criterio:
 
 > - Las grillas de objetivos de las solapas Objetivos de la VP RRII y Todos los objetivos, la grilla de objetivos de cada palanca y la del detalle de la palanca muestran, a continuación de Avance, el nivel de cumplimiento del objetivo con el valor actual (Resultado actual) y con el proyectado (Proyectado), según C-09. La solapa Objetivos de otras VP no los muestra.
+
+En el criterio del botón Filtros (línea 163):
+
+- `abre un panel con Palanca, Departamento, Gerencia, Estado y Año` → `abre un panel con VP, Palanca, Departamento, Gerencia, Estado y Año`
+
+El resto del criterio no cambia: VP es uno de "los demás" filtros, que en Todas las palancas limitan los objetivos de cada una.
 
 ## RF-05 · Vista de objetivo (línea 223)
 
@@ -25,7 +31,7 @@ En la descripción, reemplazar "y la lista de iniciativas con su responsable, es
 
 Reemplazar el criterio "Un objetivo de otra VP muestra sus iniciativas, sin avance ni pesos." por:
 
-> - Un objetivo de otra VP muestra sus iniciativas sin pesos; Avance, Resultado actual y Proyectado muestran "No aplica".
+> - Un objetivo de otra VP muestra sus iniciativas sin pesos; Avance, Resultado actual y Proyectado muestran "—".
 
 ## RF-12 · Alta de tarea
 
