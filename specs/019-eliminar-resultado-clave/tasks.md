@@ -79,7 +79,7 @@ Rutas cortas: `API` = `src/core/api`; `INI` = `src/webparts/objetivosVp/componen
   - Body: prop `getSaved?: (key: number, id?: number) => ResultadoClave | undefined`. Pasar al bloque `drafts.map((draft) => ({ ...draft, id: draft.id ?? getSaved?.(draft.key)?.Id }))`; el nombre de la confirmación es `getSaved?.(draft.key, draft.id)?.Nombre`, con el valor de T010 como respaldo.
   - Panel: `getSaved` devuelve `resultadosCreados.current[key]`, o el elemento con ese `id` de `vigentes.current ?? masters.resultadosClave`.
 - [X] T015 [US2] En `IniciativaForm.tsx`, reemplazar `deleteFailed` por `deleteError?: 'falla' | 'minimo'` y mostrar `strings.ResultadoClaveMinimo` cuando `isResultadoClaveMinimoError(error)` (depende de T014).
-- [ ] T016 [US2] Verificar en el navegador (riesgo R1) que el tooltip aparece sobre el botón deshabilitado (quickstart 5). **Si no aparece, detenerse y consultar**: no crear un componente ni modificar `src/core/ui`.
+- [X] T016 [US2] Verificar en el navegador (riesgo R1) que el tooltip aparece sobre el botón deshabilitado (quickstart 5). **Si no aparece, detenerse y consultar**: no crear un componente ni modificar `src/core/ui`.
 
 **Checkpoint**: ninguna iniciativa queda en cero con un solo usuario.
 
