@@ -12,7 +12,7 @@
 
 **Diseño de referencia**: el prototipo (`docs/Gestion-Objetivos-VP-RRII-prototipo_v5/index.html`) y lo ya implementado en las features 003, 004, 007 y 017. El prototipo no tiene las columnas nuevas: se agregan con el mismo aspecto que las columnas de estado existentes (chip) y con los textos y colores de los estados de resultados clave de la 017.
 
-**Modifica**: la 003 (tablas de objetivos), la 004 (tabla de iniciativas del detalle del objetivo), la 006 y la 008 (texto "—" en lugar de "No aplica" para otras VP), la 007 (tope de tareas y campo "¿Qué habilita?"), la 008 (filtro VP en el panel "Filtros" de palancas y objetivos; amplía sus FR-002 y FR-005) y el principio III de la constitución, ya enmendado a v0.5.0 (mocks). Todo lo que esta spec no cambia sigue rigiendo como lo definen esas features.
+**Modifica**: la 003 (tablas de objetivos), la sección "Información del objetivo" de su detalle, la 004 (tabla de iniciativas del detalle del objetivo y filtros de la bandeja de iniciativas), la 006 y la 008 (texto "—" en lugar de "No aplica" para otras VP), la 007 (tope de tareas, campo "¿Qué habilita?" y filtros de la bandeja de tareas), la 008 (filtro VP en el panel "Filtros" de palancas y objetivos; amplía sus FR-002 y FR-005) y el principio III de la constitución, ya enmendado a v0.5.0 (mocks). Todo lo que esta spec no cambia sigue rigiendo como lo definen esas features.
 
 ## Clarifications
 
@@ -25,6 +25,12 @@
 - Q: ¿Qué muestran Avance, "Resultado actual" y "Proyectado" para un objetivo de otra VP? → A: "—" en lugar de "No aplica", igual que Palanca y Peso. Reemplaza en ese punto a la 006 y la 008, también en la bandeja de iniciativas.
 - Q: ¿Se puede filtrar por VP en la vista de palancas y objetivos? → A: Sí, se agrega el filtro VP al panel "Filtros" (US6).
 
+### Session 2026-12-29
+
+- Q: ¿El detalle del objetivo muestra su propio nivel de cumplimiento? → A: Sí, en "Información del objetivo", con el mismo dato que las tablas de objetivos. Las etiquetas son "Resultado actual" y "Resultado proyectado"; la columna de las tablas sigue siendo "Proyectado".
+- Q: ¿El filtro VP está solo en palancas y objetivos? → A: No, también en las bandejas de iniciativas y de tareas. La VP es la del objetivo al que pertenecen.
+- Q: "Mínimo" y "Meta" se ven del mismo color. ¿Se corrige el chip del Design System? → A: Sí. "Meta" es amarillo, como ya lo definía la 006 (FR-027); se autoriza el cambio en `src/core/ui`.
+
 ## Qué cambia
 
 | # | Antes | Ahora (018) |
@@ -36,6 +42,9 @@
 | 5 | Cada entidad tiene una implementación de prueba (mock) que se usa fuera de SharePoint. | Las implementaciones de prueba de las entidades se eliminan; la aplicación siempre usa las listas reales. |
 | 6 | El panel "Filtros" de palancas y objetivos tiene Palanca, Departamento, Gerencia, Estado y Año. | Suma VP, como primer campo. |
 | 7 | Para otras VP, la columna Avance muestra "No aplica". | Muestra "—". |
+| 8 | "Información del objetivo" no muestra el nivel de cumplimiento. | Muestra "Resultado actual" y "Resultado proyectado". |
+| 9 | Los paneles "Filtros" de las bandejas de iniciativas y de tareas no tienen VP. | Suman VP, como primer campo. |
+| 10 | El chip "Meta" se ve naranja, igual que "Mínimo". | Se ve amarillo. |
 
 ## Modelo del nivel de cumplimiento
 
@@ -77,7 +86,7 @@ Aplica a: las pestañas "Todos los objetivos" y "Objetivos de la VP RRII", la ta
 
 ### User Story 2 - Ver el cumplimiento de las iniciativas en el detalle del objetivo (Priority: P1)
 
-Quien abre el detalle de un objetivo ve, en la tabla de iniciativas, las columnas "Resultado actual" y "Proyectado" al lado de Avance, con el nivel de cumplimiento de cada iniciativa.
+Quien abre el detalle de un objetivo ve, en la tabla de iniciativas, las columnas "Resultado actual" y "Proyectado" al lado de Avance, con el nivel de cumplimiento de cada iniciativa. En "Información del objetivo" ve además el nivel del propio objetivo, actual y proyectado.
 
 **Why this priority**: Es el punto 3 del mail. Completa la información del objetivo con el cumplimiento de cada iniciativa.
 
@@ -91,6 +100,8 @@ Quien abre el detalle de un objetivo ve, en la tabla de iniciativas, las columna
 4. **Given** una iniciativa con valores actuales pero sin ningún valor proyectado, **When** se observa su fila, **Then** "Resultado actual" muestra su nivel y "Proyectado" muestra "Sin Resultado Clave".
 5. **Given** el detalle de un objetivo de otra VP, **When** se observa la tabla de iniciativas, **Then** las dos columnas muestran "—", igual que Avance.
 6. **Given** la bandeja de iniciativas, **When** se observa la tabla, **Then** no aparecen las columnas nuevas.
+7. **Given** el detalle de un objetivo de la VP RRII, **When** se observa "Información del objetivo", **Then** aparecen "Resultado actual" y "Resultado proyectado" a continuación de "Palanca estratégica", con los mismos niveles que su fila en "Todos los objetivos".
+8. **Given** el detalle de un objetivo de otra VP, **When** se observa "Información del objetivo", **Then** no aparecen esos dos datos.
 
 ---
 
@@ -147,9 +158,9 @@ Terminada la etapa de pruebas, la aplicación deja de tener implementaciones de 
 
 ---
 
-### User Story 6 - Filtrar objetivos por VP (Priority: P2)
+### User Story 6 - Filtrar por VP (Priority: P2)
 
-Quien recorre la vista de palancas y objetivos puede acotar lo que ve a los objetivos de una VP desde el panel "Filtros".
+Quien recorre la vista de palancas y objetivos puede acotar lo que ve a los objetivos de una VP desde el panel "Filtros". En las bandejas de iniciativas y de tareas puede hacer lo mismo con las iniciativas y las tareas de los objetivos de esa VP.
 
 **Why this priority**: "Todos los objetivos" y "Objetivos de otras VP" reúnen objetivos de varias VP y no había forma de ver los de una sola.
 
@@ -162,6 +173,9 @@ Quien recorre la vista de palancas y objetivos puede acotar lo que ve a los obje
 3. **Given** "Todas las palancas" y la VP RRII elegida, **When** se aplica, **Then** cada palanca muestra solo sus objetivos de esa VP y las que quedan sin objetivos se ocultan.
 4. **Given** una VP aplicada, **When** se cambia de solapa o se busca, **Then** el filtro se mantiene y se combina con la búsqueda y los demás filtros.
 5. **Given** una VP aplicada, **When** se usa "Limpiar", **Then** se quita junto con los demás filtros.
+6. **Given** la bandeja de iniciativas o la de tareas, **When** se abre "Filtros", **Then** el primer campo es VP, antes de Departamento, con "Todas" y las VP del maestro.
+7. **Given** la bandeja de iniciativas y una VP elegida, **When** se aplica, **Then** quedan solo las iniciativas de objetivos de esa VP.
+8. **Given** la bandeja de tareas y una VP elegida, **When** se aplica, **Then** quedan solo las tareas de iniciativas de objetivos de esa VP, y las cantidades de las subsolapas de estado se ajustan.
 
 ---
 
@@ -169,6 +183,8 @@ Quien recorre la vista de palancas y objetivos puede acotar lo que ve a los obje
 
 - Filtro por otra VP en "Todas las palancas" u "Objetivos de la VP RRII": no queda ninguna fila y se lee "No hay palancas ni objetivos con estos filtros.".
 - VP inactiva: figura en el filtro, para poder encontrar sus objetivos.
+- VP elegida en las bandejas de iniciativas o de tareas: no limita las opciones de los demás filtros, igual que Departamento.
+- Detalle del objetivo mientras cargan las iniciativas y los resultados clave, o si esa carga falla: "Resultado actual" y "Resultado proyectado" no se muestran, igual que el Avance del encabezado, para no mostrar un "Sin Resultado Clave" falso.
 - Avance exactamente en un umbral (60, 80, 100): corresponde al nivel superior (Mínimo, Meta, Máximo).
 - Un objetivo con iniciativas que tienen valores y otras sin ningún resultado clave: se calcula el nivel con el avance (como hoy, las iniciativas sin valores aportan 0); "Sin Resultado Clave" solo cuando no hay ningún valor en todo el objetivo.
 - Iniciativas canceladas: no cuentan para el objetivo, igual que en el Avance actual.
@@ -195,10 +211,13 @@ Quien recorre la vista de palancas y objetivos puede acotar lo que ve a los obje
 - **FR-007**: DEBE mostrarse "Sin Resultado Clave" cuando la iniciativa no tiene ningún resultado clave con valor cargado para esa columna.
 - **FR-008**: En el detalle de un objetivo de otra VP, las dos columnas DEBEN mostrar "—", igual que Avance.
 - **FR-009**: La bandeja de iniciativas NO DEBE mostrar las columnas nuevas.
+- **FR-028**: "Información del objetivo" DEBE mostrar, en los objetivos de la VP RRII, "Resultado actual" y "Resultado proyectado" a continuación de "Palanca estratégica", con el mismo nivel y las mismas reglas que las tablas de objetivos (FR-003 y FR-004). En los objetivos de otra VP NO DEBE mostrarlos.
+- **FR-029**: El manual de usuario DEBE mencionar esos dos datos en el detalle del objetivo.
 
 **Comunes a US1 y US2**
 
 - **FR-010**: Los niveles DEBEN mostrarse con los mismos textos y colores de chip que los estados de los resultados clave: "No cumple", "Mínimo" (no "Cumple Mínimo"), "Meta" y "Máximo". Los textos de los resultados clave no cambian.
+- **FR-030**: Los cuatro niveles DEBEN distinguirse por color en todas las pantallas que los muestran, incluida la tabla de resultados clave: No cumple (rojo), Mínimo (naranja), Meta (amarillo) y Máximo (verde).
 - **FR-011**: "Sin Resultado Clave" DEBE mostrarse como un chip neutro, distinto de los cuatro niveles.
 - **FR-012**: El cálculo y la presentación de la columna Avance existente NO DEBEN cambiar, salvo el texto para otras VP (FR-027).
 
@@ -227,6 +246,9 @@ Quien recorre la vista de palancas y objetivos puede acotar lo que ve a los obje
 - **FR-024**: El panel "Filtros" de la vista de palancas y objetivos DEBE incluir VP como primer campo, antes de Palanca: un desplegable de un solo valor con "Todas" más todas las VP del maestro, activas e inactivas, en orden alfabético.
 - **FR-025**: VP DEBE comportarse como los demás filtros de objetivo de la 008 (Departamento, Gerencia, Estado y Año): limita las filas de las grillas y los objetivos de cada palanca, oculta las palancas que quedan sin objetivos, se combina con la búsqueda y los demás filtros, y se mantiene al cambiar de solapa.
 - **FR-026**: El manual de usuario DEBE mencionar VP entre los filtros de la vista.
+- **FR-031**: Los paneles "Filtros" de las bandejas de iniciativas y de tareas DEBEN incluir VP como primer campo, antes de Departamento, con las mismas opciones que en FR-024.
+- **FR-032**: En esas bandejas, VP DEBE limitar las filas según la VP del objetivo de la iniciativa, o del objetivo de la iniciativa de la tarea. DEBE combinarse con la búsqueda y los demás filtros, mantenerse al cambiar de solapa y quitarse con "Limpiar".
+- **FR-033**: El manual de usuario DEBE mencionar VP entre los filtros de las dos bandejas.
 
 **Otras VP**
 
@@ -249,7 +271,8 @@ Quien recorre la vista de palancas y objetivos puede acotar lo que ve a los obje
 - **SC-004**: Una búsqueda de "¿Qué habilita?" y de su nombre interno en el código de la aplicación, el manual y los scripts de prueba devuelve cero resultados.
 - **SC-005**: Con la versión nueva desplegada, borrar la columna `QueHabilita` de un ambiente no produce ningún error en las pantallas de tareas.
 - **SC-006**: El proyecto no contiene ninguna implementación de prueba de entidades y todas las pantallas cargan y guardan en el sitio de desarrollo igual que antes.
-- **SC-007**: Con una VP aplicada en el filtro, el 100 % de los objetivos que se muestran son de esa VP.
+- **SC-007**: Con una VP aplicada en el filtro, el 100 % de los objetivos, iniciativas y tareas que se muestran son de esa VP.
+- **SC-008**: Los niveles de "Información del objetivo" coinciden con los de la fila de ese objetivo en "Todos los objetivos" en el 100 % de los casos.
 
 ## Assumptions
 

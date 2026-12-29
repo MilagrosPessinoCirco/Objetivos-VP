@@ -20,7 +20,7 @@ import SuccessNotice from '../../shared/SuccessNotice/SuccessNotice';
 import AvanceText from '../../shared/AvanceText/AvanceText';
 import { HEADER_TITLE_STYLE } from '../../shared/pageTitleStyle';
 import PalancaBreadcrumb from '../../Palanca/PalancaBreadcrumb/PalancaBreadcrumb';
-import { getAvanceObjetivo } from '../../Iniciativa/resultadoClaveUtils';
+import { getAvanceObjetivo, getNivelObjetivo, getNivelObjetivoProyectado } from '../../Iniciativa/resultadoClaveUtils';
 import { formatObjetivoId, getEstadoChipColor, isNotFoundError, isVpRrii } from '../objetivoUtils';
 import useObjetivoNames from '../useObjetivoNames';
 import ObjetivoFormPanel from '../ObjetivoForm/ObjetivoFormPanel';
@@ -81,6 +81,7 @@ const ObjetivoDetalle: React.FC<IObjetivoDetalleProps> = ({ canEditObjetivo, can
 
 	const loaded = !loadError && state.item?.Id === objetivoId && names.ready ? state.item : undefined;
 	const objetivo = loaded ? names.resolve([loaded])[0] : undefined;
+	const showCumplimiento = isVpRrii(objetivo?.VP?.Title) && ready && !dataError;
 	const goBack = (): void => navigate(getFrom(location.state) ?? PALANCAS_PATH);
 
 	const onSaved = (saved: Objetivo): void => {
@@ -105,7 +106,12 @@ const ObjetivoDetalle: React.FC<IObjetivoDetalleProps> = ({ canEditObjetivo, can
 		}
 		return (
 			<>
-				<ObjetivoInfo objetivo={objetivo} onEdit={canEditObjetivo ? () => setIsFormOpen(true) : undefined} />
+				<ObjetivoInfo
+					objetivo={objetivo}
+					nivelActual={showCumplimiento ? getNivelObjetivo(objetivo.Id, iniciativaState.items, resultadoState.items) : undefined}
+					nivelProyectado={showCumplimiento ? getNivelObjetivoProyectado(objetivo.Id, iniciativaState.items, resultadoState.items) : undefined}
+					onEdit={canEditObjetivo ? () => setIsFormOpen(true) : undefined}
+				/>
 				<ObjetivoIniciativas
 					objetivo={objetivo}
 					iniciativas={iniciativaState.items}
@@ -140,7 +146,7 @@ const ObjetivoDetalle: React.FC<IObjetivoDetalleProps> = ({ canEditObjetivo, can
 							</h1>
 							<HeaderChip color={getEstadoChipColor(objetivo.Estado)} label={objetivo.Estado ?? ''} />
 							<div className={styles.headerEnd} style={{ gap: spacing.md }}>
-								{isVpRrii(objetivo.VP?.Title) && ready && !dataError && (
+								{showCumplimiento && (
 									<span style={PROGRESS_LABEL_STYLE}>
 										{strings.ObjetivoDetailProgress}{' '}
 										<AvanceText value={getAvanceObjetivo(objetivo.Id, iniciativaState.items, resultadoState.items)} spaced />

@@ -6,7 +6,7 @@ import styles from './Field.module.scss';
 
 export interface IFieldProps {
 	label: string;
-	value: string;
+	value: React.ReactNode;
 	valueColor?: string;
 }
 

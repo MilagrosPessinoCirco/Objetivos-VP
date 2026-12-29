@@ -58,7 +58,8 @@ const matchesSearch = (iniciativa: Iniciativa, search: string): boolean =>
 
 const matchesFiltros = (iniciativa: Iniciativa, filtros: IIniciativasFiltros, objetivos: Objetivo[]): boolean => {
 	const objetivo = objetivos.filter((item) => item.Id === iniciativa.Objetivo?.Id)[0];
-	return (filtros.departamentoId === '' || String(objetivo?.Departamento?.Id) === filtros.departamentoId) &&
+	return (filtros.vpId === '' || String(objetivo?.VP?.Id) === filtros.vpId) &&
+		(filtros.departamentoId === '' || String(objetivo?.Departamento?.Id) === filtros.departamentoId) &&
 		(filtros.objetivoId === '' || String(iniciativa.Objetivo?.Id) === filtros.objetivoId) &&
 		(filtros.accountableId === '' || String(iniciativa.Accountable?.Id) === filtros.accountableId) &&
 		(filtros.estado === '' || iniciativa.Estado === filtros.estado) &&
@@ -194,6 +195,7 @@ const IniciativasBandeja: React.FC<IIniciativasBandejaProps> = ({ canCreate, can
 				{isFiltersOpen && (
 					<IniciativasFiltros
 						filtros={state.filtros}
+						vps={names.vps}
 						departamentos={departamentoState.items}
 						objetivos={objetivos}
 						accountables={getAccountables(iniciativas)}

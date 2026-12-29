@@ -40,6 +40,23 @@ Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "—". An
 
 Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "—". Ancho fijo 128.
 
+## `ObjetivoInfo`
+
+Props nuevas: `nivelActual?: EstadoResultadoClave` y `nivelProyectado?: EstadoResultadoClave`. Definidas → un `Field` con `NivelCumplimientoChip` en la fila de "Palanca estratégica"; `undefined` (otra VP, carga pendiente o con error) → no se dibuja. `Field.value` pasa de `string` a `React.ReactNode`.
+
+## `Chip` (`core/ui/patterns/Chips`)
+
+Con `clickable={false}` aplica `style`, que antes ignoraba. Sin cambios en sus props.
+
+## Filtro VP en las bandejas
+
+| Panel | Campos |
+|---|---|
+| `IniciativasFiltros` | **VP**, Departamento, Objetivo, Accountable, Estado, Año |
+| `TareasFiltros` | **VP**, Departamento, Objetivo, Iniciativa, Responsable, Año |
+
+Los dos reciben `vps: Vicepresidencia[]` (de `useObjetivoNames`). `IIniciativasFiltros` e `ITareasFiltros` suman `vpId: string` (`''` = "Todas").
+
 ## Textos (`loc/en-us.js`, `mystrings.d.ts`)
 
 | Clave | Texto | Cambio |
@@ -47,6 +64,8 @@ Celda: objetivo de la VP RRII → `NivelCumplimientoChip`; otra VP → "—". An
 | `ObjetivoColumnCurrentResult` | "Resultado actual" | Nueva |
 | `ObjetivoColumnProjected` | "Proyectado" | Nueva |
 | `ResultadoClaveStatusNoKeyResult` | "Sin Resultado Clave" | Nueva |
+| `ObjetivoFieldCurrentResult` | "Resultado actual" | Nueva |
+| `ObjetivoFieldProjectedResult` | "Resultado proyectado" | Nueva |
 | `TareaEnables` | "¿Qué habilita?" | Se elimina |
 | `TareaEnablesPlaceholder` | (texto de ayuda) | Se elimina |
 

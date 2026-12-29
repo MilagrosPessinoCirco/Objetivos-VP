@@ -1,6 +1,6 @@
 # Cambios propuestos a docs/especificacion-funcional.md (v1.13 → v1.14)
 
-**Propuesta, sin aplicar.** No se modifica `docs/` hasta que el responsable la apruebe. Refleja los cambios de la feature 018 (`specs/018-mejoras-tareas-cumplimiento/spec.md`): columnas de nivel de cumplimiento "Resultado actual" y "Proyectado" en las tablas de objetivos y en la tabla de iniciativas del objetivo, tope de 20 tareas por iniciativa, eliminación del campo "¿Qué habilita?" de la tarea, filtro VP en la vista de palancas y objetivos y "—" en lugar de "No aplica" para otras VP.
+**Propuesta, sin aplicar.** No se modifica `docs/` hasta que el responsable la apruebe. Refleja los cambios de la feature 018 (`specs/018-mejoras-tareas-cumplimiento/spec.md`): columnas de nivel de cumplimiento "Resultado actual" y "Proyectado" en las tablas de objetivos y en la tabla de iniciativas del objetivo, nivel de cumplimiento en la información del objetivo, tope de 20 tareas por iniciativa, eliminación del campo "¿Qué habilita?" de la tarea, filtro VP en la vista de palancas y objetivos y en las bandejas de iniciativas y de tareas, y "—" en lugar de "No aplica" para otras VP.
 
 ## Encabezado
 
@@ -29,6 +29,10 @@ En la descripción, reemplazar "y la lista de iniciativas con su responsable, es
 
 > y la lista de iniciativas con su responsable, estado, avance, nivel de cumplimiento actual y proyectado (Resultado actual y Proyectado, C-09) y peso calculado (RF-08)
 
+Agregar el criterio:
+
+> - En los objetivos de la VP RRII, la información del objetivo muestra su nivel de cumplimiento con el valor actual (Resultado actual) y con el proyectado (Resultado proyectado), según C-09. En los de otra VP no se muestra.
+
 Reemplazar el criterio "Un objetivo de otra VP muestra sus iniciativas, sin avance ni pesos." por:
 
 > - Un objetivo de otra VP muestra sus iniciativas sin pesos; Avance, Resultado actual y Proyectado muestran "—".
@@ -44,6 +48,12 @@ Reemplazar el criterio "Un objetivo de otra VP muestra sus iniciativas, sin avan
 - `| Descripción / qué habilita | Sí | Texto largo |  |` → `| Descripción | Sí | Texto largo |  |`
 
 La aplicación ya no tiene el campo "¿Qué habilita?": no se carga, no se muestra ni se guarda.
+
+## RF-16 · Bandejas (línea 543)
+
+- `Los filtros disponibles son departamento, gerencia,` → `Los filtros disponibles son VP, departamento, gerencia,`
+
+La VP es la del objetivo al que pertenece la iniciativa o la tarea.
 
 ## Cálculos (tabla C-01 a C-08)
 

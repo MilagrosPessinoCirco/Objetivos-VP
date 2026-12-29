@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { Departamento, Objetivo } from '../../../../../../core/entities';
+import { Departamento, Objetivo, Vicepresidencia } from '../../../../../../core/entities';
 import { EstadoIniciativa } from '../../../../../../core/utils/Constants';
 import { IPersonValue } from '../../../../../../core/utils/Mappers';
 import * as strings from 'ObjetivosVpWebPartStrings';
@@ -9,6 +9,7 @@ import FiltrosPanel, { IFiltroField } from '../../../shared/FiltrosPanel/Filtros
 
 export interface IIniciativasFiltrosProps {
 	filtros: IIniciativasFiltros;
+	vps: Vicepresidencia[];
 	departamentos: Departamento[];
 	objetivos: Objetivo[];
 	accountables: IPersonValue[];
@@ -20,10 +21,14 @@ export interface IIniciativasFiltrosProps {
 
 const SORT_LOCALE = 'es';
 
-const withAll = (options: Array<{ key: string; text: string }>): Array<{ key: string; text: string }> =>
-	[{ key: '', text: strings.IniciativasFilterAll }, ...options];
+const withAll = (options: Array<{ key: string; text: string }>, allText: string = strings.IniciativasFilterAll): Array<{ key: string; text: string }> =>
+	[{ key: '', text: allText }, ...options];
 
-const IniciativasFiltros: React.FC<IIniciativasFiltrosProps> = ({ filtros, departamentos, objetivos, accountables, anios, onApply, onClear, onClose }) => {
+const IniciativasFiltros: React.FC<IIniciativasFiltrosProps> = ({ filtros, vps, departamentos, objetivos, accountables, anios, onApply, onClear, onClose }) => {
+	const vpOptions = withAll(vps
+		.slice()
+		.sort((a, b) => (a.Nombre ?? '').localeCompare(b.Nombre ?? '', SORT_LOCALE))
+		.map((vp) => ({ key: String(vp.Id), text: vp.Nombre ?? '' })), strings.FiltersAllFeminine);
 	const departamentoOptions = withAll(departamentos
 		.slice()
 		.sort((a, b) => (a.Nombre ?? '').localeCompare(b.Nombre ?? '', SORT_LOCALE))
@@ -40,6 +45,7 @@ const IniciativasFiltros: React.FC<IIniciativasFiltrosProps> = ({ filtros, depar
 	const anioOptions = withAll(anios.map((anio) => ({ key: String(anio), text: String(anio) })));
 
 	const fields = (): Array<IFiltroField<IIniciativasFiltros>> => [
+		{ key: 'vpId', label: strings.ObjetivoFieldVp, options: vpOptions },
 		{ key: 'departamentoId', label: strings.ObjetivoFieldDepartment, options: departamentoOptions },
 		{ key: 'objetivoId', label: strings.ObjetivoColumnName, options: objetivoOptions },
 		{ key: 'accountableId', label: strings.IniciativaAccountable, options: accountableOptions },

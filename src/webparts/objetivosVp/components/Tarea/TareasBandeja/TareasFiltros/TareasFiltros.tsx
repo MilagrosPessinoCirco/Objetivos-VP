@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Button, Dropdown } from '../../../../../../core/ui/components';
 import { Panel } from '../../../../../../core/ui/patterns';
 import { spacing } from '../../../../../../core/ui/foundations';
-import { Departamento, Iniciativa, Objetivo } from '../../../../../../core/entities';
+import { Departamento, Iniciativa, Objetivo, Vicepresidencia } from '../../../../../../core/entities';
 import { IPersonValue } from '../../../../../../core/utils/Mappers';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import { formatIdNombre, formatIniciativaId, formatObjetivoLabel } from '../../../Iniciativa/iniciativaUtils';
@@ -12,6 +12,7 @@ import styles from './TareasFiltros.module.scss';
 
 export interface ITareasFiltrosProps {
 	filtros: ITareasFiltros;
+	vps: Vicepresidencia[];
 	departamentos: Departamento[];
 	objetivos: Objetivo[];
 	iniciativas: Iniciativa[];
@@ -26,14 +27,18 @@ const SORT_LOCALE = 'es';
 
 const toKey = (value: string | string[]): string => (Array.isArray(value) ? value[0] : value);
 
-const withAll = (options: Array<{ key: string; text: string }>): Array<{ key: string; text: string }> =>
-	[{ key: '', text: strings.IniciativasFilterAll }, ...options];
+const withAll = (options: Array<{ key: string; text: string }>, allText: string = strings.IniciativasFilterAll): Array<{ key: string; text: string }> =>
+	[{ key: '', text: allText }, ...options];
 
 const byId = (a: { Id?: number }, b: { Id?: number }): number => (a.Id ?? 0) - (b.Id ?? 0);
 
-const TareasFiltros: React.FC<ITareasFiltrosProps> = ({ filtros, departamentos, objetivos, iniciativas, responsables, anios, onApply, onClear, onClose }) => {
+const TareasFiltros: React.FC<ITareasFiltrosProps> = ({ filtros, vps, departamentos, objetivos, iniciativas, responsables, anios, onApply, onClear, onClose }) => {
 	const [borrador, setBorrador] = React.useState<ITareasFiltros>(filtros);
 
+	const vpOptions = withAll(vps
+		.slice()
+		.sort((a, b) => (a.Nombre ?? '').localeCompare(b.Nombre ?? '', SORT_LOCALE))
+		.map((vp) => ({ key: String(vp.Id), text: vp.Nombre ?? '' })), strings.FiltersAllFeminine);
 	const departamentoOptions = withAll(departamentos
 		.slice()
 		.sort((a, b) => (a.Nombre ?? '').localeCompare(b.Nombre ?? '', SORT_LOCALE))
@@ -65,6 +70,7 @@ const TareasFiltros: React.FC<ITareasFiltrosProps> = ({ filtros, departamentos, 
 			secondaryAction={<Button variant="primary" onClick={() => onApply(borrador)}>{strings.IniciativasFiltersApply}</Button>}
 		>
 			<div className={styles.fields} style={{ gap: spacing.lg }}>
+				<Dropdown label={strings.ObjetivoFieldVp} options={vpOptions} value={borrador.vpId} onChange={set('vpId')} />
 				<Dropdown label={strings.ObjetivoFieldDepartment} options={departamentoOptions} value={borrador.departamentoId} onChange={set('departamentoId')} />
 				<Dropdown label={strings.ObjetivoColumnName} options={objetivoOptions} value={borrador.objetivoId} onChange={set('objetivoId')} />
 				<Dropdown label={strings.IniciativaColumnName} options={iniciativaOptions} value={borrador.iniciativaId} onChange={set('iniciativaId')} />

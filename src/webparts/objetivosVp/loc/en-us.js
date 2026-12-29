@@ -125,6 +125,8 @@ define([], function () {
 		"ObjetivoFieldDepartment": "Departamento",
 		"ObjetivoFieldManagement": "Gerencia",
 		"ObjetivoFieldLever": "Palanca estratégica",
+		"ObjetivoFieldCurrentResult": "Resultado actual",
+		"ObjetivoFieldProjectedResult": "Resultado proyectado",
 		"ObjetivoFieldVpObjective": "¿Es objetivo de la VP RRII?",
 		"ObjetivoVpObjectiveYes": "Sí · peso en la VP: {0}",
 		"ObjetivoNoValue": "—",

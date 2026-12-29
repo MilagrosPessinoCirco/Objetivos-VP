@@ -209,6 +209,7 @@ const TareasBandeja: React.FC<ITareasBandejaProps> = ({ canCreate, state, onStat
 				{isFiltersOpen && (
 					<TareasFiltros
 						filtros={state.filtros}
+						vps={names.vps}
 						departamentos={departamentoState.items}
 						objetivos={objetivos}
 						iniciativas={iniciativaState.items}

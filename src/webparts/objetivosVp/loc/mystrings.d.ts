@@ -124,6 +124,8 @@ declare interface IObjetivosVpWebPartStrings {
 	ObjetivoFieldDepartment: string;
 	ObjetivoFieldManagement: string;
 	ObjetivoFieldLever: string;
+	ObjetivoFieldCurrentResult: string;
+	ObjetivoFieldProjectedResult: string;
 	ObjetivoFieldVpObjective: string;
 	ObjetivoVpObjectiveYes: string;
 	ObjetivoNoValue: string;

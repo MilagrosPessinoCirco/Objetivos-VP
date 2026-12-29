@@ -6,20 +6,24 @@ import { Objetivo } from '../../../../../../core/entities';
 import { Duracion } from '../../../../../../core/utils/Constants';
 import { Utils } from '../../../../../../core/utils';
 import * as strings from 'ObjetivosVpWebPartStrings';
+import type { EstadoResultadoClave } from '../../../Iniciativa/resultadoClaveUtils';
 import { formatDate, isVpRrii } from '../../objetivoUtils';
 import { ICON_BUTTON_STYLE } from '../../../shared/iconButtonStyle';
 import Field from '../../../shared/Field/Field';
+import NivelCumplimientoChip from '../../../shared/NivelCumplimientoChip/NivelCumplimientoChip';
 import SectionBand from '../../../shared/SectionBand/SectionBand';
 import styles from './ObjetivoInfo.module.scss';
 
 export interface IObjetivoInfoProps {
 	objetivo: Objetivo;
+	nivelActual?: EstadoResultadoClave;
+	nivelProyectado?: EstadoResultadoClave;
 	onEdit?: () => void;
 }
 
 const GRID_STYLE: React.CSSProperties = { columnGap: spacing.xxl, rowGap: spacing.md, padding: `0 ${spacing.xs}` };
 
-const ObjetivoInfo: React.FC<IObjetivoInfoProps> = ({ objetivo, onEdit }) => {
+const ObjetivoInfo: React.FC<IObjetivoInfoProps> = ({ objetivo, nivelActual, nivelProyectado, onEdit }) => {
 	const isRrii = isVpRrii(objetivo.VP?.Title);
 	const pesoVpText = objetivo.PesoVP === undefined || objetivo.PesoVP === null ? strings.ObjetivoNoValue : `${objetivo.PesoVP} %`;
 	const vpObjectiveText = objetivo.EsDeVp ? Utils.replaceAll(strings.ObjetivoVpObjectiveYes, '{0}', pesoVpText) : strings.No;
@@ -53,6 +57,12 @@ const ObjetivoInfo: React.FC<IObjetivoInfoProps> = ({ objetivo, onEdit }) => {
 					{isRrii && (
 						<div className={styles.grid4} style={GRID_STYLE}>
 							<Field label={strings.ObjetivoFieldLever} value={objetivo.Palanca?.Title ?? ''} />
+							{nivelActual !== undefined && (
+								<Field label={strings.ObjetivoFieldCurrentResult} value={<NivelCumplimientoChip estado={nivelActual} />} />
+							)}
+							{nivelProyectado !== undefined && (
+								<Field label={strings.ObjetivoFieldProjectedResult} value={<NivelCumplimientoChip estado={nivelProyectado} />} />
+							)}
 						</div>
 					)}
 					<div style={{ padding: `0 ${spacing.xs}` }}>

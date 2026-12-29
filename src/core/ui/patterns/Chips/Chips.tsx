@@ -100,7 +100,7 @@ export const Chip: React.FC<IChipProps> = ({
         )}
       </ActionButton>
       ) : (
-        <span className={chipClassName} aria-disabled={disabled || undefined}>
+        <span className={chipClassName} style={rest.style} aria-disabled={disabled || undefined}>
           {chipContent}
           {removeControl}
         </span>

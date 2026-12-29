@@ -14,6 +14,7 @@ const WEIGHT_MAX_DECIMALS = 2;
 export type IniciativasVista = 'mis' | 'todas';
 
 export interface IIniciativasFiltros {
+	vpId: string;
 	departamentoId: string;
 	objetivoId: string;
 	accountableId: string;
@@ -21,7 +22,7 @@ export interface IIniciativasFiltros {
 	anio: string;
 }
 
-export const EMPTY_FILTROS: IIniciativasFiltros = { departamentoId: '', objetivoId: '', accountableId: '', estado: '', anio: '' };
+export const EMPTY_FILTROS: IIniciativasFiltros = { vpId: '', departamentoId: '', objetivoId: '', accountableId: '', estado: '', anio: '' };
 
 export interface IIniciativaPesos {
 	enObjetivo?: number;
