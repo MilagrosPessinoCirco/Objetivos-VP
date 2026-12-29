@@ -226,6 +226,7 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 					tarea={tarea}
 					canEdit={canEditarRiesgo}
 					onEdit={setRiesgoEnEdicion}
+					onAdd={canCargar ? () => setIsRiesgoOpen(true) : undefined}
 				/>
 			</>
 		);
@@ -272,11 +273,6 @@ const TareaDetalle: React.FC<ITareaDetalleProps> = ({ canEdit, canRegisterProgre
 					{loaded && canRegister && (
 						<Button variant="primary" onClick={() => setIsAvanceOpen(true)}>
 							{strings.TareaRegisterProgress}
-						</Button>
-					)}
-					{loaded && canCargar && (
-						<Button variant="secondary" onClick={() => setIsRiesgoOpen(true)}>
-							{strings.RiesgoNew}
 						</Button>
 					)}
 					{loaded && tarea && (
