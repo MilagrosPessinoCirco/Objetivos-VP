@@ -8,5 +8,6 @@ export interface IPanelProps {
   primaryAction?: ReactNode;
   secondaryAction?: ReactNode;
   onClose?: () => void;
+  dismissDisabled?: boolean;
   className?: string;
 }

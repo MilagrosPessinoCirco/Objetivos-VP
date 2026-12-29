@@ -7,11 +7,11 @@ Aplicación que conecta palancas estratégicas, objetivos, iniciativas, resultad
 | Proyecto | Gestión de Portfolio VP |
 | Cliente | YPF S.A. · VP RRII (Relaciones Institucionales) |
 | Documento | Especificación funcional |
-| Versión | 1.13 · 01/12/2026 |
+| Versión | 1.14 · 29/12/2026 |
 | Estado | Versión para diseño y desarrollo |
 | Autores | VIGNARDEL, FRANCISCO · PESSINO, MILAGROS |
 | Usuarias referentes | BAUMANN, ANALIA · GROTZ, MARIA MARTHA |
-| Archivo | Especificacion_Funcional_Gestion_Portfolio_VP_v1.13.docx |
+| Archivo | Especificacion_Funcional_Gestion_Portfolio_VP_v1.14.docx |
 
 ## 1. Introducción
 
@@ -287,14 +287,14 @@ En esta versión los pesos de iniciativas y resultados clave no se cargan ni se 
 
 **Criterios de aceptación**
 
-- Al agregar o cancelar una iniciativa o un resultado clave, el sistema recalcula el peso de los demás del mismo nivel.
+- Al agregar o cancelar una iniciativa, o al agregar o eliminar un resultado clave, el sistema recalcula el peso de los demás del mismo nivel.
 - Los pesos se muestran en modo lectura en el detalle del objetivo y de la iniciativa.
 
 #### RF-09 · Alta de resultados clave
 
 **Descripción**
 
-Cada iniciativa de un objetivo de la VP RRII se mide con uno o más resultados clave, cargados con un esquema homogéneo. Un resultado de hitos se expresa como cantidad. Los resultados clave se cargan y se editan en el mismo panel que la iniciativa, en el bloque "Resultados clave", y se guardan juntos con una sola confirmación. Al editar se pueden agregar y modificar, pero no quitar los ya guardados.
+Cada iniciativa de un objetivo de la VP RRII se mide con uno o más resultados clave, cargados con un esquema homogéneo. Un resultado de hitos se expresa como cantidad. Los resultados clave se cargan y se editan en el mismo panel que la iniciativa, en el bloque "Resultados clave", y se guardan juntos con una sola confirmación. Al editar se pueden agregar y modificar, y eliminar los ya guardados mientras quede al menos uno.
 
 **Criterios de aceptación**
 
@@ -303,7 +303,7 @@ Cada iniciativa de un objetivo de la VP RRII se mide con uno o más resultados c
 - Al crearse, el valor proyectado toma el valor de la meta.
 - No se puede guardar una iniciativa de la VP RRII sin al menos un resultado clave.
 - El valor actual, la fuente, la evidencia y el comentario no se cargan en el panel de la iniciativa: se completan en el seguimiento (RF-10).
-- La aplicación no ofrece eliminar un resultado clave ya guardado.
+- Un resultado clave guardado lo pueden eliminar el Administrador y el accountable de la iniciativa, con confirmación, si la iniciativa tiene más de uno. Se eliminan también sus comentarios de seguimiento, y todo queda en la papelera de reciclaje.
 - El cumplimiento homologado no se carga en el alta ni en el seguimiento: lo carga el Administrador cuando Control de Gestión termina su revisión (RF-19). Queda registrado para consultar cómo cerró el resultado clave en años anteriores.
 
 **Campos del resultado clave**
@@ -606,6 +606,7 @@ Cada rol es un grupo de SharePoint del sitio. Si una persona está en más de un
 | Crear iniciativas, resultados clave y tareas | — | Sí | Sí | Sí |
 | Editar iniciativa y resultados clave, y cambiar su estado | — | Si es accountable | Sí | Sí |
 | Hacer el seguimiento de un resultado clave | — | Accountable de la iniciativa | Sí | Sí |
+| Eliminar un resultado clave | — | Accountable de la iniciativa | Accountable de la iniciativa | Sí |
 | Cargar el cumplimiento homologado de un resultado clave | — | — | — | Sí |
 | Actualizar tarea, riesgos y presupuesto | — | Resp. de la tarea o accountable de la iniciativa | Sí | Sí |
 | Ver los pesos de las iniciativas | — | — | Sí | Sí |

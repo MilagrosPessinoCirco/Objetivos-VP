@@ -288,6 +288,12 @@ declare interface IObjetivosVpWebPartStrings {
 	ResultadoClaveLastComment: string;
 	ResultadoClaveUpdated: string;
 	ResultadoClaveSaveError: string;
+	ResultadoClaveDeleteTooltip: string;
+	ResultadoClaveMinimo: string;
+	ResultadoClaveDeleteTitle: string;
+	ResultadoClaveDeleteMessage: string;
+	ResultadoClaveDeleteError: string;
+	ResultadoClaveDeleted: string;
 	ViewRefreshed: string;
 	ObjetivosAllEmpty: string;
 	ObjetivosFilterTodos: string;

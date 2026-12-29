@@ -20,6 +20,7 @@ export interface IPermisos {
 	canManageUsuarios: boolean;
 	canEditIniciativa: (accountable?: IPersonValue) => boolean;
 	canTrackResultadoClave: (accountable?: IPersonValue) => boolean;
+	canDeleteResultadoClave: (accountable?: IPersonValue) => boolean;
 	canUpdateTarea: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
 }
 
@@ -100,6 +101,7 @@ Se mantienen los nombres de las features anteriores; cambia el origen del valor 
 | `IniciativaFormPanel.tsx` alta | `canCreateIniciativa` | — |
 | `IniciativaFormPanel.tsx` edición, `IniciativaEstadoPanel.tsx` | `canEditIniciativa(iniciativa.Accountable)` | la iniciativa tal como se cargó |
 | `ResultadoClaveSeguimientoPanel.tsx` | `canTrackResultadoClave(iniciativa.Accountable)` | la iniciativa del resultado clave |
+| `IniciativaFormPanel.tsx` eliminar resultado clave | `canDeleteResultadoClave(iniciativa.Accountable)` (Administrador, o Accountable con rol de escritura) | la iniciativa tal como se cargó |
 | `TareaFormPanel.tsx` alta | `canCreateTarea` | — |
 | `TareaFormPanel.tsx` edición, `TareaAvancePanel.tsx` | `canUpdateTarea(tarea.Responsable, iniciativa.Accountable)` | la tarea y su iniciativa tal como se cargaron |
 

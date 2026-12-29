@@ -141,6 +141,12 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 		setNoticeMessage(Utils.replaceAll(strings.IniciativaUpdated, '{0}', saved.Nombre ?? ''));
 	};
 
+	const onResultadoDeleted = (nombre: string): void => {
+		setIsFormOpen(false);
+		getResultados();
+		setNoticeMessage(Utils.replaceAll(strings.ResultadoClaveDeleted, '{0}', nombre));
+	};
+
 	const onEstadoSaved = (): void => {
 		setIsEstadoOpen(false);
 		getIniciativas();
@@ -269,7 +275,7 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 						</Button>
 					)}
 				</DetailFooter>
-				{isFormOpen && iniciativa && <IniciativaFormPanel iniciativa={iniciativa} canLoadResultadosClave={canLoadResultadosClave} onSaved={onEdited} onCancel={() => setIsFormOpen(false)} />}
+				{isFormOpen && iniciativa && <IniciativaFormPanel iniciativa={iniciativa} canLoadResultadosClave={canLoadResultadosClave} onSaved={onEdited} onCancel={() => setIsFormOpen(false)} onResultadoDeleted={onResultadoDeleted} />}
 				{isEstadoOpen && iniciativa && (
 					<IniciativaEstadoPanel
 						iniciativa={iniciativa}

@@ -235,7 +235,7 @@ export const MANUAL_PAGINAS: IManualPagina[] = [
 			{"type":"h2","id":"c6-s2","text":"6.2 Resultados clave de la iniciativa"},
 			{"type":"p","content":["El bloque “Resultados clave” aparece solo si el objetivo es de la VP RRII. Cada resultado clave tiene:"]},
 			{"type":"ul","items":[[{"strong":["Nombre"]}," (hasta 100 caracteres)."],[{"strong":["Tipo de medición:"]}," Cantidad, Porcentaje, Moneda o Indicador."],[{"strong":["Unidad"]}," (texto libre, hasta 20 caracteres), por ejemplo “estaciones”."],[{"strong":["Mínimo, Meta y Máximo:"]}," tiene que cumplirse Mínimo ≤ Meta ≤ Máximo, y el Máximo debe ser mayor que 0."]]},
-			{"type":"p","content":["El “+” de la banda agrega otro resultado clave. Solo podés quitar los que todavía no se guardaron, y nunca el primero. Los resultados clave no se eliminan y no tienen límite de cantidad. Al crearse, su valor proyectado toma el valor de la meta."]},
+			{"type":"p","content":["El “+” de la banda agrega otro resultado clave. Solo podés quitar los que todavía no se guardaron, y nunca el primero. Los guardados se pueden eliminar si la iniciativa tiene más de uno; solo pueden hacerlo el Administrador y el Accountable. No hay límite de cantidad. Al crearse, su valor proyectado toma el valor de la meta."]},
 			{"type":"h2","id":"c6-s3","text":"6.3 Editar una iniciativa"},
 			{"type":"p","content":["Desde el botón ",{"strong":["“Editar”"]}," del pie del detalle o el lápiz de “Información de la iniciativa”. El objetivo se ve en solo lectura: una iniciativa no puede cambiar de objetivo. Si hace falta, cancelala y cargá una nueva."]},
 			{"type":"figure","img":"administrador/iniciativa-editar","alt":"Panel “Editar iniciativa” con sus resultados clave."},

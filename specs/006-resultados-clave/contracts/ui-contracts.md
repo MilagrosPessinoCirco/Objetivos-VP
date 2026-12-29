@@ -121,7 +121,7 @@ export interface IResultadosClaveBloqueProps {
 }
 ```
 
-Muestra `SectionBand` "Resultados clave" con "+" y un bloque por borrador (nombre "Resultado clave N" a todo el ancho; Tipo de medición | Unidad; Mínimo | Meta | Máximo). Papelera solo en los borradores sin `id` (todavía sin guardar) que no son el primero; los ya guardados no se pueden quitar (FR-010). La validación vive en `IniciativaFormBody` (D7).
+Muestra `SectionBand` "Resultados clave" con "+" y un bloque por borrador (nombre "Resultado clave N" a todo el ancho; Tipo de medición | Unidad; Mínimo | Meta | Máximo). Papelera solo en los borradores sin `id` (todavía sin guardar) que no son el primero; los ya guardados no se pueden quitar (FR-010). La validación vive en `IniciativaFormBody` (D7). Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 
 ### `ResultadoClaveSeguimientoPanel/ResultadoClaveSeguimientoPanel.tsx`
 

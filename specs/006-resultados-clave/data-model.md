@@ -94,4 +94,4 @@ Objetivo (VP RRII) 1 ── N Iniciativa 1 ── N ResultadoClave 1 ── N Co
 ```
 
 - Las iniciativas de objetivos de otra VP no tienen resultados clave.
-- Un resultado clave guardado no se quita ni se inactiva (FR-010, plan D15): sus comentarios tampoco se borran.
+- Un resultado clave guardado no se quita ni se inactiva (FR-010, plan D15): sus comentarios tampoco se borran. Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).

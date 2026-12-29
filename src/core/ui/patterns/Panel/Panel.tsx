@@ -12,6 +12,7 @@ export const Panel: React.FC<IPanelProps> = ({
   secondaryAction,
   onClose,
   className,
+  dismissDisabled,
 }) => {
   return (
     <FluentPanel
@@ -24,7 +25,13 @@ export const Panel: React.FC<IPanelProps> = ({
       type={PanelType.custom}
       customWidth="583px"
       className={`${styles.fluentPanel} ${className || ''}`}
-      onDismiss={() => onClose?.()}
+      onDismiss={(event) => {
+        if (dismissDisabled) {
+          event?.preventDefault();
+          return;
+        }
+        onClose?.();
+      }}
       onRenderFooterContent={() => (
         <div className={styles.actions}>
           {primaryAction || <PrimaryButton onClick={onClose}>Save</PrimaryButton>}

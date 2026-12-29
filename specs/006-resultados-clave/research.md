@@ -41,7 +41,7 @@ Resuelve las consultas del plan contra el repo, el prototipo v10 y las respuesta
 |---|----------|-----------|
 | U1 | ¿Cómo se muestra el comentario del último seguimiento? La maqueta lo abre vacío y sin fecha ni autor; la spec pide ver el último con fecha y autor. | Precargado en el campo Comentario, con una línea de solo lectura con la fecha y el autor del último (2026-11-18). |
 
-| U2 | ¿Se puede quitar un resultado clave ya guardado? | No: ni se borra ni se inactiva (inactivar exigiría una columna nueva). Solo se descartan los bloques sin guardar (2026-11-19). |
+| U2 | ¿Se puede quitar un resultado clave ya guardado? | No: ni se borra ni se inactiva (inactivar exigiría una columna nueva). Solo se descartan los bloques sin guardar (2026-11-19). Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md). |
 | U3 | ¿Qué es Unidad y qué largos tienen los textos? | Unidad es texto libre. Máximos: Nombre 100, Unidad 20, Fuente 100, Evidencia 255, Comentario 500 (2026-11-19). |
 | U4 | Avance con valor actual negativo, peso con tres resultados clave, comentario precargado sin tocar, borrar el valor actual, tope y orden | Cada resultado clave aporta entre 0 % y 100 %; peso "33 %"; el comentario sin cambios no se vuelve a registrar; el valor actual se puede borrar; sin tope; orden de carga (2026-11-19). |
 

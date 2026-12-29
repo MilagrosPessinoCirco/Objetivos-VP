@@ -14,6 +14,8 @@
 
 **Modifica**: `specs/004-iniciativas/spec.md` (FR-034, que excluía avance y resultados clave del detalle, y la bandeja, el panel y el detalle de objetivo). Todo lo que esta spec no cambia sigue rigiendo como lo define la 004.
 
+**Modificada por**: `specs/019-eliminar-resultado-clave/spec.md` (se pueden eliminar resultados clave guardados).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cargar los resultados clave al cargar una iniciativa (Priority: P1)
@@ -96,16 +98,16 @@ La persona ve el avance de las iniciativas en la bandeja y en la sección Inicia
 
 ### User Story 5 - Agregar o editar resultados clave al editar la iniciativa (Priority: P2)
 
-Al editar una iniciativa de un objetivo de la VP RRII, la persona puede agregar resultados clave y modificar los existentes, pero no quitar ninguno ya guardado. Los pesos se recalculan.
+Al editar una iniciativa de un objetivo de la VP RRII, la persona puede agregar resultados clave y modificar los existentes, pero no quitar ninguno ya guardado. Los pesos se recalculan. Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 
 **Why this priority**: Corrige y completa lo cargado; es secundario frente a la carga y el seguimiento.
 
-**Independent Test**: Editar una iniciativa con dos resultados clave, agregar un tercero y modificar la meta de uno existente; guardar y verificar el detalle, los pesos y el avance; verificar que ningún resultado clave ya guardado ofrece quitarse.
+**Independent Test**: Editar una iniciativa con dos resultados clave, agregar un tercero y modificar la meta de uno existente; guardar y verificar el detalle, los pesos y el avance; verificar que ningún resultado clave ya guardado ofrece quitarse. Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 
 **Acceptance Scenarios**:
 
 1. **Given** el panel de edición de una iniciativa de la VP RRII, **When** se abre, **Then** muestra el bloque "Resultados clave" con los resultados clave actuales precargados.
-2. **Given** el panel de edición, **When** se muestra un resultado clave ya guardado, **Then** no ofrece quitarlo; solo los agregados en esa edición y todavía sin guardar se pueden descartar.
+2. **Given** el panel de edición, **When** se muestra un resultado clave ya guardado, **Then** no ofrece quitarlo; solo los agregados en esa edición y todavía sin guardar se pueden descartar. Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 3. **Given** el panel de edición con cambios en los resultados clave, **When** la persona confirma, **Then** la iniciativa y los resultados clave agregados y modificados se guardan juntos, con la misma confirmación y el mismo mensaje de éxito de la 004.
 4. **Given** un resultado clave con seguimiento cargado, **When** se modifica su nombre, tipo, unidad, mínimo, meta o máximo en la edición, **Then** su valor actual, valor proyectado, fuente, evidencia y comentario se conservan.
 5. **Given** un resultado clave agregado en la edición, **When** se guarda, **Then** se muestra en el detalle y cuenta en los pesos y en el avance.
@@ -142,7 +144,7 @@ Al editar una iniciativa de un objetivo de la VP RRII, la persona puede agregar 
 
 - Q: ¿Qué largos máximos tienen los textos? → A: Nombre 100, Unidad 20, Fuente 100, Evidencia 255, Comentario 500 caracteres.
 - Q: ¿Qué es el campo Unidad? → A: Texto libre obligatorio, sin catálogo ni valor fijo según el tipo.
-- Q: ¿Se puede quitar un resultado clave ya guardado? → A: No. Ni se borra ni se inactiva (inactivar exigiría una columna nueva en la lista). Solo se pueden descartar los bloques todavía sin guardar del panel. Reemplaza el "quitar siempre que quede uno" de la versión anterior.
+- Q: ¿Se puede quitar un resultado clave ya guardado? → A: ~~No. Ni se borra ni se inactiva (inactivar exigiría una columna nueva en la lista). Solo se pueden descartar los bloques todavía sin guardar del panel. Reemplaza el "quitar siempre que quede uno" de la versión anterior.~~ Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 - Q: ¿Qué pasa con un comentario precargado que no se toca? → A: No se vuelve a registrar.
 - Q: ¿Se puede limitar en 0 % el aporte al avance? → A: Sí, cada resultado clave aporta entre 0 % y 100 %.
 - Q: ¿Se puede borrar un valor actual ya cargado? → A: Sí; vuelve a "Sin dato".
@@ -184,7 +186,7 @@ Al editar una iniciativa de un objetivo de la VP RRII, la persona puede agregar 
 - **FR-007**: Al crearse, el Valor proyectado DEBE tomar el valor de la Meta y el Valor actual DEBE quedar vacío. Ambos NO se cargan en el panel de cargar y editar iniciativa.
 - **FR-008**: Al guardar, la columna Title de la lista DEBE recibir el mismo valor que el nombre del resultado clave, al crear y al editar.
 - **FR-009**: Evidencia DEBE admitir un único link válido, de un dominio de confianza de la plantilla (sharepoint.com, office.com, microsoft.com, powerbi.com, outlook.com u onedrive.com). Si el link no es válido o no es de uno de esos dominios, el error del campo DEBE decir «Ingresá un link de SharePoint u Office 365.».
-- **FR-010**: La aplicación NO DEBE ofrecer ninguna acción para eliminar un resultado clave ya guardado, ni en el detalle ni en el panel de edición de la iniciativa.
+- **FR-010**: ~~La aplicación NO DEBE ofrecer ninguna acción para eliminar un resultado clave ya guardado, ni en el detalle ni en el panel de edición de la iniciativa.~~ Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 
 **Peso**
 
@@ -193,10 +195,10 @@ Al editar una iniciativa de un objetivo de la VP RRII, la persona puede agregar 
 **Panel de cargar y editar iniciativa**
 
 - **FR-012**: Si el objetivo elegido es de la VP RRII, el panel DEBE mostrar el bloque "Resultados clave" después de los campos de la iniciativa, con un primer resultado clave y un "+" para agregar más. Si el objetivo es de otra VP, o todavía no hay objetivo elegido, el bloque NO DEBE mostrarse.
-- **FR-013**: Cada resultado clave DEBE cargarse en un bloque con el nombre ("Resultado clave N") a todo el ancho, Tipo de medición | Unidad, y Mínimo | Meta | Máximo. Cada resultado clave todavía sin guardar, salvo el primero, DEBE tener un botón para descartarlo; los ya guardados no se pueden quitar (FR-010). NO hay límite de resultados clave por iniciativa. Los resultados clave DEBEN mostrarse (en el panel, el detalle y al renumerar) en el orden en que se cargaron.
+- **FR-013**: Cada resultado clave DEBE cargarse en un bloque con el nombre ("Resultado clave N") a todo el ancho, Tipo de medición | Unidad, y Mínimo | Meta | Máximo. Cada resultado clave todavía sin guardar, salvo el primero, DEBE tener un botón para descartarlo; los ya guardados no se pueden quitar (FR-010). NO hay límite de resultados clave por iniciativa. Los resultados clave DEBEN mostrarse (en el panel, el detalle y al renumerar) en el orden en que se cargaron. Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 - **FR-014**: Una iniciativa de un objetivo de la VP RRII DEBE tener al menos un resultado clave; el sistema NO DEBE permitir guardarla sin uno.
 - **FR-015**: La iniciativa y sus resultados clave DEBEN guardarse juntos, con la misma confirmación y el mismo mensaje de éxito de la 004 (FR-025 y FR-026): si falla el alta, el sistema DEBE deshacer lo que alcanzó a guardar; si el deshacer también falla, DEBE informar en una línea que la operación no pudo completarse. Si falla la edición, lo que se alcanzó a guardar queda y el sistema DEBE informar en una línea que la operación no pudo completarse. En los dos casos el panel DEBE conservar lo ingresado y reintentar NO DEBE duplicar lo que ya se guardó.
-- **FR-016**: Al editar, la persona DEBE poder agregar resultados clave y modificar los existentes; NO DEBE poder quitar los ya guardados. Modificar un resultado clave NO DEBE alterar su valor actual, valor proyectado, fuente, evidencia ni comentario.
+- **FR-016**: Al editar, la persona DEBE poder agregar resultados clave y modificar los existentes; NO DEBE poder quitar los ya guardados. Modificar un resultado clave NO DEBE alterar su valor actual, valor proyectado, fuente, evidencia ni comentario. Reemplazado por la [019](../019-eliminar-resultado-clave/spec.md).
 - **FR-017**: Los errores de validación DEBEN mostrarse en el campo que los origina, en una sola línea, y NO DEBE mostrarse el texto de ayuda del prototipo.
 
 **Seguimiento**

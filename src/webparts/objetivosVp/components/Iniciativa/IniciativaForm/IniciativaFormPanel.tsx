@@ -12,6 +12,7 @@ import * as strings from 'ObjetivosVpWebPartStrings';
 import { usePermisos } from '../../shared/PermisosProvider';
 import { formatIniciativaId } from '../iniciativaUtils';
 import { IResultadoClaveDraft, isDraftChanged } from '../resultadoClaveUtils';
+import ResultadoClaveEliminacionService from '../../../../../core/api/ResultadoClave/ResultadoClaveEliminacionService';
 import { IniciativaFormBody } from './IniciativaForm';
 import useIniciativaFormMasters from './useIniciativaFormMasters';
 import styles from './IniciativaForm.module.scss';
@@ -23,6 +24,7 @@ export interface IIniciativaFormPanelProps {
 	canLoadResultadosClave: boolean;
 	onSaved: (iniciativa: Iniciativa) => void;
 	onCancel: () => void;
+	onResultadoDeleted?: (nombre: string) => void;
 }
 
 const buildDefinicion = (draft: IResultadoClaveDraft, iniciativa: Iniciativa): ResultadoClave =>
@@ -39,8 +41,8 @@ const buildDefinicion = (draft: IResultadoClaveDraft, iniciativa: Iniciativa): R
 const buildNuevo = (draft: IResultadoClaveDraft, iniciativa: Iniciativa): ResultadoClave =>
 	Object.assign(buildDefinicion(draft, iniciativa), { ValorProyectado: Number(draft.meta) });
 
-const IniciativaFormPanel: React.FC<IIniciativaFormPanelProps> = ({ iniciativa, initialObjetivoId, canLoadResultadosClave, onSaved, onCancel }) => {
-	const { verificar } = usePermisos();
+const IniciativaFormPanel: React.FC<IIniciativaFormPanelProps> = ({ iniciativa, initialObjetivoId, canLoadResultadosClave, onSaved, onCancel, onResultadoDeleted }) => {
+	const { permisos, verificar } = usePermisos();
 	const masters = useIniciativaFormMasters(iniciativa?.Id);
 	const [, , addItem, editItem, deleteItem] = useIniciativaDataSource();
 	const [, , addResultado, editResultado, deleteResultado] = useResultadoClaveDataSource();
@@ -115,6 +117,15 @@ const IniciativaFormPanel: React.FC<IIniciativaFormPanelProps> = ({ iniciativa, 
 		return iniciativa ? saveEdicion(toSave, drafts) : saveAlta(toSave, drafts);
 	};
 
+	const eliminarResultado = async (destino: Iniciativa, resultadoClaveId: number, nombre: string): Promise<void> => {
+		assertPermiso((await verificar()).canDeleteResultadoClave(destino.Accountable));
+		await new ResultadoClaveEliminacionService().eliminar(destino.Id as number, resultadoClaveId);
+		onResultadoDeleted?.(nombre);
+	};
+
+	const getSaved = (key: number, id?: number): ResultadoClave | undefined =>
+		resultadosCreados.current[key] ?? (vigentes.current ?? masters.resultadosClave).filter((resultado) => resultado.Id === id)[0];
+
 	if (masters.error || !masters.ready) {
 		return (
 			<Panel
@@ -142,6 +153,10 @@ const IniciativaFormPanel: React.FC<IIniciativaFormPanelProps> = ({ iniciativa, 
 			canLoadResultadosClave={canLoadResultadosClave}
 			onSave={save}
 			onCancel={onCancel}
+			getSaved={iniciativa ? getSaved : undefined}
+			onDeleteResultado={iniciativa && permisos.canDeleteResultadoClave(iniciativa.Accountable)
+				? (resultadoClaveId, nombre) => eliminarResultado(iniciativa, resultadoClaveId, nombre)
+				: undefined}
 		/>
 	);
 };

@@ -9,6 +9,7 @@ import { EstadoIniciativa } from '../../../../../core/utils/Constants';
 import { ILookupValue, IPersonValue } from '../../../../../core/utils/Mappers';
 import { Utils } from '../../../../../core/utils';
 import { isPermisoDenegadoError } from '../../../../../core/utils/Permisos';
+import { isResultadoClaveMinimoError } from '../../../../../core/api/ResultadoClave/IResultadoClaveEliminacionService';
 import * as strings from 'ObjetivosVpWebPartStrings';
 import { buildPanelTitle } from '../../shared/panelTitle';
 import { getColorStep } from '../../shared/getColorStep';
@@ -32,7 +33,23 @@ export interface IIniciativaFormBodyProps {
 	canLoadResultadosClave: boolean;
 	onSave: (iniciativa: Iniciativa, drafts: IResultadoClaveDraft[]) => Promise<IResultadoClaveDraft[]>;
 	onCancel: () => void;
+	onDeleteResultado?: (resultadoClaveId: number, nombre: string) => Promise<void>;
+	getSaved?: (key: number, id?: number) => ResultadoClave | undefined;
 }
+
+interface IResultadoClaveSeleccionado {
+	id: number;
+	nombre: string;
+}
+
+type DeleteError = 'falla' | 'minimo' | 'permiso';
+
+const toDeleteError = (error: unknown): DeleteError => {
+	if (isResultadoClaveMinimoError(error)) {
+		return 'minimo';
+	}
+	return isPermisoDenegadoError(error) ? 'permiso' : 'falla';
+};
 
 const NAME_MAX_LENGTH = 255;
 const PEOPLE_LOCALE = 'es';
@@ -73,7 +90,9 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 	resultadosClave,
 	canLoadResultadosClave,
 	onSave,
-	onCancel
+	onCancel,
+	onDeleteResultado,
+	getSaved
 }) => {
 	const isEdit = iniciativa !== undefined;
 	const initialObjetivo = iniciativa?.Objetivo?.Id ?? objetivos.filter((objetivo) => objetivo.Id === initialObjetivoId)[0]?.Id;
@@ -92,6 +111,11 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 	const [saveFailed, setSaveFailed] = React.useState<boolean>(false);
 	const [permisoDenegado, setPermisoDenegado] = React.useState<boolean>(false);
 	const [drafts, setDrafts] = React.useState<IResultadoClaveDraft[]>(() => initialDrafts(resultadosClave));
+	const [porConfirmar, setPorConfirmar] = React.useState<IResultadoClaveSeleccionado | undefined>(undefined);
+	const [porEliminar, setPorEliminar] = React.useState<IResultadoClaveSeleccionado | undefined>(undefined);
+	const [isDeleting, setIsDeleting] = React.useState<boolean>(false);
+	const [deleteError, setDeleteError] = React.useState<DeleteError | undefined>(undefined);
+	const isBusy = isSaving || isDeleting;
 
 	const personas = uniquePeople([
 		...usuarios.filter((usuario) => usuario.Activo === true && usuario.Usuario).map((usuario) => usuario.Usuario as IPersonValue),
@@ -170,8 +194,36 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 		return toSave;
 	};
 
+	const draftsConId = drafts.map((draft) => ({ ...draft, id: draft.id ?? getSaved?.(draft.key)?.Id }));
+
+	const requestDelete = (draft: IResultadoClaveDraft): void => {
+		const id = draft.id as number;
+		const guardado = getSaved?.(draft.key, id) ?? resultadosClave.filter((resultado) => resultado.Id === id)[0];
+		setPorConfirmar({ id, nombre: guardado?.Nombre ?? draft.nombre.trim() });
+	};
+
+	const eliminar = async (seleccion: IResultadoClaveSeleccionado): Promise<void> => {
+		setIsDeleting(true);
+		setDeleteError(undefined);
+		setSaveFailed(false);
+		setPermisoDenegado(false);
+		setPorEliminar(seleccion);
+		try {
+			await onDeleteResultado?.(seleccion.id, seleccion.nombre);
+		}
+		catch (error) {
+			const tipo = toDeleteError(error);
+			if (tipo === 'falla') {
+				console.error('No se pudo eliminar el resultado clave.', error);
+			}
+			setDeleteError(tipo);
+			setIsDeleting(false);
+		}
+	};
+
 	const save = async (): Promise<void> => {
 		setIsSaving(true);
+		setDeleteError(undefined);
 		setSaveFailed(false);
 		setPermisoDenegado(false);
 		try {
@@ -185,6 +237,13 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 		}
 	};
 
+	const getDeleteErrorMessage = (tipo: DeleteError): string => {
+		if (tipo === 'minimo') {
+			return strings.ResultadoClaveMinimo;
+		}
+		return tipo === 'permiso' ? strings.PermisoDenegado : strings.ResultadoClaveDeleteError;
+	};
+
 	const renderFieldError = (issue: string | undefined): React.ReactNode =>
 		shown(issue) && <span role="alert" style={ERROR_STYLE}>{issue}</span>;
 
@@ -194,14 +253,15 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 			className={styles.panel}
 			title={title}
 			onClose={onCancel}
-			primaryAction={<Button variant="secondary" onClick={onCancel}>{strings.Cancel}</Button>}
+			dismissDisabled={isDeleting}
+			primaryAction={<Button variant="secondary" disabled={isDeleting} onClick={onCancel}>{strings.Cancel}</Button>}
 			secondaryAction={
-				<>{isSaving && <SpinnerCentrado saving />}<Button variant="primary" disabled={isSaving} onClick={requestSave}>
+				<>{isBusy && <SpinnerCentrado saving />}<Button variant="primary" disabled={isBusy} onClick={requestSave}>
 					{isEdit ? strings.SaveChanges : strings.IniciativaNew}
 				</Button></>
 			}
 		>
-			<OcultarAlGuardar isSaving={isSaving}>
+			<OcultarAlGuardar isSaving={isBusy}>
 				<div className={styles.panelContent} style={{ gap: spacing.lg, paddingRight: spacing.lg, '--field-error': ERROR_COLOR } as React.CSSProperties}>
 					<Dropdown
 						label={strings.ObjetivoColumnName}
@@ -263,9 +323,18 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 						</div>
 					</div>
 					{showResultadosClave && (
-						<ResultadosClaveBloque drafts={drafts} issues={submitted ? draftIssues : []} onChange={setDrafts} />
+						<ResultadosClaveBloque drafts={draftsConId} issues={submitted ? draftIssues : []} onChange={setDrafts} onDelete={onDeleteResultado ? requestDelete : undefined} />
 					)}
 					{saveFailed && <MessageBar type="error" message={permisoDenegado ? strings.PermisoDenegado : strings.IniciativaSaveError} />}
+					{deleteError && (
+						<MessageBar
+							type="error"
+							message={getDeleteErrorMessage(deleteError)}
+							actions={deleteError === 'falla'
+								? <Button variant="secondary" onClick={() => { if (porEliminar) { eliminar(porEliminar); } }}>{strings.TareasRetry}</Button>
+								: undefined}
+						/>
+					)}
 				</div>
 			</OcultarAlGuardar>
 			{isConfirmOpen && (
@@ -275,6 +344,18 @@ export const IniciativaFormBody: React.FC<IIniciativaFormBodyProps> = ({
 					isSaving={isSaving}
 					onAccept={save}
 					onCancel={() => setIsConfirmOpen(false)}
+				/>
+			)}
+			{porConfirmar && (
+				<ConfirmacionModal
+					title={strings.ResultadoClaveDeleteTitle}
+					message={Utils.replaceAll(strings.ResultadoClaveDeleteMessage, '{0}', porConfirmar.nombre)}
+					isSaving={false}
+					onAccept={() => {
+						setPorConfirmar(undefined);
+						eliminar(porConfirmar);
+					}}
+					onCancel={() => setPorConfirmar(undefined)}
 				/>
 			)}
 		</Panel>

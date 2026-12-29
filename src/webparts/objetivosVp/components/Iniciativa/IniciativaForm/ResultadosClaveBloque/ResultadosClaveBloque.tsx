@@ -16,6 +16,7 @@ export interface IResultadosClaveBloqueProps {
 	drafts: IResultadoClaveDraft[];
 	issues: IResultadoClaveIssues[];
 	onChange: (drafts: IResultadoClaveDraft[]) => void;
+	onDelete?: (draft: IResultadoClaveDraft) => void;
 }
 
 type DraftField = 'nombre' | 'tipo' | 'unidad' | 'minimo' | 'meta' | 'maximo';
@@ -27,13 +28,15 @@ const tipoOptions = Object.values(TipoMedicion).map((value) => ({ key: value, te
 
 const toKey = (value: string | string[]): string => (Array.isArray(value) ? value[0] : value);
 
-const ResultadosClaveBloque: React.FC<IResultadosClaveBloqueProps> = ({ drafts, issues, onChange }) => {
+const ResultadosClaveBloque: React.FC<IResultadosClaveBloqueProps> = ({ drafts, issues, onChange, onDelete }) => {
 	const nextKey = drafts.length === 0 ? 0 : Math.max(...drafts.map((draft) => draft.key)) + 1;
 
 	const update = (key: number, field: DraftField, value: string): void =>
 		onChange(drafts.map((draft) => (draft.key === key ? { ...draft, [field]: value } : draft)));
 
 	const invalid = (issue: string | undefined): string | undefined => (issue ? formStyles.invalid : undefined);
+
+	const soloUnoGuardado = drafts.filter((draft) => draft.id !== undefined).length < 2;
 
 	const addAction = (
 		<Tooltip content={strings.ResultadoClaveAddTooltip}>
@@ -70,6 +73,8 @@ const ResultadosClaveBloque: React.FC<IResultadosClaveBloqueProps> = ({ drafts, 
 					const draftIssues = issues[index] ?? {};
 					const numero = String(index + 1);
 					const canRemove = index > 0 && draft.id === undefined;
+					const showDelete = onDelete !== undefined && draft.id !== undefined;
+					const deleteLabel = Utils.replaceAll(strings.ResultadoClaveDeleteTooltip, '{0}', numero);
 					return (
 						<div key={draft.key} className={styles.bloque} style={{ gap: spacing.md }}>
 							{canRemove && (
@@ -83,6 +88,22 @@ const ResultadosClaveBloque: React.FC<IResultadosClaveBloqueProps> = ({ drafts, 
 											iconLeft={<FigmaIcon name="deletePrimary" />}
 											aria-label={Utils.replaceAll(strings.ResultadoClaveRemoveTooltip, '{0}', numero)}
 											onClick={() => onChange(drafts.filter((item) => item.key !== draft.key))}
+										/>
+									</Tooltip>
+								</div>
+							)}
+							{showDelete && (
+								<div className={styles.bloqueHeader}>
+									<Tooltip content={soloUnoGuardado ? strings.ResultadoClaveMinimo : deleteLabel}>
+										<Button
+											iconOnly
+											variant="secondary"
+											size="small"
+											style={REMOVE_BUTTON_STYLE}
+											iconLeft={<FigmaIcon name="deletePrimary" />}
+											aria-label={deleteLabel}
+											disabled={soloUnoGuardado}
+											onClick={() => onDelete?.(draft)}
 										/>
 									</Tooltip>
 								</div>

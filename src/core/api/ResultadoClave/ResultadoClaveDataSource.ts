@@ -66,6 +66,10 @@ export default class ResultadoClaveDataSource implements IResultadoClaveDataSour
 			.delete();
 	}
 
+	public async recycle(itemId: number): Promise<void> {
+		await this._sp.web.lists.getByTitle(this.listTitle).items.getById(itemId).recycle();
+	}
+
 	public async getById(itemId: number): Promise<ResultadoClave> {
 		return this._sp.web.lists.getByTitle(this.listTitle).items
 			.getById(itemId)

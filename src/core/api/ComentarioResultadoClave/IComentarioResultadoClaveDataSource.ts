@@ -9,6 +9,7 @@ export default interface IComentarioResultadoClaveDataSource {
 	add(item: ComentarioResultadoClave): Promise<ComentarioResultadoClave>;
 	edit(item: ComentarioResultadoClave): Promise<ComentarioResultadoClave>;
 	delete(itemId: number): Promise<void>;
+	recycle(itemId: number): Promise<void>;
 	getById(itemId: number): Promise<ComentarioResultadoClave>;
 
 }

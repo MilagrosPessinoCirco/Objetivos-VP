@@ -15,6 +15,7 @@ export interface IPermisos {
 	canTrackResultadoClave: (accountable?: IPersonValue) => boolean;
 	canUpdateTarea: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
 	canManagePresupuesto: (responsable?: IPersonValue, accountable?: IPersonValue) => boolean;
+	canDeleteResultadoClave: (accountable?: IPersonValue) => boolean;
 }
 
 const PERMISO_DENEGADO_NAME = 'PermisoDenegadoError';
@@ -70,6 +71,7 @@ export const getPermisos = (rol: Rol, currentUser: IPersonValue): IPermisos => {
 		canUpdateTarea: (responsable, accountable) =>
 			isPower || (rol === Rol.Usuario && (isSamePerson(responsable, currentUser) || isSamePerson(accountable, currentUser))),
 		canManagePresupuesto: (responsable, accountable) =>
-			isAdmin || (canWrite && (isSamePerson(responsable, currentUser) || isSamePerson(accountable, currentUser)))
+			isAdmin || (canWrite && (isSamePerson(responsable, currentUser) || isSamePerson(accountable, currentUser))),
+		canDeleteResultadoClave: (accountable) => isAdmin || (canWrite && isSamePerson(accountable, currentUser))
 	};
 };
