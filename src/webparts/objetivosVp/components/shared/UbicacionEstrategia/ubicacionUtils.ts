@@ -11,6 +11,7 @@ export interface IItemUbicacion {
 	key: string;
 	label: string;
 	path?: string;
+	objetivoId?: number;
 }
 
 export interface INivel {
@@ -52,7 +53,8 @@ const buildItems = (nivel: TipoEntidad, entidades: IEntidadNombrada[], tipo: Tip
 		return items.concat([{
 			key: `${nivel}-${entidad.Id}`,
 			label: formatIdNombre(FORMAT_ID_POR_TIPO[nivel](entidad.Id), entidad.Nombre),
-			path: esActual ? undefined : PATH_POR_TIPO[nivel](entidad.Id)
+			path: esActual ? undefined : PATH_POR_TIPO[nivel](entidad.Id),
+			objetivoId: nivel === 'objetivo' ? entidad.Id : undefined
 		}]);
 	}, []);
 

@@ -48,6 +48,7 @@ const UbicacionEstrategia: React.FC<IUbicacionEstrategiaProps> = ({ tipo, id, ot
 					tipo={tipo}
 					id={id}
 					niveles={data ? buildNiveles(data, tipo, id, otraVp) : undefined}
+					objetivos={data?.objetivos ?? []}
 					error={error}
 					onRetry={reload}
 					onNavigate={handleNavigate}

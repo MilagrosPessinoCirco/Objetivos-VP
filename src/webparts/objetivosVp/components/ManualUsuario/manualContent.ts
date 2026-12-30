@@ -181,7 +181,7 @@ export const MANUAL_PAGINAS: IManualPagina[] = [
 			{"type":"h2","id":"c3-s9","text":"3.9 Ubicación en la estrategia"},
 			{"type":"p","content":["El botón violeta ",{"strong":["“Ubicación en la estrategia”"]},", en los detalles de palanca, objetivo, iniciativa y tarea, muestra el recorrido completo desde la palanca hasta las tareas. Cada elemento es un enlace."]},
 			{"type":"figure","img":"administrador/ubicacion-estrategia","alt":"Panel “Ubicación en la estrategia” de la iniciativa INI-10."},
-			{"type":"p","content":["Cada nivel muestra hasta 3 elementos, con “y N más” para ver el resto. Un nivel vacío dice “Sin elementos cargados”. El panel se cierra con “Cerrar”, la X, la tecla Esc o un clic afuera."]}
+			{"type":"p","content":["Cada nivel muestra hasta 3 elementos, con “y N más” para ver el resto. Un nivel vacío dice “Sin elementos cargados”. El panel se cierra con “Cerrar”, la X, la tecla Esc o un clic afuera. En el nivel “Objetivo”, debajo de cada objetivo se muestra su avance, el mismo que en las demás pantallas; si es de otra VP o no se pudo cargar, se muestra “—”."]}
 		]
 	},
 	{
