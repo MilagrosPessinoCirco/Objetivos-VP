@@ -19,6 +19,7 @@ import UbicacionEstrategia from '../../shared/UbicacionEstrategia/UbicacionEstra
 import SuccessNotice from '../../shared/SuccessNotice/SuccessNotice';
 import AvanceText from '../../shared/AvanceText/AvanceText';
 import { HEADER_TITLE_STYLE } from '../../shared/pageTitleStyle';
+import { CREATE_CHILD_BUTTON_STYLE } from '../../shared/createChildButtonStyle';
 import PalancaBreadcrumb from '../../Palanca/PalancaBreadcrumb/PalancaBreadcrumb';
 import { getAvanceObjetivo, getNivelObjetivo, getNivelObjetivoProyectado } from '../../Iniciativa/resultadoClaveUtils';
 import { formatObjetivoId, getEstadoChipColor, isNotFoundError, isVpRrii } from '../objetivoUtils';
@@ -60,10 +61,12 @@ const ObjetivoDetalle: React.FC<IObjetivoDetalleProps> = ({ canEditObjetivo, can
 	const [loadError, setLoadError] = React.useState<LoadError | undefined>(undefined);
 	const [noticeMessage, setNoticeMessage] = React.useState<string | undefined>(undefined);
 	const [isFormOpen, setIsFormOpen] = React.useState<boolean>(false);
+	const [isIniciativaFormOpen, setIsIniciativaFormOpen] = React.useState<boolean>(false);
 	const closeNotice = React.useCallback((): void => setNoticeMessage(undefined), []);
 
 	React.useEffect(() => {
 		setLoadError(undefined);
+		setIsIniciativaFormOpen(false);
 		if (!isValidId) {
 			setLoadError('notFound');
 			return;
@@ -121,6 +124,8 @@ const ObjetivoDetalle: React.FC<IObjetivoDetalleProps> = ({ canEditObjetivo, can
 					canCreate={canCreateIniciativa}
 					canLoadResultadosClave={canLoadResultadosClave}
 					canViewPesos={canViewPesos}
+					isFormOpen={isIniciativaFormOpen}
+					onFormOpenChange={setIsIniciativaFormOpen}
 					onCreated={onIniciativaCreated}
 					onReload={reloadIniciativas}
 				/>
@@ -165,6 +170,11 @@ const ObjetivoDetalle: React.FC<IObjetivoDetalleProps> = ({ canEditObjetivo, can
 					{canEditObjetivo && objetivo && (
 						<Button variant="primary" onClick={() => setIsFormOpen(true)}>
 							{strings.Edit}
+						</Button>
+					)}
+					{canCreateIniciativa && objetivo && !names.error && (
+						<Button variant="primary" style={CREATE_CHILD_BUTTON_STYLE} onClick={() => setIsIniciativaFormOpen(true)}>
+							{strings.IniciativaNew}
 						</Button>
 					)}
 				</DetailFooter>

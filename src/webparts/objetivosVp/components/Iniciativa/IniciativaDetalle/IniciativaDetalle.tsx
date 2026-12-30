@@ -25,6 +25,7 @@ import SuccessNotice from '../../shared/SuccessNotice/SuccessNotice';
 import UbicacionEstrategia from '../../shared/UbicacionEstrategia/UbicacionEstrategia';
 import AvanceText from '../../shared/AvanceText/AvanceText';
 import { getColorStep } from '../../shared/getColorStep';
+import { CREATE_CHILD_BUTTON_STYLE } from '../../shared/createChildButtonStyle';
 import { HEADER_TITLE_STYLE } from '../../shared/pageTitleStyle';
 import PalancaBreadcrumb from '../../Palanca/PalancaBreadcrumb/PalancaBreadcrumb';
 import TareaFormPanel from '../../Tarea/TareaForm/TareaFormPanel';
@@ -60,8 +61,6 @@ const NAME_SEPARATOR = ', ';
 
 const CHANGE_STATUS_COLOR = getColorStep('Secondary', '700').value;
 const CHANGE_STATUS_STYLE: CSSProperties = { backgroundColor: CHANGE_STATUS_COLOR, borderColor: CHANGE_STATUS_COLOR };
-const NEW_TAREA_COLOR = getColorStep('Tertiary', '900').value;
-const NEW_TAREA_STYLE: CSSProperties = { fontWeight: typography.weight.bold, backgroundColor: NEW_TAREA_COLOR, borderColor: NEW_TAREA_COLOR };
 const PROGRESS_LABEL_STYLE: CSSProperties = {
 	fontFamily: typography.family.base,
 	fontSize: typography.size[14],
@@ -267,7 +266,7 @@ const IniciativaDetalle: React.FC<IIniciativaDetalleProps> = ({ canEdit, canChan
 					{canCreateTarea && iniciativa && (
 						<Button
 							variant="primary"
-							style={NEW_TAREA_STYLE}
+							style={CREATE_CHILD_BUTTON_STYLE}
 							disabled={!canCargarTarea(iniciativa, tareas.items)}
 							onClick={() => setIsTareaOpen(true)}
 						>

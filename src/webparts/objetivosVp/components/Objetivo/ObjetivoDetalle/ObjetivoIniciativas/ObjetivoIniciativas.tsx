@@ -23,6 +23,8 @@ export interface IObjetivoIniciativasProps {
 	canCreate: boolean;
 	canLoadResultadosClave: boolean;
 	canViewPesos?: boolean;
+	isFormOpen: boolean;
+	onFormOpenChange: (open: boolean) => void;
 	onCreated: (iniciativa: Iniciativa) => void;
 	onReload: () => void;
 }
@@ -36,17 +38,18 @@ const ObjetivoIniciativas: React.FC<IObjetivoIniciativasProps> = ({
 	canCreate,
 	canLoadResultadosClave,
 	canViewPesos,
+	isFormOpen,
+	onFormOpenChange,
 	onCreated,
 	onReload
 }) => {
 	const navigate = useNavigate();
 	const location = useLocation();
-	const [isFormOpen, setIsFormOpen] = React.useState<boolean>(false);
 
 	const delObjetivo = iniciativas.filter((iniciativa) => iniciativa.Objetivo?.Id === objetivo.Id);
 
 	const onSaved = (iniciativa: Iniciativa): void => {
-		setIsFormOpen(false);
+		onFormOpenChange(false);
 		onReload();
 		onCreated(iniciativa);
 	};
@@ -60,7 +63,7 @@ const ObjetivoIniciativas: React.FC<IObjetivoIniciativasProps> = ({
 				style={ICON_BUTTON_STYLE}
 				iconLeft={<FigmaIcon name="addPrimary" />}
 				aria-label={strings.IniciativaAddTooltip}
-				onClick={() => setIsFormOpen(true)}
+				onClick={() => onFormOpenChange(true)}
 			/>
 		</Tooltip>
 	);
@@ -87,7 +90,7 @@ const ObjetivoIniciativas: React.FC<IObjetivoIniciativasProps> = ({
 					initialObjetivoId={objetivo.Id}
 					canLoadResultadosClave={canLoadResultadosClave}
 					onSaved={onSaved}
-					onCancel={() => setIsFormOpen(false)}
+					onCancel={() => onFormOpenChange(false)}
 				/>
 			)}
 		</>
